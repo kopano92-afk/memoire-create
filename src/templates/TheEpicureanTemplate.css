@@ -1,0 +1,47 @@
+/* Earthy Culinary Color Palette */
+.tep-bg-cream { background: #f9f6f0; }      /* Warm oat/cream base */
+.tep-bg-terracotta { background: #b95d4a; } /* Appetizing rust/red */
+.tep-bg-sage { background: #8e9782; }       /* Earthy olive/sage green */
+.tep-bg-charcoal { background: #222222; }   /* Deep slate black */
+
+/* Photo slots - Bases */
+.tep-slot-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: rgba(0,0,0,0.04); box-sizing: border-box; }
+.tep-slot-empty-dark { background: rgba(255,255,255,0.06); }
+.tep-slot-plus { font-size: 32px; color: #888; line-height: 1; font-weight: 300; }
+.tep-slot-label { font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: #777; text-align: center; padding: 0 12px; }
+
+/* Magazine Elements */
+.tep-photo-border { border: 8px solid #fff; box-shadow: 0 15px 40px rgba(0,0,0,0.08); box-sizing: border-box; }
+.tep-circle { border-radius: 50%; overflow: hidden; box-shadow: 0 15px 30px rgba(0,0,0,0.06); }
+.tep-fine-line { border-top: 1px solid rgba(0,0,0,0.15); }
+.tep-fine-line-light { border-top: 1px solid rgba(255,255,255,0.3); }
+
+/* Typography */
+.tep-title { font-family: 'Playfair Display', serif; font-size: 130px; font-weight: 600; color: #222; line-height: 0.85; letter-spacing: -2px; text-transform: uppercase; }
+.tep-title-center { font-family: 'Playfair Display', serif; font-size: 130px; font-weight: 600; color: #222; line-height: 0.85; text-align: center; letter-spacing: -2px; text-transform: uppercase; }
+.tep-title-light { color: #f9f6f0; }
+
+.tep-heading { font-family: 'Playfair Display', serif; font-size: 64px; font-weight: 500; color: #222; line-height: 1.1; }
+.tep-heading-center { font-family: 'Playfair Display', serif; font-size: 64px; font-weight: 500; color: #222; line-height: 1.1; text-align: center; }
+.tep-heading-light { color: #f9f6f0; }
+
+.tep-sub { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: #b95d4a; margin-bottom: 12px; }
+.tep-sub-center { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: #b95d4a; text-align: center; margin-bottom: 12px; }
+.tep-sub-light { color: #e2d7c8; }
+
+.tep-caption { font-family: 'DM Sans', sans-serif; font-size: 15px; color: #444; line-height: 1.8; font-weight: 400; }
+.tep-caption-center { font-family: 'DM Sans', sans-serif; font-size: 15px; color: #444; line-height: 1.8; text-align: center; font-weight: 400; }
+.tep-caption-light { color: rgba(249, 246, 240, 0.9); }
+
+/* Dedicated Recipe Formatting */
+.tep-recipe-block { font-family: 'DM Sans', sans-serif; font-size: 14px; color: #444; line-height: 1.8; font-weight: 400; white-space: pre-wrap; }
+.tep-recipe-title { font-family: 'Playfair Display', serif; font-size: 42px; font-weight: 600; color: #222; line-height: 1.1; margin-bottom: 16px; }
+
+.tep-handwritten { font-family: 'Caveat', cursive; font-size: 60px; color: #8e9782; line-height: 1; transform: rotate(-3deg); }
+.tep-handwritten-center { font-family: 'Caveat', cursive; font-size: 60px; color: #8e9782; line-height: 1; text-align: center; transform: rotate(-3deg); }
+
+/* QR / NFC Box */
+.tep-qr-frame { background: #ffffff; border: 1px solid rgba(0,0,0,0.1); border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+
+/* Fades for Full Bleed */
+.tep-fade-bottom { position: absolute; bottom: 0; left: 0; width: 100%; height: 60%; background: linear-gradient(to top, rgba(34,34,34,0.9) 0%, rgba(34,34,34,0) 100%); pointer-events: none; z-index: 2; }

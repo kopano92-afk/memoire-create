@@ -1,0 +1,42 @@
+/* Color Palette */
+.te-bg-alabaster { background: #fcf9f8; } /* Crisp warm white */
+.te-bg-blush { background: #efe6e3; } /* Soft dusty rose / blush */
+.te-bg-espresso { background: #2c2826; } /* Deep warm brownish-black */
+
+/* Photo slots - Bases */
+.te-slot-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: rgba(0,0,0,0.03); box-sizing: border-box; }
+.te-slot-plus { font-size: 32px; color: #b59c94; line-height: 1; font-weight: 300; }
+.te-slot-label { font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: #8a7c78; text-align: center; padding: 0 12px; }
+
+/* Creative Geometric Cutouts */
+.te-pill { border-radius: 1000px; overflow: hidden; box-shadow: 0 15px 40px rgba(44,40,38,0.08); background: #fff; }
+.te-arch { border-radius: 500px 500px 0 0; overflow: hidden; box-shadow: 0 15px 40px rgba(44,40,38,0.08); background: #fff; }
+.te-circle { border-radius: 50%; overflow: hidden; box-shadow: 0 15px 40px rgba(44,40,38,0.08); background: #fff; }
+.te-fine-line { border: 1px solid #d4c8c4; box-sizing: border-box; }
+
+/* Typography */
+.te-title { font-family: 'Playfair Display', serif; font-size: 110px; font-weight: 400; color: #2c2826; line-height: 0.9; text-transform: uppercase; letter-spacing: 2px; }
+.te-title-center { font-family: 'Playfair Display', serif; font-size: 110px; font-weight: 400; color: #2c2826; line-height: 0.9; text-align: center; text-transform: uppercase; letter-spacing: 2px; }
+.te-title-light { color: #fcf9f8; }
+
+.te-heading { font-family: 'Playfair Display', serif; font-size: 56px; font-weight: 400; color: #2c2826; line-height: 1.1; font-style: italic; }
+.te-heading-center { font-family: 'Playfair Display', serif; font-size: 56px; font-weight: 400; color: #2c2826; line-height: 1.1; text-align: center; font-style: italic; }
+.te-heading-light { color: #fcf9f8; }
+
+.te-sub { font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 500; letter-spacing: 0.4em; text-transform: uppercase; color: #b59c94; margin-bottom: 12px; }
+.te-sub-center { font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 500; letter-spacing: 0.4em; text-transform: uppercase; color: #b59c94; text-align: center; margin-bottom: 12px; }
+.te-sub-light { color: rgba(252,249,248,0.8); }
+
+.te-caption { font-family: 'DM Sans', sans-serif; font-size: 14px; color: #6a5c57; line-height: 1.8; font-weight: 300; }
+.te-caption-center { font-family: 'DM Sans', sans-serif; font-size: 14px; color: #6a5c57; line-height: 1.8; text-align: center; font-weight: 300; }
+.te-caption-light { color: rgba(252,249,248,0.9); }
+
+.te-handwritten { font-family: 'Caveat', cursive; font-size: 72px; color: #2c2826; line-height: 1; transform: rotate(-3deg); }
+.te-handwritten-center { font-family: 'Caveat', cursive; font-size: 72px; color: #2c2826; line-height: 1; text-align: center; transform: rotate(-3deg); }
+.te-handwritten-light { color: #fcf9f8; }
+
+/* QR / NFC Box */
+.te-qr-frame { background: #fcf9f8; border: 1px solid #d4c8c4; border-radius: 500px; box-shadow: 0 10px 30px rgba(44,40,38,0.05); }
+
+/* Fades for Full Bleed */
+.te-fade-bottom { position: absolute; bottom: 0; left: 0; width: 100%; height: 50%; background: linear-gradient(to top, rgba(44,40,38,0.8) 0%, rgba(44,40,38,0) 100%); pointer-events: none; z-index: 2; }

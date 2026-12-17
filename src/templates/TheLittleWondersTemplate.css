@@ -1,0 +1,64 @@
+/* Color Palette */
+.lw-bg-oat { background: #fcfaf8; } /* Very soft warm cream */
+.lw-bg-blush { background: #f6eee9; } /* Delicate warm pale terracotta/blush */
+
+/* Photo slots - Bases */
+.lw-slot-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: rgba(0,0,0,0.03); box-sizing: border-box; }
+.lw-slot-plus { font-size: 32px; color: #c4a9a0; line-height: 1; font-weight: 300; }
+.lw-slot-label { font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: #9c8982; text-align: center; padding: 0 12px; }
+
+/* Soft Floating Frames */
+.lw-soft-card { 
+  background: #ffffff; 
+  padding: 16px; 
+  border-radius: 32px; 
+  box-shadow: 0 16px 40px rgba(100, 80, 75, 0.08); 
+  box-sizing: border-box; 
+}
+.lw-circle { 
+  border-radius: 50%; 
+  overflow: hidden; 
+  box-shadow: 0 16px 40px rgba(100, 80, 75, 0.08); 
+  background: #fff; 
+}
+.lw-soft-bleed { 
+  border-radius: 40px; 
+  overflow: hidden; 
+  box-shadow: 0 20px 50px rgba(100, 80, 75, 0.1); 
+}
+
+/* Translucent Glass Note Panels */
+.lw-glass-panel {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 24px;
+  box-shadow: 0 16px 40px rgba(100, 80, 75, 0.06);
+  padding: 40px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Typography */
+.lw-title { font-family: 'Playfair Display', serif; font-size: 96px; font-weight: 400; color: #5a4b45; line-height: 0.9; letter-spacing: 1px; }
+.lw-title-center { font-family: 'Playfair Display', serif; font-size: 96px; font-weight: 400; color: #5a4b45; line-height: 0.9; text-align: center; letter-spacing: 1px; }
+
+.lw-heading { font-family: 'Playfair Display', serif; font-size: 56px; font-weight: 400; color: #5a4b45; line-height: 1.1; font-style: italic; }
+.lw-heading-center { font-family: 'Playfair Display', serif; font-size: 56px; font-weight: 400; color: #5a4b45; line-height: 1.1; text-align: center; font-style: italic; }
+.lw-heading-light { color: #fcfaf8; }
+
+.lw-sub { font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.35em; text-transform: uppercase; color: #a48f86; margin-bottom: 12px; }
+.lw-sub-center { font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.35em; text-transform: uppercase; color: #a48f86; text-align: center; margin-bottom: 12px; }
+
+.lw-caption { font-family: 'DM Sans', sans-serif; font-size: 15px; color: #766861; line-height: 1.8; font-weight: 400; }
+.lw-caption-center { font-family: 'DM Sans', sans-serif; font-size: 15px; color: #766861; line-height: 1.8; text-align: center; font-weight: 400; }
+
+.lw-handwritten { font-family: 'Caveat', cursive; font-size: 64px; color: #8c736a; line-height: 1; transform: rotate(-3deg); }
+.lw-handwritten-center { font-family: 'Caveat', cursive; font-size: 64px; color: #8c736a; line-height: 1; text-align: center; transform: rotate(-3deg); }
+
+/* QR / NFC Box */
+.lw-qr-frame { background: #ffffff; border: 1px solid #efe6e3; border-radius: 20px; box-shadow: 0 10px 30px rgba(100, 80, 75, 0.05); }
+
+/* Soft Washes */
+.lw-fade-bottom { position: absolute; bottom: 0; left: 0; width: 100%; height: 60%; background: linear-gradient(to top, rgba(90,75,69,0.8) 0%, rgba(90,75,69,0) 100%); pointer-events: none; z-index: 2; }

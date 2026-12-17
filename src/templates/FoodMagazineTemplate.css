@@ -1,0 +1,32 @@
+.fm2-cream-bg { background:#e9e6d8; }
+.fm2-slot-empty { width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#e0ddcf; }
+.fm2-slot-plus { font-size:28px; color:#999; }
+.fm2-slot-label { font-size:11px; color:#999; text-transform:uppercase; letter-spacing:0.07em; text-align:center; padding:0 12px; }
+
+.fm2-huge-title { font-family:'Montserrat',sans-serif; font-weight:900; font-size:96px; letter-spacing:-0.01em; color:#111; line-height:1; white-space:pre-line; }
+.fm2-eyebrow-bold { font-family:'DM Sans',sans-serif; font-weight:800; font-size:20px; letter-spacing:0.02em; color:#111; }
+.fm2-eyebrow-right { font-family:'DM Sans',sans-serif; font-weight:700; font-size:14px; color:#111; text-align:right; white-space:pre-line; line-height:1.3; }
+.fm2-pill-text { font-family:'DM Sans',sans-serif; font-weight:800; font-size:13px; color:#111; text-align:center; border:1.5px solid #111; border-radius:100px; padding:14px 12px; line-height:1.3; }
+
+.fm2-heading-huge { font-family:'Montserrat',sans-serif; font-weight:900; font-size:64px; color:#111; line-height:0.98; white-space:pre-line; }
+.fm2-heading-huge-center { font-family:'Montserrat',sans-serif; font-weight:900; font-size:52px; color:#111; line-height:1; text-align:center; white-space:pre-line; }
+.fm2-heading-wide { font-family:'Montserrat',sans-serif; font-weight:900; font-size:58px; color:#111; }
+.fm2-heading-large { font-family:'Montserrat',sans-serif; font-weight:900; font-size:50px; color:#111; line-height:1; white-space:pre-line; }
+.fm2-heading-medium { font-family:'Montserrat',sans-serif; font-weight:900; font-size:28px; color:#111; line-height:1.2; }
+.fm2-heading-xl-center { font-family:'Playfair Display',serif; font-size:56px; color:#111; text-align:center; }
+.fm2-heading-small-center { font-family:'Playfair Display',serif; font-size:26px; color:#111; text-align:center; }
+.fm2-small-heading { font-family:'Montserrat',sans-serif; font-weight:800; font-size:24px; color:#111; }
+
+.fm2-circle-outline { border:2px solid #111; border-radius:50%; }
+.fm2-circle-outline-dark { border:2px solid #111; border-radius:50%; background:rgba(255,255,255,0.5); }
+.fm2-circle-num { font-family:'Montserrat',sans-serif; font-weight:900; font-size:56px; color:#111; text-align:center; }
+
+.fm2-body-serif { font-family:'Cormorant Garamond',serif; font-size:15px; line-height:1.6; color:#222; white-space:pre-line; }
+.fm2-body-center { font-size:14px; line-height:1.55; color:#333; text-align:center; }
+.fm2-small-bold { font-family:'DM Sans',sans-serif; font-weight:600; font-size:14px; line-height:1.5; color:#111; }
+.fm2-byline { font-family:'Montserrat',sans-serif; font-weight:800; font-size:15px; line-height:1.4; color:#111; white-space:pre-line; }
+.fm2-byline-overlay-center { font-family:'Montserrat',sans-serif; font-weight:800; font-size:15px; color:#111; text-align:center; }
+.fm2-caption-plain { font-size:12px; color:#444; }
+.fm2-caption-center { font-size:12px; color:#444; text-align:center; }
+.fm2-small-dark-center { font-size:13px; line-height:1.5; color:#555; text-align:center; }
+.fm2-eyebrow-dark-center { font-size:13px; font-weight:700; letter-spacing:0.15em; color:#1a1a1a; text-align:center; }

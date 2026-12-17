@@ -1,0 +1,38 @@
+/* Color Palette */
+.tf-bg-black { background: #111111; }
+
+/* Photo slots - Bases */
+.tf-slot-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: rgba(255,255,255,0.05); box-sizing: border-box; border: 1px dashed rgba(255,255,255,0.2); }
+.tf-slot-plus { font-size: 32px; color: #fff; line-height: 1; font-weight: 300; }
+.tf-slot-label { font-family: 'Courier New', monospace; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #aaa; text-align: center; padding: 0 12px; }
+
+/* Retro Film Burn & Vignette Overlays */
+.tf-burn-left { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255, 60, 0, 0.4) 0%, rgba(255, 180, 0, 0.1) 40%, transparent 100%); pointer-events: none; z-index: 2; mix-blend-mode: screen; }
+.tf-burn-right { position: absolute; inset: 0; background: linear-gradient(270deg, rgba(255, 80, 20, 0.4) 0%, rgba(255, 150, 0, 0.1) 40%, transparent 100%); pointer-events: none; z-index: 2; mix-blend-mode: screen; }
+.tf-burn-bottom { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(255, 50, 0, 0.5) 0%, rgba(255, 120, 0, 0.1) 50%, transparent 100%); pointer-events: none; z-index: 2; mix-blend-mode: screen; }
+.tf-vignette { position: absolute; inset: 0; box-shadow: inset 0 0 200px rgba(0,0,0,0.9); pointer-events: none; z-index: 2; }
+.tf-fade-bottom { position: absolute; bottom: 0; left: 0; width: 100%; height: 60%; background: linear-gradient(to top, rgba(17,17,17,0.9) 0%, rgba(17,17,17,0) 100%); pointer-events: none; z-index: 2; }
+
+/* Typography */
+.tf-title { font-family: 'Playfair Display', serif; font-size: 110px; font-weight: 700; color: #fff; line-height: 0.9; letter-spacing: -2px; text-shadow: 2px 4px 10px rgba(0,0,0,0.5); }
+.tf-title-center { font-family: 'Playfair Display', serif; font-size: 110px; font-weight: 700; color: #fff; line-height: 0.9; text-align: center; letter-spacing: -2px; text-shadow: 2px 4px 10px rgba(0,0,0,0.5); }
+
+/* The iconic yellow digital camera date stamp */
+.tf-timestamp { font-family: 'Courier New', monospace; font-size: 32px; font-weight: bold; color: #ffcc00; letter-spacing: 0.1em; text-shadow: 2px 2px 0px rgba(0,0,0,0.8), -1px -1px 0px rgba(0,0,0,0.5); }
+.tf-timestamp-right { font-family: 'Courier New', monospace; font-size: 32px; font-weight: bold; color: #ffcc00; letter-spacing: 0.1em; text-align: right; text-shadow: 2px 2px 0px rgba(0,0,0,0.8), -1px -1px 0px rgba(0,0,0,0.5); }
+
+.tf-sub { font-family: 'Courier New', monospace; font-size: 13px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #fff; margin-bottom: 16px; text-shadow: 1px 2px 4px rgba(0,0,0,0.8); }
+.tf-sub-center { font-family: 'Courier New', monospace; font-size: 13px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #fff; text-align: center; margin-bottom: 16px; text-shadow: 1px 2px 4px rgba(0,0,0,0.8); }
+
+.tf-typewriter { font-family: 'Courier New', monospace; font-size: 16px; color: #fff; line-height: 1.6; text-shadow: 1px 2px 4px rgba(0,0,0,0.8); background: rgba(0,0,0,0.4); padding: 10px 16px; display: inline-block; }
+.tf-typewriter-center { font-family: 'Courier New', monospace; font-size: 16px; color: #fff; line-height: 1.6; text-align: center; text-shadow: 1px 2px 4px rgba(0,0,0,0.8); background: rgba(0,0,0,0.4); padding: 10px 16px; display: inline-block; }
+
+.tf-handwritten { font-family: 'Caveat', cursive; font-size: 72px; color: #fff; line-height: 1; transform: rotate(-3deg); text-shadow: 2px 4px 10px rgba(0,0,0,0.5); }
+.tf-handwritten-center { font-family: 'Caveat', cursive; font-size: 72px; color: #fff; line-height: 1; text-align: center; transform: rotate(-3deg); text-shadow: 2px 4px 10px rgba(0,0,0,0.5); }
+
+/* Glass Panel for QR Page */
+.tf-glass-panel { background: rgba(17, 17, 17, 0.7); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 30px 60px rgba(0,0,0,0.5); padding: 50px; pointer-events: none; z-index: 3; }
+
+/* QR / NFC Box */
+.tf-qr-frame { background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; padding: 12px; box-sizing: border-box;}
+.tf-qr-inner { background: #fff; border-radius: 2px;}

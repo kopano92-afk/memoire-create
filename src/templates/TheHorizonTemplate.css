@@ -1,0 +1,30 @@
+/* Layout and structural bases */
+.th-bg-dark { background: #0a0a0a; }
+
+/* Photo slots - Immersive full bleed */
+.th-slot-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #1a1a1a; box-sizing: border-box; }
+.th-slot-plus { font-size: 36px; color: #444; line-height: 1; font-weight: 300; }
+.th-slot-label { font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: #666; text-align: center; padding: 0 12px; }
+
+/* Typography - Elegant & Light for dark overlays */
+.th-title { font-family: 'Playfair Display', serif; font-size: 140px; font-weight: 400; color: #ffffff; line-height: 0.85; text-transform: uppercase; letter-spacing: 2px; }
+.th-title-center { font-family: 'Playfair Display', serif; font-size: 140px; font-weight: 400; color: #ffffff; line-height: 0.85; text-align: center; text-transform: uppercase; letter-spacing: 2px; }
+
+.th-heading { font-family: 'Playfair Display', serif; font-size: 64px; font-weight: 400; color: #ffffff; line-height: 1.1; }
+.th-heading-center { font-family: 'Playfair Display', serif; font-size: 64px; font-weight: 400; color: #ffffff; line-height: 1.1; text-align: center; }
+
+.th-sub { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; letter-spacing: 0.4em; text-transform: uppercase; color: rgba(255,255,255,0.7); }
+.th-sub-center { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; letter-spacing: 0.4em; text-transform: uppercase; color: rgba(255,255,255,0.7); text-align: center; }
+
+.th-caption { font-family: 'DM Sans', sans-serif; font-size: 15px; color: rgba(255,255,255,0.85); line-height: 1.6; font-weight: 300; }
+.th-caption-center { font-family: 'DM Sans', sans-serif; font-size: 15px; color: rgba(255,255,255,0.85); line-height: 1.6; text-align: center; font-weight: 300; }
+
+/* Cinematic Overlays (pointer-events: none ensures they never block clicks) */
+.th-overlay-bottom { background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 40%, transparent 100%); pointer-events: none; }
+.th-overlay-top { background: linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 40%, transparent 100%); pointer-events: none; }
+.th-overlay-full { background: rgba(0,0,0,0.5); pointer-events: none; }
+.th-overlay-center { background: radial-gradient(circle at center, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 80%); pointer-events: none; }
+
+/* QR / NFC Box - Glassmorphism effect */
+.th-qr-frame { background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; }
+.th-qr-inner { background: #fff; border-radius: 4px; }

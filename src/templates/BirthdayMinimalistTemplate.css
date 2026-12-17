@@ -1,0 +1,39 @@
+/* Editorial Color Palette */
+.bm-bg-sand { background: #e0d3c1; }
+.bm-bg-jet { background: #0f0f0f; }
+.bm-bg-white { background: #ffffff; }
+.bm-bg-rust { background: #b85b3f; }
+
+/* Photo Slots */
+.bm-slot-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: rgba(0,0,0,0.05); box-sizing: border-box; }
+.bm-slot-empty-dark { background: rgba(255,255,255,0.05); }
+.bm-slot-plus { font-family: 'Montserrat', sans-serif; font-size: 28px; color: rgba(0,0,0,0.3); line-height: 1; font-weight: 300; }
+.bm-slot-plus-dark { color: rgba(255,255,255,0.3); }
+.bm-slot-label { font-family: 'Montserrat', sans-serif; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(0,0,0,0.4); font-weight: 600; text-align: center; padding: 0 12px; }
+.bm-slot-label-dark { color: rgba(255,255,255,0.4); }
+
+/* Picture-Focused Shapes */
+.bm-photo-bleed { box-sizing: border-box; }
+.bm-photo-inset { box-sizing: border-box; border: 16px solid #fff; box-shadow: 0 10px 40px rgba(0,0,0,0.08); }
+
+/* Typography */
+.bm-title { font-family: 'Playfair Display', serif; font-size: 130px; font-weight: 400; color: #0f0f0f; letter-spacing: -2px; line-height: 0.9; text-transform: uppercase; }
+.bm-title-white { color: #ffffff; }
+.bm-title-rust { color: #b85b3f; }
+
+.bm-heading { font-family: 'Playfair Display', serif; font-size: 72px; font-weight: 400; color: #0f0f0f; line-height: 1.1; letter-spacing: -1px; }
+.bm-heading-white { color: #ffffff; }
+
+.bm-sub { font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: #b85b3f; }
+.bm-sub-white { color: rgba(255,255,255,0.8); }
+
+.bm-body { font-family: 'DM Sans', sans-serif; font-size: 16px; color: #333; line-height: 1.6; font-weight: 400; }
+.bm-body-white { color: rgba(255,255,255,0.8); }
+
+/* Editorial Gradients & Elements */
+.bm-gradient-dark { background: linear-gradient(to top, rgba(15,15,15,0.85) 0%, rgba(15,15,15,0) 100%); pointer-events: none; }
+.bm-barcode { position: absolute; width: 140px; height: 50px; background: repeating-linear-gradient(to right, #0f0f0f, #0f0f0f 2px, transparent 2px, transparent 4px, #0f0f0f 4px, #0f0f0f 7px, transparent 7px, transparent 9px); opacity: 0.8; }
+
+/* QR / NFC Box */
+.bm-qr-frame { background: #fff; border: 1px solid rgba(0,0,0,0.1); border-radius: 0; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+.bm-qr-inner { background: #fff; }

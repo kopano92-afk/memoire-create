@@ -1,0 +1,135 @@
+/* =========================================
+   THE STORY OF US (EDITORIAL SCRAPBOOK)
+   ========================================= */
+
+/* Layout & Backgrounds */
+.tsu-bg-cream { background-color: #f7f4ee; }
+.tsu-bg-charcoal { background-color: #1e1b18; }
+.tsu-solid-block { background-color: #1e1b18; }
+
+/* Photo Slots (Empty State) */
+.tsu-slot-empty { 
+  width: 100%; 
+  height: 100%; 
+  display: flex; 
+  flex-direction: column; 
+  align-items: center; 
+  justify-content: center; 
+  gap: 8px; 
+  background: #eaeaeb; 
+  border: 1px solid #d0d0d0; 
+  box-sizing: border-box; 
+}
+.tsu-slot-plus { 
+  font-family: 'DM Sans', sans-serif;
+  font-size: 26px; 
+  color: #888; 
+  line-height: 1; 
+  font-weight: 400; 
+}
+.tsu-slot-label { 
+  font-family: 'DM Sans', sans-serif; 
+  font-size: 10px; 
+  letter-spacing: 0.15em; 
+  text-transform: uppercase; 
+  color: #555; 
+  text-align: center; 
+  padding: 0 12px; 
+  font-weight: 700; 
+}
+
+/* Photo Frames & Scrapbook Shapes */
+.tsu-arch { 
+  box-sizing: border-box; 
+  border-radius: 500px 500px 0 0; 
+}
+.tsu-clean-frame { 
+  box-sizing: border-box; 
+  border: 14px solid #fff; 
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08); 
+  background: #fff; 
+}
+.tsu-polaroid { 
+  box-sizing: border-box; 
+  background: #fff; 
+  padding: 18px 18px 70px 18px; 
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12); 
+}
+.tsu-tape { 
+  width: 140px; 
+  height: 38px; 
+  background: rgba(255, 255, 255, 0.6); 
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05); 
+  backdrop-filter: blur(4px); 
+  border-radius: 2px; 
+}
+.tsu-circle { 
+  box-sizing: border-box; 
+  border-radius: 50%; 
+  border: 16px solid #fff; 
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08); 
+  background: #fff; 
+}
+
+/* Typography - Titles */
+.tsu-title-center { 
+  font-family: 'Playfair Display', serif; 
+  font-size: 110px; 
+  font-weight: 400; 
+  color: #1e1b18; 
+  line-height: 1; 
+  text-align: center; 
+  letter-spacing: -2px; 
+}
+.tsu-title-light { color: #f7f4ee; }
+
+/* Typography - Headings */
+.tsu-heading { 
+  font-family: 'Playfair Display', serif; 
+  font-size: 64px; 
+  font-weight: 400; 
+  color: #1e1b18; 
+  line-height: 1.1; 
+}
+.tsu-heading-light { color: #f7f4ee; }
+
+/* Typography - Subheadings */
+.tsu-sub, .tsu-sub-center { 
+  font-family: 'DM Sans', sans-serif; 
+  font-size: 12px; 
+  font-weight: 600; 
+  letter-spacing: 0.25em; 
+  text-transform: uppercase; 
+  color: #1e1b18; 
+}
+.tsu-sub-center { text-align: center; }
+.tsu-sub-light { color: #c4b8aa; }
+
+/* Typography - Handwritten Accents */
+.tsu-handwritten, .tsu-handwritten-center { 
+  font-family: 'Caveat', cursive; 
+  font-size: 46px; 
+  color: #1e1b18; 
+  line-height: 1.2; 
+  transform: rotate(-4deg); 
+}
+.tsu-handwritten-center { text-align: center; transform: none; }
+.tsu-handwritten-light { color: #f7f4ee; }
+
+/* Typography - Body Captions */
+.tsu-caption, .tsu-caption-center { 
+  font-family: 'Cormorant Garamond', serif; 
+  font-size: 22px; 
+  color: #555; 
+  line-height: 1.6; 
+  font-style: italic; 
+}
+.tsu-caption-center { text-align: center; }
+.tsu-caption-light { color: #a49688; }
+
+/* Digital Links (QR / NFC) */
+.tsu-qr-frame { 
+  background: #fff; 
+  border: 1px solid rgba(0, 0, 0, 0.08); 
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06); 
+}

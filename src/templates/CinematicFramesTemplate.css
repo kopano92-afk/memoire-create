@@ -1,0 +1,33 @@
+/* Layout and structural bases */
+.cf-bg { background: #080808; }
+
+/* Photo slots */
+.cf-slot-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #141414; border: 1px solid #222; box-sizing: border-box; }
+.cf-slot-plus { font-size: 28px; color: #555; line-height: 1; font-weight: 300; }
+.cf-slot-label { font-family: 'DM Sans', sans-serif; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: #666; text-align: center; padding: 0 12px; }
+
+/* Overlays */
+.cf-cover-overlay { background: linear-gradient(to top, rgba(8,8,8,0.9) 0%, rgba(8,8,8,0.2) 40%, rgba(8,8,8,0) 100%); pointer-events: none; }
+.cf-scrim-bottom { background: linear-gradient(to top, rgba(8,8,8,0.8), rgba(8,8,8,0)); pointer-events: none; }
+
+/* Typography */
+.cf-title { font-family: 'Playfair Display', serif; font-size: 84px; color: #fff; letter-spacing: 2px; line-height: 1.1; }
+.cf-title-center { font-family: 'Playfair Display', serif; font-size: 84px; color: #fff; letter-spacing: 2px; line-height: 1.1; text-align: center; }
+.cf-sub { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; letter-spacing: 0.25em; text-transform: uppercase; color: #888; }
+.cf-sub-center { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; letter-spacing: 0.25em; text-transform: uppercase; color: #888; text-align: center; }
+
+.cf-eyebrow { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #fff; }
+.cf-eyebrow-center { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #fff; text-align: center; }
+
+.cf-heading { font-family: 'Playfair Display', serif; font-size: 48px; color: #fff; line-height: 1.2; }
+.cf-heading-center { font-family: 'Playfair Display', serif; font-size: 56px; color: #fff; line-height: 1.2; text-align: center; }
+
+.cf-body { font-family: 'DM Sans', sans-serif; font-size: 14px; line-height: 1.6; color: #aaa; }
+.cf-body-center { font-family: 'DM Sans', sans-serif; font-size: 14px; line-height: 1.6; color: #aaa; text-align: center; }
+
+.cf-quote { font-family: 'Playfair Display', serif; font-style: italic; font-size: 32px; color: #fff; text-align: center; line-height: 1.4; }
+.cf-caption { font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #666; }
+
+/* QR / NFC Box */
+.cf-qr-frame { background: #141414; border: 1px solid #333; }
+.cf-qr-inner { background: #fff; }

@@ -1,0 +1,155 @@
+/* =========================================
+   THE FAREWELL ISSUE (THE GENTLEMAN'S EDIT)
+   ========================================= */
+
+/* Backgrounds & Overlays */
+.fw-bg { 
+  background-color: #f4f4f4; 
+}
+
+.fw-bg-dark { 
+  background-color: #111111; 
+}
+
+.fw-cover-overlay { 
+  background: linear-gradient(to top, rgba(17, 17, 17, 0.95) 0%, rgba(17, 17, 17, 0.4) 40%, rgba(17, 17, 17, 0) 100%); 
+  pointer-events: none; 
+}
+
+/* Photo Slots (Empty State) */
+.fw-slot-empty { 
+  width: 100%; 
+  height: 100%; 
+  display: flex; 
+  flex-direction: column; 
+  align-items: center; 
+  justify-content: center; 
+  gap: 8px; 
+  background: rgba(0, 0, 0, 0.04); 
+  box-sizing: border-box; 
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.fw-slot-empty-dark { 
+  background: rgba(255, 255, 255, 0.05); 
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.fw-slot-plus { 
+  font-family: 'DM Sans', sans-serif; 
+  font-size: 24px; 
+  color: rgba(0, 0, 0, 0.3); 
+  line-height: 1; 
+  font-weight: 300; 
+}
+
+.fw-slot-plus-dark { 
+  color: rgba(255, 255, 255, 0.3); 
+}
+
+.fw-slot-label { 
+  font-family: 'Montserrat', sans-serif; 
+  font-size: 10px; 
+  letter-spacing: 0.15em; 
+  text-transform: uppercase; 
+  color: rgba(0, 0, 0, 0.4); 
+  font-weight: 700; 
+  text-align: center; 
+  padding: 0 12px; 
+}
+
+.fw-slot-label-dark { 
+  color: rgba(255, 255, 255, 0.4); 
+}
+
+/* Typography - Cover Titles */
+.fw-title { 
+  font-family: 'Montserrat', sans-serif; 
+  font-size: 140px; 
+  font-weight: 800; 
+  color: #111111; 
+  line-height: 0.85; 
+  letter-spacing: -2px; 
+  text-transform: uppercase; 
+}
+
+.fw-title-light { 
+  color: #ffffff; 
+}
+
+/* Typography - Section Headings */
+.fw-heading { 
+  font-family: 'Playfair Display', serif; 
+  font-size: 84px; 
+  font-weight: 400; 
+  color: #111111; 
+  line-height: 0.9; 
+  letter-spacing: -1px; 
+  text-transform: uppercase; 
+}
+
+.fw-heading-center { 
+  text-align: center; 
+  font-family: 'Playfair Display', serif; 
+  font-size: 84px; 
+  font-weight: 400; 
+  color: #111111; 
+  line-height: 0.9; 
+  letter-spacing: -1px; 
+  text-transform: uppercase; 
+}
+
+.fw-heading-light { 
+  color: #ffffff; 
+}
+
+/* Typography - Stylized Numerals */
+.fw-numeral { 
+  font-family: 'Cormorant Garamond', serif; 
+  font-size: 160px; 
+  font-weight: 300; 
+  font-style: italic; 
+  color: rgba(0, 0, 0, 0.1); 
+  line-height: 0.75; 
+}
+
+/* Typography - Subheadings */
+.fw-sub-center { 
+  font-family: 'DM Sans', sans-serif; 
+  font-size: 14px; 
+  font-weight: 600; 
+  letter-spacing: 0.35em; 
+  text-transform: uppercase; 
+  color: #111111; 
+  text-align: center; 
+}
+
+.fw-sub-light { 
+  color: rgba(255, 255, 255, 0.7); 
+}
+
+/* Typography - Body & Captions */
+.fw-caption-center { 
+  font-family: 'DM Sans', sans-serif; 
+  font-size: 16px; 
+  font-weight: 400; 
+  color: #555555; 
+  line-height: 1.6; 
+  text-align: center; 
+}
+
+/* QR & NFC Frames */
+.fw-qr-frame { 
+  background: #ffffff; 
+  border: 1px solid rgba(0, 0, 0, 0.1); 
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05); 
+}
+
+.fw-qr-frame:hover {
+  border-color: rgba(0, 0, 0, 0.3);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+.fw-qr-inner { 
+  background: #ffffff; 
+}

@@ -1,0 +1,44 @@
+/* Color Palette - Sun-drenched Mediterranean Editorial */
+.tgh-bg-sand { background: #f4efe6; }       /* Warm Sand / Off-White */
+.tgh-bg-linen { background: #e5d3b3; }      /* Richer linen tone */
+.tgh-bg-terracotta { background: #dcae7e; } /* Soft terracotta/clay */
+.tgh-bg-espresso { background: #33281e; }   /* Deep warm brown/black */
+
+/* Photo slots - Bases */
+.tgh-slot-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: rgba(51,40,30,0.05); box-sizing: border-box; }
+.tgh-slot-plus { font-size: 32px; color: #9c6a4b; line-height: 1; font-weight: 300; }
+.tgh-slot-label { font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: #7a6352; text-align: center; padding: 0 12px; }
+
+/* Fashion & Travel Shapes */
+.tgh-polaroid { background: #ffffff; padding: 16px 16px 80px 16px; box-shadow: 0 20px 40px rgba(51,40,30,0.15); box-sizing: border-box; }
+.tgh-circle { border-radius: 50%; overflow: hidden; box-shadow: 0 15px 30px rgba(51,40,30,0.1); background: #f4efe6; }
+.tgh-arch { border-radius: 500px 500px 0 0; overflow: hidden; box-shadow: 0 15px 30px rgba(51,40,30,0.1); background: #f4efe6; }
+.tgh-fine-border { border: 1px solid rgba(51,40,30,0.15); box-sizing: border-box; }
+.tgh-thick-border { border: 16px solid #fff; box-shadow: 0 15px 30px rgba(51,40,30,0.1); box-sizing: border-box; }
+
+/* Typography */
+.tgh-title { font-family: 'Playfair Display', serif; font-size: 120px; font-weight: 400; color: #33281e; line-height: 0.85; letter-spacing: -2px; }
+.tgh-title-center { font-family: 'Playfair Display', serif; font-size: 120px; font-weight: 400; color: #33281e; line-height: 0.85; text-align: center; letter-spacing: -2px; }
+.tgh-title-light { color: #f4efe6; }
+
+.tgh-heading { font-family: 'Playfair Display', serif; font-size: 56px; font-weight: 400; color: #33281e; line-height: 1.1; font-style: italic; }
+.tgh-heading-center { font-family: 'Playfair Display', serif; font-size: 56px; font-weight: 400; color: #33281e; line-height: 1.1; text-align: center; font-style: italic; }
+.tgh-heading-light { color: #f4efe6; }
+
+.tgh-sub { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.35em; text-transform: uppercase; color: #9c6a4b; margin-bottom: 12px; }
+.tgh-sub-center { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.35em; text-transform: uppercase; color: #9c6a4b; text-align: center; margin-bottom: 12px; }
+.tgh-sub-light { color: #e5d3b3; }
+
+.tgh-caption { font-family: 'DM Sans', sans-serif; font-size: 15px; color: #5a4b3f; line-height: 1.8; font-weight: 400; }
+.tgh-caption-center { font-family: 'DM Sans', sans-serif; font-size: 15px; color: #5a4b3f; line-height: 1.8; text-align: center; font-weight: 400; }
+
+.tgh-handwritten { font-family: 'Caveat', cursive; font-size: 72px; color: #9c6a4b; line-height: 1; transform: rotate(-3deg); }
+.tgh-handwritten-center { font-family: 'Caveat', cursive; font-size: 72px; color: #9c6a4b; line-height: 1; text-align: center; transform: rotate(-3deg); }
+
+/* QR / NFC Box */
+.tgh-qr-frame { background: #ffffff; border: 1px solid rgba(156,106,75,0.3); border-radius: 4px; box-shadow: 0 10px 30px rgba(51,40,30,0.05); padding: 12px; box-sizing: border-box; }
+.tgh-qr-inner { background: #fff; border-radius: 2px; }
+
+/* Fades for Full Bleed */
+.tgh-fade-bottom { position: absolute; bottom: 0; left: 0; width: 100%; height: 60%; background: linear-gradient(to top, rgba(51,40,30,0.9) 0%, rgba(51,40,30,0) 100%); pointer-events: none; z-index: 2; }
+.tgh-fade-top { position: absolute; top: 0; left: 0; width: 100%; height: 60%; background: linear-gradient(to bottom, rgba(244,239,230,0.9) 0%, rgba(244,239,230,0) 100%); pointer-events: none; z-index: 2; }

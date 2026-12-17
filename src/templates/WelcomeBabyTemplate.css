@@ -1,0 +1,33 @@
+/* Layout and structural bases */
+.wb-bg { background: #fdfbf9; } /* soft warm white */
+.wb-bg-alt { background: #f4f0ea; } /* soft taupe/beige */
+
+/* Photo slots - Dense styling */
+.wb-slot-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #eae5df; box-sizing: border-box; }
+.wb-slot-empty-dark { background: #dcd6ce; }
+
+.wb-slot-plus { font-size: 28px; color: #bcaaa4; line-height: 1; font-weight: 300; }
+.wb-slot-label { font-family: 'DM Sans', sans-serif; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: #9c8e87; text-align: center; padding: 0 12px; }
+
+/* Typography */
+.wb-title { font-family: 'Playfair Display', serif; font-size: 110px; font-weight: 500; font-style: italic; color: #4a4238; letter-spacing: 0px; line-height: 0.95; }
+.wb-title-center { font-family: 'Playfair Display', serif; font-size: 110px; font-weight: 500; font-style: italic; color: #4a4238; letter-spacing: 0px; line-height: 0.95; text-align: center; }
+.wb-title-light { color: #fff; }
+
+.wb-heading { font-family: 'Playfair Display', serif; font-size: 64px; font-weight: 500; color: #4a4238; line-height: 1; }
+.wb-heading-center { font-family: 'Playfair Display', serif; font-size: 64px; font-weight: 500; color: #4a4238; line-height: 1; text-align: center; }
+.wb-heading-light { color: #fff; }
+
+.wb-sub { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.25em; text-transform: uppercase; color: #a4978e; }
+.wb-sub-center { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.25em; text-transform: uppercase; color: #a4978e; text-align: center; }
+
+.wb-caption { font-family: 'DM Sans', sans-serif; font-size: 14px; color: #6e655c; line-height: 1.6; font-weight: 400; }
+.wb-caption-center { font-family: 'DM Sans', sans-serif; font-size: 14px; color: #6e655c; line-height: 1.6; font-weight: 400; text-align: center; }
+
+/* Overlays */
+.wb-cover-overlay { background: linear-gradient(to top, rgba(74,66,56,0.6) 0%, rgba(74,66,56,0) 50%); pointer-events: none; }
+.wb-scrim-bottom { background: linear-gradient(to top, rgba(74,66,56,0.8), rgba(74,66,56,0)); pointer-events: none; }
+
+/* QR / NFC Box */
+.wb-qr-frame { background: #fdfbf9; border: 1px solid #e0d8d0; }
+.wb-qr-inner { background: #fff; }

@@ -1,0 +1,71 @@
+# Mémoire Create
+
+Web app for designing and ordering personalised printed magazines at
+[memoirecreate.co.za](https://memoirecreate.co.za). Customers pick a template,
+add their photos and text, pay with Paystack, and receive a printed copy
+(optionally with an NFC tag linking to a video).
+
+> **Proprietary software. All rights reserved.** See [LICENSE](LICENSE).
+> No permission is given to copy, reuse or redistribute any part of this code.
+
+## Tech stack
+
+- React 19 + Vite (front end)
+- Firebase: Auth, Firestore, Storage, Hosting, Cloud Functions (Node 22)
+- Paystack (payments), The Courier Guy and Pargo (delivery), Groq/Gemini (AI text),
+  AWS Rekognition (image moderation)
+
+## Project structure
+
+```
+.
+├── src/
+│   ├── components/   Shared UI (editor pieces, nav bars, chat widget, loaders)
+│   ├── constants/    Theme constants
+│   ├── data/         Template catalogue, pricing, availability
+│   ├── firebase/     Firebase client setup (reads values from .env)
+│   ├── hooks/        Custom React hooks
+│   ├── pages/        Customer-facing pages (landing, auth, checkout, dashboard...)
+│   │   └── admin/    Admin and staff pages
+│   ├── templates/    Magazine template components (+ their CSS) and the registry in index.js
+│   ├── utils/        Helpers (cost calculator, bookkeeping, file picking...)
+│   ├── App.jsx       Routes
+│   └── main.jsx      Entry point
+├── public/           Static files served as-is (favicon, NFC video player)
+├── functions/        Firebase Cloud Functions (orders, email, payments, moderation, NFC redirect)
+├── firebase.json     Firebase hosting/functions/storage config
+├── storage.rules     Cloud Storage security rules
+└── .env.example      Environment variables the front end needs
+```
+
+## Getting started
+
+```bash
+npm install
+cp .env.example .env      # then fill in the values
+npm run dev
+```
+
+Cloud Functions:
+
+```bash
+cd functions
+npm install
+```
+
+Function secrets (Paystack secret key, Courier Guy, Google Places, Groq, Gemini,
+AWS, mail app password) are stored with Firebase Secret Manager, never in code:
+
+```bash
+firebase functions:secrets:set PAYSTACK_SECRET_KEY
+```
+
+## Scripts
+
+| Command           | What it does                              |
+| ----------------- | ----------------------------------------- |
+| `npm run dev`     | Start the local dev server                |
+| `npm run build`   | Production build into `dist/`             |
+| `npm run lint`    | Run ESLint                                |
+| `npm run preview` | Preview the production build              |
+| `npm run deploy`  | Build and deploy hosting to Firebase      |

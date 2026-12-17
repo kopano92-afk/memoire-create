@@ -1,0 +1,27 @@
+/* Layout and structural bases */
+.lf-bg { background: #ffffff; }
+
+/* Photo slots */
+.lf-slot-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #fafafa; border: 1px dashed #e0e0e0; box-sizing: border-box; }
+.lf-slot-plus { font-size: 28px; color: #ccc; line-height: 1; font-weight: 300; }
+.lf-slot-label { font-family: 'DM Sans', sans-serif; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: #999; text-align: center; padding: 0 12px; }
+
+/* Typography */
+.lf-title { font-family: 'Cormorant Garamond', serif; font-size: 96px; color: #111; letter-spacing: 2px; line-height: 1.1; }
+.lf-title-center { font-family: 'Cormorant Garamond', serif; font-size: 96px; color: #111; letter-spacing: 2px; line-height: 1.1; text-align: center; }
+
+.lf-sub { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; letter-spacing: 0.25em; text-transform: uppercase; color: #777; }
+.lf-sub-center { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; letter-spacing: 0.25em; text-transform: uppercase; color: #777; text-align: center; }
+
+.lf-eyebrow { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #111; }
+.lf-eyebrow-center { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #111; text-align: center; }
+
+.lf-heading { font-family: 'Cormorant Garamond', serif; font-size: 56px; color: #111; line-height: 1.2; }
+.lf-heading-center { font-family: 'Cormorant Garamond', serif; font-size: 64px; color: #111; line-height: 1.2; text-align: center; }
+
+.lf-caption { font-family: 'DM Sans', sans-serif; font-size: 12px; letter-spacing: 0.1em; color: #555; }
+.lf-caption-center { font-family: 'DM Sans', sans-serif; font-size: 12px; letter-spacing: 0.1em; color: #555; text-align: center; }
+
+/* QR / NFC Box */
+.lf-qr-frame { background: #fafafa; border: 1px solid #e0e0e0; }
+.lf-qr-inner { background: #fff; }

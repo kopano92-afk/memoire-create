@@ -1,0 +1,31 @@
+/* Layout and structural bases */
+.en-bg { background: #ffffff; }
+
+/* Photo slots */
+.en-slot-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #fdfafb; border: 1px solid #f0e6e8; box-sizing: border-box; }
+.en-slot-plus { font-size: 28px; color: #d9a0aa; line-height: 1; font-weight: 300; }
+.en-slot-label { font-family: 'DM Sans', sans-serif; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: #b08d93; text-align: center; padding: 0 12px; }
+
+/* Typography */
+.en-title { font-family: 'Playfair Display', serif; font-size: 100px; color: #fff; letter-spacing: 2px; line-height: 1; }
+.en-title-center { font-family: 'Playfair Display', serif; font-size: 100px; color: #fff; letter-spacing: 2px; line-height: 1; text-align: center; }
+
+.en-heading { font-family: 'Playfair Display', serif; font-size: 64px; color: #222; line-height: 1; }
+.en-heading-center { font-family: 'Playfair Display', serif; font-size: 64px; color: #222; line-height: 1; text-align: center; }
+.en-heading-script { font-family: 'Caveat', cursive; font-size: 72px; color: #d9a0aa; line-height: 1; text-align: center; }
+
+.en-sub { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: #d9a0aa; }
+.en-sub-center { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: #d9a0aa; text-align: center; }
+
+.en-eyebrow { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #222; }
+.en-eyebrow-center { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #222; text-align: center; }
+
+.en-caption { font-family: 'DM Sans', sans-serif; font-size: 13px; color: #666; line-height: 1.5; }
+.en-caption-center { font-family: 'DM Sans', sans-serif; font-size: 13px; color: #666; line-height: 1.5; text-align: center; }
+
+/* Overlays */
+.en-cover-overlay { background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 50%); pointer-events: none; }
+
+/* QR / NFC Box */
+.en-qr-frame { background: #fdfafb; border: 1px solid #f0e6e8; }
+.en-qr-inner { background: #fff; }

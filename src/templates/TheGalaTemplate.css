@@ -1,0 +1,38 @@
+/* Layout and structural bases */
+.tg-bg { background: #ffffff; }
+.tg-bg-dark { background: #111111; }
+.tg-bg-grey { background: #f0f0f0; }
+
+/* Photo slots - Dense styling */
+.tg-slot-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #eaeaea; box-sizing: border-box; }
+.tg-slot-empty-dark { background: #1f1f1f; }
+
+.tg-slot-plus { font-size: 28px; color: #888; line-height: 1; font-weight: 300; }
+.tg-slot-plus-dark { color: #666; }
+
+.tg-slot-label { font-family: 'DM Sans', sans-serif; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #666; text-align: center; padding: 0 12px; }
+.tg-slot-label-dark { color: #888; }
+
+/* Typography */
+.tg-title { font-family: 'Montserrat', sans-serif; font-size: 120px; font-weight: 800; color: #111; letter-spacing: -1px; line-height: 0.9; text-transform: uppercase; }
+.tg-title-light { color: #fff; }
+
+.tg-heading { font-family: 'Montserrat', sans-serif; font-size: 64px; font-weight: 800; color: #111; line-height: 1; text-transform: uppercase; letter-spacing: -1px; }
+.tg-heading-center { font-family: 'Montserrat', sans-serif; font-size: 64px; font-weight: 800; color: #111; line-height: 1; text-align: center; text-transform: uppercase; letter-spacing: -1px; }
+.tg-heading-light { color: #fff; }
+
+.tg-sub { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: #555; }
+.tg-sub-center { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: #555; text-align: center; }
+.tg-sub-light { color: #aaa; }
+
+.tg-caption { font-family: 'DM Sans', sans-serif; font-size: 13px; color: #333; line-height: 1.5; font-weight: 500; }
+.tg-caption-center { font-family: 'DM Sans', sans-serif; font-size: 13px; color: #333; line-height: 1.5; font-weight: 500; text-align: center; }
+.tg-caption-light { color: #eee; }
+
+/* Overlays */
+.tg-cover-overlay { background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0) 60%); pointer-events: none; }
+.tg-scrim-bottom { background: linear-gradient(to top, rgba(17,17,17,0.9), rgba(17,17,17,0)); pointer-events: none; }
+
+/* QR / NFC Box */
+.tg-qr-frame { background: #eaeaea; }
+.tg-qr-inner { background: #fff; }

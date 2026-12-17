@@ -1,0 +1,43 @@
+/* Color Palette - Fine Dining */
+.tct-bg-truffle { background: #0c0c0c; } /* Near black */
+
+/* Photo slots - Bases */
+.tct-slot-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: rgba(255,255,255,0.03); box-sizing: border-box; border: 1px dashed rgba(255,255,255,0.15); }
+.tct-slot-plus { font-size: 32px; color: #fff; line-height: 1; font-weight: 300; }
+.tct-slot-label { font-family: 'Montserrat', sans-serif; font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: #888; text-align: center; padding: 0 12px; }
+
+/* Cinematic Lighting Overlays (Essential for full-bleed legibility) */
+.tct-grad-bottom { position: absolute; bottom: 0; left: 0; width: 100%; height: 70%; background: linear-gradient(to top, rgba(12,12,12,0.95) 0%, rgba(12,12,12,0) 100%); pointer-events: none; z-index: 2; }
+.tct-grad-top { position: absolute; top: 0; left: 0; width: 100%; height: 70%; background: linear-gradient(to bottom, rgba(12,12,12,0.95) 0%, rgba(12,12,12,0) 100%); pointer-events: none; z-index: 2; }
+.tct-grad-left { position: absolute; top: 0; left: 0; width: 70%; height: 100%; background: linear-gradient(to right, rgba(12,12,12,0.95) 0%, rgba(12,12,12,0) 100%); pointer-events: none; z-index: 2; }
+.tct-grad-right { position: absolute; top: 0; right: 0; width: 70%; height: 100%; background: linear-gradient(to left, rgba(12,12,12,0.95) 0%, rgba(12,12,12,0) 100%); pointer-events: none; z-index: 2; }
+.tct-wash-dark { position: absolute; inset: 0; background: rgba(12,12,12,0.65); pointer-events: none; z-index: 2; }
+
+/* Frosted Glass Menu Elements */
+.tct-glass-menu { background: rgba(12, 12, 12, 0.7); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid rgba(255, 255, 255, 0.1); padding: 50px; pointer-events: none; z-index: 3; box-shadow: 0 30px 60px rgba(0,0,0,0.6); }
+.tct-fine-line { border-top: 1px solid rgba(255, 255, 255, 0.2); }
+
+/* Typography */
+.tct-title { font-family: 'Playfair Display', serif; font-size: 100px; font-weight: 500; color: #fff; line-height: 0.9; letter-spacing: 2px; }
+.tct-title-center { font-family: 'Playfair Display', serif; font-size: 100px; font-weight: 500; color: #fff; line-height: 0.9; text-align: center; letter-spacing: 2px; }
+.tct-title-copper { color: #c48b64; } /* Metallic Copper */
+
+.tct-heading { font-family: 'Playfair Display', serif; font-size: 56px; font-weight: 400; color: #fff; line-height: 1.1; font-style: italic; }
+.tct-heading-center { font-family: 'Playfair Display', serif; font-size: 56px; font-weight: 400; color: #fff; line-height: 1.1; text-align: center; font-style: italic; }
+.tct-heading-copper { color: #c48b64; }
+
+.tct-sub { font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.4em; text-transform: uppercase; color: #c48b64; margin-bottom: 16px; }
+.tct-sub-center { font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.4em; text-transform: uppercase; color: #c48b64; text-align: center; margin-bottom: 16px; }
+
+.tct-caption { font-family: 'DM Sans', sans-serif; font-size: 15px; color: #d1d1d1; line-height: 1.8; font-weight: 300; }
+.tct-caption-center { font-family: 'DM Sans', sans-serif; font-size: 15px; color: #d1d1d1; line-height: 1.8; text-align: center; font-weight: 300; }
+
+.tct-menu-item { font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 500; letter-spacing: 0.1em; color: #fff; text-transform: uppercase; margin-bottom: 6px; }
+.tct-menu-desc { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 400; color: #a8a8a8; font-style: italic; margin-bottom: 24px; }
+
+.tct-handwritten { font-family: 'Caveat', cursive; font-size: 64px; color: #c48b64; line-height: 1; transform: rotate(-3deg); }
+.tct-handwritten-center { font-family: 'Caveat', cursive; font-size: 64px; color: #c48b64; line-height: 1; text-align: center; transform: rotate(-3deg); }
+
+/* QR Box */
+.tct-qr-frame { background: rgba(255,255,255,0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; padding: 12px; box-sizing: border-box; }
+.tct-qr-inner { background: #fff; border-radius: 2px; }

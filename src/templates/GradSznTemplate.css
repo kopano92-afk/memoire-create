@@ -1,0 +1,32 @@
+/* Base */
+.gz-bg-dark { background: #000000; }
+
+/* Photo slots - 100% Full Bleed */
+.gz-slot-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #111111; box-sizing: border-box; }
+.gz-slot-plus { font-size: 36px; color: #444; line-height: 1; font-weight: 300; }
+.gz-slot-label { font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: #666; text-align: center; padding: 0 12px; }
+
+/* Vibrant Edge Blocks (pointer-events: none ensures click-through to photos) */
+.gz-block-yellow { position: absolute; background: rgba(230, 184, 0, 0.85); backdrop-filter: blur(4px); padding: 40px; pointer-events: none; z-index: 2; border-radius: 4px; }
+.gz-block-blue { position: absolute; background: rgba(0, 85, 255, 0.85); backdrop-filter: blur(4px); padding: 40px; pointer-events: none; z-index: 2; border-radius: 4px; }
+.gz-block-red { position: absolute; background: rgba(220, 20, 60, 0.85); backdrop-filter: blur(4px); padding: 40px; pointer-events: none; z-index: 2; border-radius: 4px; }
+.gz-block-black { position: absolute; background: rgba(10, 10, 10, 0.85); backdrop-filter: blur(4px); padding: 40px; pointer-events: none; z-index: 2; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1); }
+
+/* Typography */
+.gz-title { font-family: 'Montserrat', sans-serif; font-size: 110px; font-weight: 900; color: #ffffff; line-height: 0.9; text-transform: uppercase; letter-spacing: -2px; }
+.gz-title-dark { color: #111111; }
+
+.gz-heading { font-family: 'Montserrat', sans-serif; font-size: 54px; font-weight: 800; color: #ffffff; line-height: 1; text-transform: uppercase; letter-spacing: -1px; }
+.gz-heading-dark { color: #111111; }
+
+.gz-sub { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.25em; text-transform: uppercase; color: rgba(255,255,255,0.9); margin-bottom: 8px; }
+.gz-sub-dark { color: rgba(17,17,17,0.8); }
+
+.gz-caption { font-family: 'Caveat', cursive; font-size: 32px; color: #ffffff; line-height: 1.2; font-weight: 500; margin-top: 12px; }
+.gz-caption-dark { color: #111111; }
+
+.gz-body { font-family: 'DM Sans', sans-serif; font-size: 15px; color: rgba(255,255,255,0.9); line-height: 1.5; font-weight: 500; margin-top: 12px; max-width: 400px; }
+
+/* QR / NFC Box */
+.gz-qr-frame { background: rgba(0,0,0,0.4); backdrop-filter: blur(8px); border: 2px solid rgba(255,255,255,0.2); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+.gz-qr-inner { background: #fff; border-radius: 6px; }

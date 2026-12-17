@@ -1,0 +1,44 @@
+/* Layout and structural bases */
+.tvl-bg-light { background: #ffffff; }
+
+/* Photo slots - 100% Full Bleed */
+.tvl-slot-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #f8f8f8; box-sizing: border-box; }
+.tvl-slot-plus { font-size: 32px; color: #aaa; line-height: 1; font-weight: 300; }
+.tvl-slot-label { font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: #888; text-align: center; padding: 0 12px; }
+
+/* Crisp Opaque Panels */
+.tvl-solid-panel { 
+  background: #ffffff; 
+  border: 1px solid #e0e0e0; 
+  box-shadow: 0 10px 40px rgba(0,0,0,0.06); 
+  padding: 50px; 
+  pointer-events: none; 
+  z-index: 3; 
+  display: flex; 
+  flex-direction: column; 
+  align-items: center; 
+  justify-content: center; 
+}
+
+/* Typography */
+.tvl-title { font-family: 'Playfair Display', serif; font-size: 100px; font-weight: 400; color: #111; line-height: 0.9; text-transform: uppercase; letter-spacing: 2px; }
+.tvl-title-center { font-family: 'Playfair Display', serif; font-size: 100px; font-weight: 400; color: #111; line-height: 0.9; text-align: center; text-transform: uppercase; letter-spacing: 2px; }
+
+.tvl-heading { font-family: 'Playfair Display', serif; font-size: 56px; font-weight: 400; color: #111; line-height: 1.1; }
+.tvl-heading-center { font-family: 'Playfair Display', serif; font-size: 56px; font-weight: 400; color: #111; line-height: 1.1; text-align: center; }
+
+.tvl-sub { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.4em; text-transform: uppercase; color: #666; margin-bottom: 16px; }
+.tvl-sub-center { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.4em; text-transform: uppercase; color: #666; text-align: center; margin-bottom: 16px; }
+
+.tvl-caption { font-family: 'DM Sans', sans-serif; font-size: 14px; color: #444; line-height: 1.8; font-weight: 300; }
+.tvl-caption-center { font-family: 'DM Sans', sans-serif; font-size: 14px; color: #444; line-height: 1.8; text-align: center; font-weight: 300; }
+
+.tvl-handwritten { font-family: 'Caveat', cursive; font-size: 64px; color: #111; line-height: 1; transform: rotate(-2deg); }
+.tvl-handwritten-center { font-family: 'Caveat', cursive; font-size: 64px; color: #111; line-height: 1; text-align: center; transform: rotate(-2deg); }
+
+/* QR / NFC Box */
+.tvl-qr-frame { background: #ffffff; border: 1px solid #e0e0e0; border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+.tvl-qr-inner { background: #fff; border-radius: 2px; }
+
+/* Wash for pure white text visibility on dark pages (rare) */
+.tvl-dark-wash { position: absolute; inset: 0; background: rgba(0,0,0,0.3); pointer-events: none; z-index: 2; }

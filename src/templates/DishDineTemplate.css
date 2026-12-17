@@ -1,0 +1,195 @@
+.dd-wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: #ffffff;
+}
+
+.dd-canvas-outer {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.dd-canvas-frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #d9d9d9;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.03);
+}
+
+@media print {
+  .dd-canvas-frame { border: none; box-shadow: none; }
+}
+
+.dd-canvas {
+  position: relative;
+  transform-origin: top left;
+  background: #ffffff;
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* ── Page background themes ─────────────────────────────── */
+.dd-theme-pink        { background: #f4cdc9; }
+.dd-theme-yellow       { background: #eece6b; }
+.dd-theme-orange-dark  { background: #7a4a1e; }
+.dd-theme-olive        { background: #a9ad57; }
+.dd-theme-cream        { background: #f2f0ec; }
+.dd-theme-orange       { background: #d97b4f; }
+.dd-theme-pink-frame   { background: #f4cdc9; }
+.dd-theme-grey         { background: #eceded; }
+
+/* ── Photo slots ─────────────────────────────────────────── */
+.dd-slot {
+  position: absolute;
+  background: rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.08);
+}
+
+.dd-slot-img { display: block; }
+
+.dd-slot-empty {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  gap: 6px;
+}
+
+.dd-slot-plus { font-size: 26px; font-weight: 300; color: rgba(0,0,0,0.35); line-height: 1; }
+
+.dd-slot-label {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(0,0,0,0.4);
+  text-align: center;
+  padding: 0 12px;
+}
+
+/* ── Cover (page 1, pink) ─────────────────────────────────── */
+.dd-eyebrow-orange { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: #c1633a; outline: none; }
+.dd-eyebrow-orange-right { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: #c1633a; text-align: right; outline: none; }
+.dd-masthead-cover {
+  font-family: Arial, sans-serif;
+  font-size: 92px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: #c1633a;
+  text-align: center;
+  line-height: 1;
+  outline: none;
+}
+.dd-cover-sub { font-size: 34px; font-weight: 800; color: #c1633a; text-align: center; line-height: 1.15; outline: none; }
+.dd-cover-support { font-size: 17px; color: #c1633a; text-align: center; outline: none; }
+.dd-cover-caption { font-size: 15px; color: #c1633a; text-align: center; font-weight: 600; outline: none; }
+
+/* ── This Month (page 2, yellow) ─────────────────────────── */
+.dd-num-badge { font-family: Arial, sans-serif; font-size: 44px; font-weight: 900; color: #3a2a1c; outline: none; }
+.dd-section-heading { font-family: Arial, sans-serif; font-size: 40px; font-weight: 900; color: #3a2a1c; line-height: 1; outline: none; }
+.dd-body-sm { font-size: 13px; line-height: 1.6; color: #3a2a1c; outline: none; }
+.dd-caption-num { font-size: 12px; font-weight: 700; color: #3a2a1c; outline: none; }
+
+/* ── Advertisement (page 3, dark) ────────────────────────── */
+.dd-ad-label { font-family: Arial, sans-serif; font-size: 46px; font-weight: 900; color: #fff; text-align: center; letter-spacing: 0.02em; outline: none; }
+
+/* ── Chocolate Cake feature (page 4, olive) ──────────────── */
+.dd-eyebrow-center { font-size: 20px; color: #3a2a1c; text-align: center; outline: none; }
+.dd-feature-title-center { font-family: Arial, sans-serif; font-size: 68px; font-weight: 900; color: #3a2a1c; text-align: center; line-height: 1; outline: none; }
+.dd-byline-center-bold { font-size: 16px; font-weight: 700; color: #3a2a1c; text-align: center; line-height: 1.4; outline: none; }
+.dd-kicker-center { font-size: 12px; color: #3a2a1c; text-align: center; line-height: 1.5; outline: none; }
+
+/* ── Restaurants pages (8,9 olive) ───────────────────────── */
+.dd-section-title-lg { font-family: Arial, sans-serif; font-size: 46px; font-weight: 900; color: #3a2a1c; line-height: 1; outline: none; }
+.dd-byline-sm-bold { font-size: 13px; font-weight: 700; color: #3a2a1c; line-height: 1.4; outline: none; }
+.dd-restaurant-heading { font-family: Arial, sans-serif; font-size: 20px; font-weight: 900; color: #3a2a1c; outline: none; }
+.dd-restaurant-num { font-family: Arial, sans-serif; font-size: 20px; font-weight: 900; color: #3a2a1c; outline: none; }
+
+/* ── Recipe steps (page 10, yellow) ──────────────────────── */
+.dd-step-heading { font-family: Arial, sans-serif; font-size: 26px; font-weight: 900; color: #3a2a1c; outline: none; }
+
+/* ── Subscribe / Scan & Tap (page 11, cream) ─────────────── */
+.dd-subscribe-heading { font-family: Arial, sans-serif; font-size: 30px; font-weight: 900; color: #3a2a1c; line-height: 1.05; outline: none; }
+.dd-subscribe-url { font-size: 15px; color: #3a2a1c; outline: none; }
+.dd-nfc-caption { font-size: 14px; font-weight: 700; color: #3a2a1c; outline: none; }
+.dd-nfc-note { font-size: 12px; line-height: 1.9; color: #5a4a3a; outline: none; }
+.dd-nfc-heading-center { font-family: Arial, sans-serif; font-size: 20px; font-weight: 700; color: #3a2a1c; text-align: center; outline: none; }
+.dd-nfc-note-center { font-size: 12px; line-height: 1.6; color: #5a4a3a; text-align: center; outline: none; }
+.dd-nfc-frame {
+  border: 2px dashed #b08050;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: #b08050;
+  background: rgba(0,0,0,0.03);
+}
+
+/* Centered heading stack for the reorganized Scan & Subscribe page (page 11) */
+.dd-scan-eyebrow {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #3a2a1c;
+  text-align: center;
+  outline: none;
+}
+.dd-scan-heading {
+  font-family: Arial, sans-serif;
+  font-size: 44px;
+  font-weight: 900;
+  color: #3a2a1c;
+  text-align: center;
+  line-height: 1;
+  outline: none;
+}
+.dd-scan-body {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #5a4a3a;
+  text-align: center;
+  outline: none;
+}
+.dd-scan-qr-caption {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5a4a3a;
+  text-align: center;
+  outline: none;
+}
+
+/* ── Back cover (page 12, grey) ───────────────────────────── */
+.dd-masthead-back { font-family: Arial, sans-serif; font-size: 52px; font-weight: 900; color: #c1633a; text-align: center; line-height: 1; outline: none; }
+.dd-barcode-center { font-size: 26px; letter-spacing: -1px; color: #c1633a; text-align: center; }
+
+/* ── General ──────────────────────────────────────────────── */
+.dd-caption-bold-white { font-size: 13px; font-weight: 700; color: #fff; line-height: 1.5; outline: none; }
+.dd-body-sm-white { font-size: 12.5px; line-height: 1.6; color: rgba(255,255,255,0.9); outline: none; }
+.dd-caption-center { font-size: 12px; color: #3a2a1c; text-align: center; outline: none; }
+.dd-body { font-size: 14px; line-height: 1.5; color: #111; outline: none; }
+
+/* ── Nav / footer ──────────────────────────────────────────── */
+.dd-nav { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 16px 0 6px; }
+.dd-nav-btn {
+  width: 36px; height: 36px; border-radius: 50%; border: 1px solid #e2e2e2; background: #ffffff;
+  color: #111; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: border-color 0.18s;
+}
+.dd-nav-btn:hover { border-color: #8a5a3a; }
+.dd-dots { display: flex; gap: 7px; }
+.dd-dot { width: 7px; height: 7px; border-radius: 50%; border: none; background: #e2e2e2; cursor: pointer; padding: 0; }
+.dd-dot.active { background: #8a5a3a; }
+.dd-counter {
+  text-align: center; font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: #999; padding-bottom: 8px;
+}

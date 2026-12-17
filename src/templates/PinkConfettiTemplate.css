@@ -1,0 +1,45 @@
+.pc-blush-bg { background: #fff0f6; }
+
+/* Photo slots */
+.pc-slot-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #fce4ef; box-sizing: border-box; }
+.pc-slot-plus { font-size: 26px; color: #e895bd; line-height: 1; }
+.pc-slot-label { font-size: 11px; color: #c76a97; text-transform: uppercase; letter-spacing: 0.07em; text-align: center; padding: 0 12px; }
+
+/* Confetti decoration dots */
+.pc-confetti-dot { border-radius: 50%; }
+.pc-dot-a { background: #e0559a; }
+.pc-dot-b { background: #ffc2dd; }
+.pc-dot-c { background: #f7a8c4; }
+
+/* Bottom scrim for text-over-photo legibility */
+.pc-bottom-scrim { background: linear-gradient(to top, rgba(122,34,73,0.68), rgba(122,34,73,0)); }
+
+/* Typography */
+.pc-cover-title { font-family: 'Caveat', cursive; font-weight: 700; font-size: 88px; color: #fff; line-height: 1; }
+.pc-cover-title-center { font-family: 'Caveat', cursive; font-weight: 700; font-size: 64px; color: #fff; text-align: center; line-height: 1; }
+.pc-cover-sub { font-family: 'DM Sans', sans-serif; font-size: 16px; letter-spacing: 0.06em; color: #ffe3f0; }
+
+.pc-heading { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 40px; color: #7a2249; line-height: 1.05; }
+.pc-heading-center { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 40px; color: #7a2249; text-align: center; line-height: 1.05; }
+.pc-heading-light { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 40px; color: #fff; line-height: 1.05; }
+.pc-heading-light-center { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 36px; color: #fff; text-align: center; line-height: 1.15; }
+.pc-heading-xl-center { font-family: 'Caveat', cursive; font-weight: 700; font-size: 56px; color: #7a2249; text-align: center; line-height: 1; }
+.pc-heading-small-center { font-family: 'Caveat', cursive; font-weight: 700; font-size: 28px; color: #7a2249; text-align: center; }
+
+.pc-sub { font-family: 'DM Sans', sans-serif; font-size: 15px; color: #c76a97; }
+.pc-eyebrow-center { font-size: 13px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #e0559a; text-align: center; }
+
+.pc-body { font-size: 14px; line-height: 1.55; color: #5a2440; }
+.pc-body-center { font-size: 15px; line-height: 1.7; color: #8a4867; text-align: center; }
+
+.pc-caption-light { font-family: 'Caveat', cursive; font-weight: 600; font-size: 26px; color: #fff0f6; }
+.pc-caption-light-center { font-family: 'Caveat', cursive; font-weight: 600; font-size: 26px; color: #fff0f6; text-align: center; }
+.pc-caption-dark-center { font-family: 'Caveat', cursive; font-weight: 600; font-size: 24px; color: #7a2249; text-align: center; }
+
+/* Age badge — circle with a number, cover-style accent */
+.pc-age-badge {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffb6d5 0%, #e0559a 70%);
+  box-shadow: 0 8px 20px rgba(122,34,73,0.35);
+}
+.pc-age-num { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 52px; color: #fff; text-align: center; line-height: 130px; }

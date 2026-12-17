@@ -1,0 +1,158 @@
+/* VogueNoirTemplate.css — isolated, no shared classnames with other templates */
+
+.vn-wrapper {
+  position: relative;
+}
+
+.vn-canvas {
+  position: relative;
+  background: #0d0d0d;
+}
+
+/* Photo slots */
+
+.vn-slot {
+  position: absolute;
+  overflow: hidden;
+  background: #161616;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.vn-slot-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.vn-slot-empty {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.38);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 12px;
+  text-align: center;
+  padding: 12px;
+}
+
+.vn-slot-plus {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.vn-slot-label {
+  max-width: 80%;
+}
+
+/* Typography */
+
+.vn-cover-title {
+  position: absolute;
+  text-align: center;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 56px;
+  letter-spacing: 10px;
+  color: #fff;
+}
+
+.vn-cover-sub {
+  position: absolute;
+  font-size: 15px;
+  letter-spacing: 3px;
+  color: #d8203a;
+  text-transform: uppercase;
+}
+
+.vn-label {
+  position: absolute;
+  font-size: 14px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.vn-on-dark {
+  color: #d8203a;
+}
+
+.vn-center {
+  text-align: center;
+}
+
+.vn-note-body {
+  position: absolute;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 22px;
+  line-height: 1.7;
+  color: #ddd;
+}
+
+.vn-vertical {
+  position: absolute;
+  writing-mode: vertical-rl;
+  font-size: 15px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.vn-caption-center {
+  position: absolute;
+  text-align: center;
+  font-size: 15px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #999;
+}
+
+.vn-heading {
+  position: absolute;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 28px;
+  color: #fff;
+}
+
+.vn-body-muted {
+  position: absolute;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #aaa;
+}
+
+.vn-quote {
+  position: absolute;
+  text-align: center;
+  font-family: "Playfair Display", Georgia, serif;
+  font-style: italic;
+  font-size: 32px;
+  line-height: 1.5;
+  color: #fff;
+}
+
+.vn-notes-body {
+  position: absolute;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #bbb;
+}
+
+.vn-body-long {
+  position: absolute;
+  font-size: 16px;
+  line-height: 1.8;
+  color: #ccc;
+}
+
+.vn-closing-line {
+  position: absolute;
+  text-align: center;
+  font-family: "Playfair Display", Georgia, serif;
+  font-style: italic;
+  font-size: 22px;
+  color: #eee;
+}

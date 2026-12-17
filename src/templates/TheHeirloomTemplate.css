@@ -1,0 +1,39 @@
+/* Color Palette */
+.thl-bg-linen { background: #f4f0ea; } /* Soft warm cream/linen */
+.thl-bg-sage { background: #9da395; }  /* Muted elegant sage green */
+.thl-bg-charcoal { background: #2c2a28; } /* Deep soft black */
+.thl-bg-white { background: #ffffff; }
+
+/* Photo slots - Bases */
+.thl-slot-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: rgba(0,0,0,0.05); box-sizing: border-box; }
+.thl-slot-plus { font-size: 32px; color: #888; line-height: 1; font-weight: 300; }
+.thl-slot-label { font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: #777; text-align: center; padding: 0 12px; }
+
+/* Crisp Image Frames */
+.thl-frame { box-shadow: 0 15px 40px rgba(0,0,0,0.08); background: #fff; }
+.thl-polaroid { background: #fff; padding: 16px 16px 60px 16px; box-shadow: 0 15px 40px rgba(0,0,0,0.1); box-sizing: border-box; }
+
+/* Typography */
+.thl-title { font-family: 'Playfair Display', serif; font-size: 100px; font-weight: 400; color: #2c2a28; line-height: 0.9; text-transform: uppercase; letter-spacing: 2px; }
+.thl-title-center { font-family: 'Playfair Display', serif; font-size: 100px; font-weight: 400; color: #2c2a28; line-height: 0.9; text-align: center; text-transform: uppercase; letter-spacing: 2px; }
+.thl-title-light { color: #f4f0ea; }
+
+.thl-heading { font-family: 'Playfair Display', serif; font-size: 56px; font-weight: 400; color: #2c2a28; line-height: 1.1; font-style: italic; }
+.thl-heading-center { font-family: 'Playfair Display', serif; font-size: 56px; font-weight: 400; color: #2c2a28; line-height: 1.1; text-align: center; font-style: italic; }
+.thl-heading-light { color: #f4f0ea; }
+
+.thl-sub { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: #888; margin-bottom: 12px; }
+.thl-sub-center { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: #888; text-align: center; margin-bottom: 12px; }
+.thl-sub-light { color: rgba(244,240,234,0.7); }
+
+.thl-caption { font-family: 'DM Sans', sans-serif; font-size: 14px; color: #555; line-height: 1.8; font-weight: 300; }
+.thl-caption-center { font-family: 'DM Sans', sans-serif; font-size: 14px; color: #555; line-height: 1.8; text-align: center; font-weight: 300; }
+.thl-caption-light { color: rgba(244,240,234,0.9); }
+
+/* QR / NFC Box */
+.thl-qr-frame { background: #ffffff; border: 1px solid rgba(0,0,0,0.08); border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+.thl-qr-inner { background: #fff; border-radius: 2px; }
+
+/* Washes for full bleed pages */
+.thl-fade-bottom { position: absolute; bottom: 0; left: 0; width: 100%; height: 50%; background: linear-gradient(to top, rgba(44,42,40,0.85) 0%, rgba(44,42,40,0) 100%); pointer-events: none; z-index: 2; }
+.thl-wash-light { position: absolute; inset: 0; background: rgba(244,240,234,0.6); pointer-events: none; z-index: 2; }

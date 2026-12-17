@@ -1,0 +1,50 @@
+/* Vibrant Pop-Art Color Palette */
+.tz-bg-cream { background: #fffcf5; }     /* Off-white warm cream */
+.tz-bg-cherry { background: #e64833; }    /* Punchy Cherry Red */
+.tz-bg-matcha { background: #c5d8a4; }    /* Vibrant Matcha Green */
+.tz-bg-lemon { background: #fad74e; }     /* Bright Lemon Yellow */
+.tz-bg-charcoal { background: #2d2c2a; }  /* Soft Black/Charcoal */
+
+/* Photo slots - Bases */
+.tz-slot-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: rgba(0,0,0,0.05); box-sizing: border-box; }
+.tz-slot-empty-dark { background: rgba(255,255,255,0.08); }
+.tz-slot-plus { font-size: 32px; color: #111; line-height: 1; font-weight: 800; }
+.tz-slot-label { font-family: 'Montserrat', sans-serif; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: #444; text-align: center; padding: 0 12px; font-weight: 700; }
+
+/* Creative Shapes & Drop Shadows */
+.tz-squircle { border-radius: 40px; overflow: hidden; border: 4px solid #2d2c2a; box-shadow: 12px 12px 0px rgba(45,44,42,0.15); background: #fff; box-sizing: border-box; }
+.tz-squircle-solid-shadow { border-radius: 40px; overflow: hidden; border: 4px solid #2d2c2a; box-shadow: 12px 12px 0px #2d2c2a; background: #fff; box-sizing: border-box; }
+.tz-circle { border-radius: 50%; overflow: hidden; border: 4px solid #2d2c2a; box-shadow: 12px 12px 0px #2d2c2a; background: #fff; box-sizing: border-box; }
+.tz-arch { border-radius: 500px 500px 0 0; overflow: hidden; border: 4px solid #2d2c2a; background: #fff; box-sizing: border-box; }
+
+/* Recipe Cards & Panels */
+.tz-recipe-card { background: #fffcf5; border: 4px solid #2d2c2a; border-radius: 32px; box-shadow: 16px 16px 0px rgba(45,44,42,0.8); padding: 40px; z-index: 3; box-sizing: border-box; }
+.tz-solid-panel { background: #fffcf5; border: 4px solid #2d2c2a; border-radius: 32px; padding: 40px; z-index: 3; box-sizing: border-box; box-shadow: 12px 12px 0px #2d2c2a; }
+
+/* Typography */
+.tz-title { font-family: 'Montserrat', sans-serif; font-size: 100px; font-weight: 900; color: #2d2c2a; line-height: 0.9; text-transform: uppercase; letter-spacing: -2px; }
+.tz-title-center { font-family: 'Montserrat', sans-serif; font-size: 100px; font-weight: 900; color: #2d2c2a; line-height: 0.9; text-align: center; text-transform: uppercase; letter-spacing: -2px; }
+.tz-title-light { color: #fffcf5; }
+
+.tz-heading { font-family: 'Playfair Display', serif; font-size: 64px; font-weight: 800; color: #2d2c2a; line-height: 1; font-style: italic; }
+.tz-heading-center { font-family: 'Playfair Display', serif; font-size: 64px; font-weight: 800; color: #2d2c2a; line-height: 1; text-align: center; font-style: italic; }
+.tz-heading-light { color: #fffcf5; }
+
+.tz-sub { font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 800; letter-spacing: 0.25em; text-transform: uppercase; color: #e64833; margin-bottom: 12px; }
+.tz-sub-center { font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 800; letter-spacing: 0.25em; text-transform: uppercase; color: #e64833; text-align: center; margin-bottom: 12px; }
+.tz-sub-light { color: #fffcf5; }
+
+.tz-caption { font-family: 'DM Sans', sans-serif; font-size: 16px; color: #444; line-height: 1.6; font-weight: 500; }
+.tz-caption-center { font-family: 'DM Sans', sans-serif; font-size: 16px; color: #444; line-height: 1.6; text-align: center; font-weight: 500; }
+
+.tz-recipe-text { font-family: 'DM Sans', sans-serif; font-size: 15px; color: #2d2c2a; line-height: 1.8; font-weight: 500; white-space: pre-wrap; }
+.tz-recipe-title { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 800; color: #2d2c2a; line-height: 1.1; margin-bottom: 12px; }
+
+.tz-handwritten { font-family: 'Caveat', cursive; font-size: 64px; color: #2d2c2a; line-height: 1; transform: rotate(-4deg); }
+.tz-handwritten-center { font-family: 'Caveat', cursive; font-size: 64px; color: #2d2c2a; line-height: 1; text-align: center; transform: rotate(-4deg); }
+
+/* QR / NFC Box */
+.tz-qr-frame { background: #fffcf5; border: 4px solid #2d2c2a; border-radius: 24px; box-shadow: 8px 8px 0px #2d2c2a; padding: 12px; box-sizing: border-box; }
+
+/* Fades */
+.tz-fade-bottom { position: absolute; bottom: 0; left: 0; width: 100%; height: 50%; background: linear-gradient(to top, rgba(45,44,42,0.95) 0%, rgba(45,44,42,0) 100%); pointer-events: none; z-index: 2; }

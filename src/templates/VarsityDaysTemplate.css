@@ -1,0 +1,40 @@
+/* Layout and structural bases */
+.vd-bg-dark { background: #0f1c16; } /* Deep Forest Green */
+.vd-bg-light { background: #f5f2eb; } /* Cream */
+
+/* Photo slots - 100% Full Bleed bases */
+.vd-slot-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: rgba(0,0,0,0.05); box-sizing: border-box; }
+.vd-slot-empty-dark { background: rgba(255,255,255,0.05); }
+
+.vd-slot-plus { font-size: 32px; color: #888; line-height: 1; font-weight: 300; }
+.vd-slot-label { font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #777; text-align: center; padding: 0 12px; }
+
+/* Creative Cutouts & Borders */
+.vd-polaroid { background: #f5f2eb; padding: 16px 16px 56px 16px; box-shadow: 0 16px 40px rgba(0,0,0,0.25); box-sizing: border-box; }
+.vd-circle { border-radius: 50%; overflow: hidden; border: 8px solid #f5f2eb; box-shadow: 0 12px 30px rgba(0,0,0,0.15); }
+.vd-gold-border { border: 2px solid #d4af37; outline: 6px solid #f5f2eb; outline-offset: -8px; }
+
+/* Typography */
+.vd-title { font-family: 'Playfair Display', serif; font-size: 130px; font-weight: 600; color: #f5f2eb; line-height: 0.9; text-transform: uppercase; letter-spacing: 1px; }
+.vd-title-center { font-family: 'Playfair Display', serif; font-size: 130px; font-weight: 600; color: #f5f2eb; line-height: 0.9; text-align: center; text-transform: uppercase; letter-spacing: 1px; }
+.vd-title-dark { color: #0f1c16; }
+
+.vd-heading { font-family: 'Playfair Display', serif; font-size: 64px; font-weight: 500; color: #f5f2eb; line-height: 1.1; text-transform: uppercase; }
+.vd-heading-center { font-family: 'Playfair Display', serif; font-size: 64px; font-weight: 500; color: #f5f2eb; line-height: 1.1; text-align: center; text-transform: uppercase; }
+.vd-heading-dark { color: #0f1c16; }
+
+.vd-sub { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: #d4af37; margin-bottom: 12px; }
+.vd-sub-center { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: #d4af37; text-align: center; margin-bottom: 12px; }
+
+.vd-caption { font-family: 'DM Sans', sans-serif; font-size: 15px; color: rgba(255,255,255,0.8); line-height: 1.6; font-weight: 400; margin-top: 12px; }
+.vd-caption-center { font-family: 'DM Sans', sans-serif; font-size: 15px; color: rgba(255,255,255,0.8); line-height: 1.6; text-align: center; font-weight: 400; margin-top: 12px; }
+.vd-caption-dark { color: rgba(15,28,22,0.8); }
+
+/* Overlays (pointer-events: none ensures click-through to photos) */
+.vd-overlay-bottom { position: absolute; bottom: 0; left: 0; width: 100%; height: 50%; background: linear-gradient(to top, rgba(15,28,22,0.95) 0%, rgba(15,28,22,0) 100%); pointer-events: none; z-index: 2; }
+.vd-overlay-top { position: absolute; top: 0; left: 0; width: 100%; height: 50%; background: linear-gradient(to bottom, rgba(15,28,22,0.95) 0%, rgba(15,28,22,0) 100%); pointer-events: none; z-index: 2; }
+.vd-overlay-full { position: absolute; inset: 0; background: rgba(15,28,22,0.6); pointer-events: none; z-index: 2; }
+
+/* QR / NFC Box */
+.vd-qr-frame { background: #f5f2eb; border: 2px solid #d4af37; border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+.vd-qr-inner { background: #fff; border-radius: 2px; }

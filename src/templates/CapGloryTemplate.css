@@ -1,0 +1,53 @@
+/* Layout and structural bases */
+.cg-bg { background: #ffffff; }
+
+/* Photo slots - Standardized */
+.cg-slot-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #fafafa; border: 1px dashed rgba(201, 160, 78, 0.4); box-sizing: border-box; }
+.cg-slot-plus { font-size: 28px; color: rgba(201, 160, 78, 0.6); line-height: 1; font-weight: 300; }
+.cg-slot-label { font-family: 'DM Sans', sans-serif; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: #888; text-align: center; padding: 0 12px; }
+
+/* Creative Cutouts & Borders */
+.cg-polaroid { background: #fff; padding: 14px 14px 48px 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); border: 1px solid rgba(201, 160, 78, 0.15); box-sizing: border-box; }
+.cg-arch { border-radius: 500px 500px 0 0; overflow: hidden; border: 6px solid #fff; box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+.cg-circle { border-radius: 50%; overflow: hidden; border: 6px solid #fff; box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+.cg-gold-border { border: 4px solid #fff; outline: 1px solid #c9a04e; outline-offset: -5px; }
+
+/* Cover banner */
+.cg-banner { background: rgba(201, 160, 78, 0.15); border-top: 1px solid #c9a04e; border-bottom: 1px solid #c9a04e; }
+.cg-banner-text { text-align: center; font-size: 13px; letter-spacing: 4px; text-transform: uppercase; color: #1a1a1a; font-weight: 600; }
+
+/* Typography */
+.cg-cover-title { font-family: "Playfair Display", Georgia, serif; font-size: 56px; color: #1a1a1a; line-height: 1; }
+.cg-cover-sub { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; color: #c9a04e; }
+
+.cg-label { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #c9a04e; }
+.cg-label-center { font-family: 'DM Sans', sans-serif; text-align: center; font-size: 13px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #c9a04e; }
+
+.cg-long-body { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 20px; line-height: 1.7; color: #333333; }
+.cg-heading { font-family: "Playfair Display", Georgia, serif; font-size: 36px; color: #1a1a1a; line-height: 1.1; }
+.cg-heading-center { font-family: "Playfair Display", Georgia, serif; font-size: 36px; color: #1a1a1a; line-height: 1.1; text-align: center; }
+.cg-body { font-family: 'DM Sans', sans-serif; font-size: 15px; line-height: 1.7; color: #444; }
+
+.cg-quote { text-align: center; font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 26px; line-height: 1.5; color: #1a1a1a; }
+.cg-handwritten { text-align: center; font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 22px; color: #333; }
+
+.cg-closing-line { text-align: center; font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 20px; color: #c9a04e; }
+
+/* Rules and Lines */
+.cg-rule { background: repeating-linear-gradient(to right, rgba(201, 160, 78, 0.7) 0, rgba(201, 160, 78, 0.7) 6px, transparent 6px, transparent 12px); }
+
+/* Certificate cards */
+.cg-cert-card { border: 1px solid rgba(201, 160, 78, 0.55); background: #fafafa; }
+.cg-cert-card::before, .cg-cert-card::after { content: ""; position: absolute; width: 18px; height: 18px; border: 1px solid rgba(201, 160, 78, 0.7); }
+.cg-cert-card::before { top: 8px; left: 8px; border-right: none; border-bottom: none; }
+.cg-cert-card::after { bottom: 8px; right: 8px; border-left: none; border-top: none; }
+.cg-cert-text { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 18px; line-height: 1.6; color: #333; }
+.cg-cert-name { text-align: center; font-family: "Playfair Display", Georgia, serif; font-size: 30px; color: #1a1a1a; }
+
+/* QR / NFC Box */
+.cg-qr-frame { background: #fafafa; border: 1px solid rgba(201, 160, 78, 0.4); }
+.cg-qr-inner { background: #fff; }
+
+.cg-nfc-circle { width: 100%; height: 100%; border-radius: 50%; border: 2px solid rgba(201, 160, 78, 0.5); background: #fafafa; display: flex; align-items: center; justify-content: center; position: relative; transition: all 0.3s ease; }
+.cg-nfc-circle.active { border-color: #c9a04e; background: rgba(201, 160, 78, 0.05); }
+.cg-nfc-text { font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-size: 15px; letter-spacing: 1.5px; color: #c9a04e; text-align: center; line-height: 1.2; }

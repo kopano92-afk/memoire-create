@@ -1,0 +1,43 @@
+/* Color Palette */
+.tvl-bg-noir { background: #0a0a0a; } /* Deep cinematic black */
+
+/* Photo slots - Bases */
+.tvl-slot-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: rgba(255,255,255,0.05); box-sizing: border-box; border: 1px dashed rgba(255,255,255,0.2); }
+.tvl-slot-plus { font-size: 32px; color: #fff; line-height: 1; font-weight: 300; }
+.tvl-slot-label { font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: #aaa; text-align: center; padding: 0 12px; }
+
+/* Cinematic Overlays (Crucial for reading text over full photos) */
+.tvl-grad-bottom { position: absolute; bottom: 0; left: 0; width: 100%; height: 60%; background: linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0) 100%); pointer-events: none; z-index: 2; }
+.tvl-grad-top { position: absolute; top: 0; left: 0; width: 100%; height: 60%; background: linear-gradient(to bottom, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0) 100%); pointer-events: none; z-index: 2; }
+.tvl-grad-left { position: absolute; top: 0; left: 0; width: 60%; height: 100%; background: linear-gradient(to right, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0) 100%); pointer-events: none; z-index: 2; }
+.tvl-grad-right { position: absolute; top: 0; right: 0; width: 60%; height: 100%; background: linear-gradient(to left, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0) 100%); pointer-events: none; z-index: 2; }
+.tvl-wash-dark { position: absolute; inset: 0; background: rgba(10,10,10,0.6); pointer-events: none; z-index: 2; }
+
+/* Letterbox Cinematic Bars */
+.tvl-letterbox { background: #0a0a0a; z-index: 3; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+
+/* Glass Panel for QR Page */
+.tvl-glass-panel { background: rgba(10, 10, 10, 0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 30px 60px rgba(0,0,0,0.5); padding: 50px; pointer-events: none; z-index: 3; }
+
+/* Typography */
+.tvl-title { font-family: 'Playfair Display', serif; font-size: 110px; font-weight: 400; color: #fff; line-height: 0.9; letter-spacing: 2px; }
+.tvl-title-center { font-family: 'Playfair Display', serif; font-size: 110px; font-weight: 400; color: #fff; line-height: 0.9; text-align: center; letter-spacing: 2px; }
+.tvl-title-gold { color: #d4af37; }
+
+.tvl-heading { font-family: 'Playfair Display', serif; font-size: 64px; font-weight: 400; color: #fff; line-height: 1.1; font-style: italic; }
+.tvl-heading-center { font-family: 'Playfair Display', serif; font-size: 64px; font-weight: 400; color: #fff; line-height: 1.1; text-align: center; font-style: italic; }
+.tvl-heading-gold { color: #d4af37; }
+
+.tvl-sub { font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 500; letter-spacing: 0.4em; text-transform: uppercase; color: #aaa; margin-bottom: 16px; }
+.tvl-sub-center { font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 500; letter-spacing: 0.4em; text-transform: uppercase; color: #aaa; text-align: center; margin-bottom: 16px; }
+.tvl-sub-gold { color: #d4af37; }
+
+.tvl-caption { font-family: 'DM Sans', sans-serif; font-size: 15px; color: #ddd; line-height: 1.8; font-weight: 300; }
+.tvl-caption-center { font-family: 'DM Sans', sans-serif; font-size: 15px; color: #ddd; line-height: 1.8; text-align: center; font-weight: 300; }
+
+.tvl-handwritten { font-family: 'Caveat', cursive; font-size: 72px; color: #d4af37; line-height: 1; transform: rotate(-3deg); }
+.tvl-handwritten-center { font-family: 'Caveat', cursive; font-size: 72px; color: #d4af37; line-height: 1; text-align: center; transform: rotate(-3deg); }
+
+/* QR / NFC Box */
+.tvl-qr-frame { background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; padding: 12px; box-sizing: border-box;}
+.tvl-qr-inner { background: #fff; border-radius: 2px;}

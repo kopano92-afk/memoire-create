@@ -1,0 +1,51 @@
+/* =========================================
+   THE VOW (WEDDING EDITORIAL)
+   ========================================= */
+
+/* Layout & Backgrounds */
+.tv-bg-alabaster { background-color: #FAF9F6; }
+.tv-bg-onyx { background-color: #1A1A1A; }
+.tv-bg-champagne { background-color: #E8DCC6; }
+
+/* Photo Slots (Empty State) */
+.tv-slot-empty { 
+  width: 100%; height: 100%; display: flex; flex-direction: column; 
+  align-items: center; justify-content: center; gap: 8px; 
+  background: rgba(0,0,0,0.03); border: 1px dashed rgba(0,0,0,0.15); 
+  box-sizing: border-box; transition: background 0.2s;
+}
+.tv-slot-empty-dark { background: rgba(255,255,255,0.05); border: 1px dashed rgba(255,255,255,0.2); }
+.tv-slot-plus { font-family: 'Playfair Display', serif; font-size: 28px; color: rgba(0,0,0,0.3); font-weight: 300; }
+.tv-slot-plus-dark { color: rgba(255,255,255,0.4); }
+.tv-slot-label { font-family: 'Montserrat', sans-serif; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(0,0,0,0.4); font-weight: 500; }
+.tv-slot-label-dark { color: rgba(255,255,255,0.5); }
+
+/* Creative Image Frames */
+.tv-inset { box-sizing: border-box; border: 16px solid #FAF9F6; box-shadow: 0 10px 40px rgba(0,0,0,0.05); }
+.tv-arch { box-sizing: border-box; border-radius: 500px 500px 0 0; }
+.tv-arch-inverted { box-sizing: border-box; border-radius: 0 0 500px 500px; }
+.tv-circle { box-sizing: border-box; border-radius: 50%; }
+.tv-overlap { box-sizing: border-box; border: 8px solid #FAF9F6; box-shadow: 0 15px 50px rgba(0,0,0,0.1); }
+.tv-bleed { box-sizing: border-box; }
+
+/* Typography */
+.tv-title { font-family: 'Playfair Display', serif; font-size: 130px; font-weight: 400; color: #1A1A1A; line-height: 0.9; letter-spacing: -2px; text-transform: uppercase; }
+.tv-title-light { color: #FAF9F6; }
+
+.tv-heading { font-family: 'Cormorant Garamond', serif; font-size: 72px; font-weight: 300; color: #1A1A1A; line-height: 1.1; font-style: italic; }
+.tv-heading-light { color: #FAF9F6; }
+.tv-heading-center { text-align: center; }
+
+.tv-sub { font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; color: #1A1A1A; }
+.tv-sub-light { color: rgba(250, 249, 246, 0.7); }
+.tv-sub-center { text-align: center; }
+
+.tv-script { font-family: 'Caveat', cursive; font-size: 56px; color: #C5B39C; line-height: 1; transform: rotate(-3deg); }
+.tv-script-center { text-align: center; transform: none; }
+
+.tv-body { font-family: 'DM Sans', sans-serif; font-size: 16px; color: #444; line-height: 1.8; }
+.tv-body-center { text-align: center; }
+
+/* Overlays & Utilities */
+.tv-gradient-dark { background: linear-gradient(to top, rgba(26,26,26,0.9) 0%, rgba(26,26,26,0) 100%); pointer-events: none; }
+.tv-qr-frame { background: #fff; border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 10px 30px rgba(0,0,0,0.03); }
