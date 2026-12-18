@@ -141,7 +141,7 @@ const PAGES = [
     { type:"qr", key:"tgh11-qr2", label:"paste gallery link", shapeClass:"tgh-qr-frame", style:{ top:500, left:540, width:240, height:240, zIndex: 10 } },
     { type:"text", key:"tgh11-qr2-label", defaultText:"SCAN FOR ALBUM", className:"tgh-sub-center tgh-sub-light", style:{ top:765, left:540, width:240, zIndex: 10 } },
     
-    // FIX: Added shape="circle" explicitly so the QRSlot recognizes it as the NFC circle!
+    // Added shape="circle" explicitly so the QRSlot recognizes it as the NFC circle!
     { type:"qr", key:"tgh11-nfc", shape:"circle", shapeClass:"tgh-qr-frame", label:"paste NFC link", style:{ top:880, left:380, width:240, height:240, zIndex: 10, borderRadius:"50%" } },
     { type:"text", key:"tgh11-nfc-label", defaultText:"Tap to unlock the gallery", className:"tgh-handwritten-center", style:{ top:1160, left:100, width:800, fontSize:48, transform:"rotate(0deg)", zIndex: 10, color:"#f4efe6" } },
   ],
@@ -297,7 +297,7 @@ function QRSlot({ slotKey, textValues, onLinkClick, editable, style, shapeClass 
       style={{ ...style, position: "absolute", cursor: editable ? "pointer" : "default", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }} 
       onClick={() => editable && onLinkClick && onLinkClick(slotKey, label, url, false)}>
       {url ? (
-        // ── WHITESPACE FIX: Expanded to 100% with very minimal padding to accommodate standard border-radius ──
+        // ── Whitespace: expanded to 100% with very minimal padding to accommodate standard border-radius ──
         <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", padding: 6, backgroundColor:"#fff", borderRadius: 4, boxSizing: "border-box" }}>
           <ShapeQR url={url} color="#33281e" size="100%" bgColor="#ffffff" />
         </div>

@@ -72,7 +72,7 @@ const panelCss = `
       flex-direction: column;
     }
 
-    /* FIX: STOP IOS FROM ZOOMING IN ON INPUTS */
+    /* Stop iOS from zooming in on inputs */
     .memoire-chat-panel input,
     .memoire-chat-panel textarea,
     .memoire-chat-panel select {

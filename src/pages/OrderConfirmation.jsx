@@ -135,7 +135,7 @@ export default function ConfirmationPage() {
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500;600&display=swap');
         * { box-sizing: border-box; margin: 0; padding: 0; }
         
-        /* THIS IS THE FIX: Ensures the body always spans 100% of the viewport */
+        /* Ensures the body always spans 100% of the viewport */
         #root { 
   min-height: 100vh; 
 }

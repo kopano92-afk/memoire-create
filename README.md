@@ -8,6 +8,10 @@ add their photos and text, pay with Paystack, and receive a printed copy
 > **Proprietary software. All rights reserved.** See [LICENSE](LICENSE).
 > No permission is given to copy, reuse or redistribute any part of this code.
 
+## Author
+
+Designed, coded, reviewed and tested by **kop** ([@kopano92-afk](https://github.com/kopano92-afk)), with help from AI tools.
+
 ## Tech stack
 
 - React 19 + Vite (front end)

@@ -190,12 +190,12 @@ async function sendEmail({ appPassword, to, subject, html }) {
   const transporter = nodemailer.createTransport({
     service: 'gmail',
     auth: {
-      user: 'memoirecreate12@gmail.com', // <--- Fixed: Added your actual email
+      user: 'memoirecreate12@gmail.com',
       pass: appPassword 
     }
   });
 
-  // ── YOUR OFFICIAL PURELYMAIL SETUP (SAVED FOR LATER) ──
+  // ── Purelymail setup (for later) ──
   /* To switch back, just delete the /* and */ /* comments around this block, and comment out the Gmail block above!
   const transporter = nodemailer.createTransport({
     host: 'smtp.purelymail.com',
@@ -211,7 +211,7 @@ async function sendEmail({ appPassword, to, subject, html }) {
   const recipients = Array.isArray(to) ? to.join(", ") : to;
 
   return transporter.sendMail({
-    from: '"Mémoire Create" <memoirecreate12@gmail.com>', // <--- Fixed: Added the < > brackets
+    from: '"Mémoire Create" <memoirecreate12@gmail.com>',
     replyTo: 'support@memoirecreate.co.za',
     to: recipients,
     subject: subject,

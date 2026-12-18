@@ -121,7 +121,7 @@ const css = `
   .auth-form-wrap {
     width: 100%; 
     max-width: 400px;
-    padding-bottom: 100px; /* FIX: Buffer for mobile floating menu */
+    padding-bottom: 100px; /* Buffer for mobile floating menu */
   }
   .auth-eyebrow {
     font-size: 11px; font-weight: 500; letter-spacing: 0.2em;
@@ -325,7 +325,7 @@ function AuthLeft({ quote, sub }) {
   );
 }
 
-// ── FIX: Synchronous Popup + Safari Redirect Fallback ──
+// ── Synchronous Popup + Safari Redirect Fallback ──
 function GoogleButton({ onSuccess, fallbackRedirect, label = "Continue with Google" }) {
   const [loading, setLoading] = useState(false);
 

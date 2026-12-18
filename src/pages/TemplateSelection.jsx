@@ -155,7 +155,7 @@ export default function TemplateSelection() {
     fetchAllAvailability().then(setAvailability);
   }, []);
 
-  // ── FIX: AUTO SCROLL TO SELECTED TEMPLATE ──
+  // ── AUTO SCROLL TO SELECTED TEMPLATE ──
   useEffect(() => {
     if (incomingTemplateId && dynamicTemplates.length > 0) {
       setTimeout(() => {
@@ -340,7 +340,7 @@ export default function TemplateSelection() {
                           trackInteraction(t.id, t.name, "previews");
                         }}>Preview</button>
 
-                        {/* ── FIX: DOUBLE-CLICK TO CONTINUE ── */}
+                        {/* ── DOUBLE-CLICK TO CONTINUE ── */}
                         <button
                           className={`ts-btn-select ${isSelected ? "chosen" : ""}`}
                           disabled={!isPageAvailable(availability, t.id, cp)}
@@ -418,7 +418,7 @@ export default function TemplateSelection() {
               </span>
             </div>
             
-            {/* ── FIX: MODAL BUTTON TAKES YOU STRAIGHT TO EDITOR ── */}
+            {/* ── MODAL BUTTON TAKES YOU STRAIGHT TO EDITOR ── */}
             <button
               className="btn-choose"
               disabled={!isPageAvailable(availability, modal.id, pageCount)}

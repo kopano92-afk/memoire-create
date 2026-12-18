@@ -274,7 +274,7 @@ function PhotoSlot({ slotKey, photos, onPhotoSlotClick, onPhotoFromTray, editabl
 function QRSlot({ slotKey, textValues, onLinkClick, editable, style, shapeClass = "", shape = "square", label = "add link" }) {
   const raw = textValues?.[slotKey] || "";
   
-  // ── FIX: Robust NFC detection by checking slotKey, shape, or CSS ──
+  // ── Robust NFC detection by checking slotKey, shape, or CSS ──
   const isCircle = shape === "circle" || slotKey.toLowerCase().includes("nfc") || label.toLowerCase().includes("nfc") || style?.borderRadius === "50%" || shapeClass.includes("circle");
   
   if (isCircle) {
