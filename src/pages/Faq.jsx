@@ -68,6 +68,10 @@ const FAQS = [
         a: "Door-to-door (economy or express), Courier Guy locker pickup, or Pargo pickup point — pricing and estimated delivery time are shown for each option at checkout.",
       },
       {
+        q: "Can I send a magazine as a gift?",
+        a: "Yes. Tick \"This is a gift\" at checkout to choose an arrival date, add a personal note and keep prices out of the parcel. We can send it straight to them, at no extra cost. We aim for your date, but couriers can't guarantee it.",
+      },
+      {
         q: "Do you deliver outside South Africa?",
         a: "Not currently — we only deliver within South Africa.",
       },

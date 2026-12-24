@@ -3,6 +3,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { functions, auth } from "../firebase/config";
 import { httpsCallable } from "firebase/functions";
 import PargoPicker from "../components/PargoPicker";
+import GiftOptions from "../components/GiftOptions";
+import { earliestGiftDate, latestGiftDate, formatGiftDate, isIsoDate } from "../data/gift";
 import { TEMPLATES as ALL_TEMPLATES } from "../data/templates";
 import { fetchPricing, DEFAULT_DELIVERY_OPTIONS } from "../data/pricing";
 
@@ -120,6 +122,25 @@ function OrderSummaryForm({ template, state, navigate }) {
     fetchPricing().then(({ deliveryOptions }) => setDeliveryOptions(deliveryOptions));
   }, []);
   
+  const [isGift, setIsGift] = useState(false);
+  const [gift, setGift] = useState({ recipientName: "", sendTo: "recipient", arriveBy: "", note: "", hidePrice: true });
+  const sendToRecipient = isGift && gift.sendTo === "recipient";
+
+  // Until a delivery method is chosen, allow any date the fastest one can make.
+  const earliestDate = deliveryOptionId
+    ? earliestGiftDate(deliveryOptionId)
+    : deliveryOptions.filter(d => !d.disabled).map(d => earliestGiftDate(d.id)).sort()[0];
+  const giftDateTooSoon = isGift && isIsoDate(gift.arriveBy) && gift.arriveBy < earliestDate;
+
+  function handleGiftChange(changes) {
+    setGift(g => ({ ...g, ...changes }));
+    setErrors(er => {
+      const next = { ...er };
+      Object.keys(changes).forEach(key => { delete next[key]; });
+      return next;
+    });
+  }
+
   const [cgSearching, setCgSearching] = useState(false);
   const [cgResults, setCgResults] = useState([]);
   const [cgSelectedPoint, setCgSelectedPoint] = useState(null);
@@ -185,6 +206,12 @@ function OrderSummaryForm({ template, state, navigate }) {
     if (!form.city.trim()) e.city = "Required";
     if (!form.province) e.province = "Required";
     if (!form.postalCode.trim()) e.postalCode = "Required";
+    if (isGift) {
+      if (!gift.recipientName.trim()) e.recipientName = "Required";
+      if (!isIsoDate(gift.arriveBy)) e.arriveBy = "Please choose a date";
+      else if (gift.arriveBy < earliestDate) e.arriveBy = `The earliest we can do is ${formatGiftDate(earliestDate)}`;
+      else if (gift.arriveBy > latestGiftDate()) e.arriveBy = `Please choose a date before ${formatGiftDate(latestGiftDate())}`;
+    }
     return e;
   }
 
@@ -253,6 +280,7 @@ function OrderSummaryForm({ template, state, navigate }) {
             optionId: deliveryOptionId,
             pickupPoint: cgSelectedPoint || pargoSelectedPoint || null,
           },
+          gift: isGift ? gift : null,
         },
       });
 
@@ -431,34 +459,59 @@ function OrderSummaryForm({ template, state, navigate }) {
           </Card>
 
           <Card>
-            <SectionLabel>Contact & shipping address</SectionLabel>
+            <GiftOptions
+              enabled={isGift}
+              onToggle={(on) => { setIsGift(on); setErrors({}); }}
+              gift={gift}
+              onChange={handleGiftChange}
+              errors={errors}
+              earliestDate={earliestDate}
+              latestDate={latestGiftDate()}
+              dateTooSoon={giftDateTooSoon}
+              deliveryLabel={selectedDelivery?.label}
+            />
+          </Card>
+
+          <Card>
+            <SectionLabel>{sendToRecipient ? "Your details & their address" : "Contact & shipping address"}</SectionLabel>
 
             <div style={{ display: "flex", gap: "12px", marginBottom: "14px" }}>
               <div style={{ flex: 1 }}>
-                <label style={lbl}>First name</label>
+                <label style={lbl}>{sendToRecipient ? "Your first name" : "First name"}</label>
                 <input name="firstName" value={form.firstName} onChange={handleChange} style={inp("firstName")} />
                 {errors.firstName && <p style={err}>{errors.firstName}</p>}
               </div>
               <div style={{ flex: 1 }}>
-                <label style={lbl}>Last name</label>
+                <label style={lbl}>{sendToRecipient ? "Your last name" : "Last name"}</label>
                 <input name="lastName" value={form.lastName} onChange={handleChange} style={inp("lastName")} />
                 {errors.lastName && <p style={err}>{errors.lastName}</p>}
               </div>
             </div>
 
             <div style={{ marginBottom: "14px" }}>
-              <label style={lbl}>Email</label>
+              <label style={lbl}>{sendToRecipient ? "Your email" : "Email"}</label>
               <input name="email" type="email" value={form.email} onChange={handleChange} style={inp("email")} />
               {errors.email && <p style={err}>{errors.email}</p>}
             </div>
 
             <div style={{ marginBottom: "14px" }}>
-              <label style={lbl}>Phone</label>
+              <label style={lbl}>{sendToRecipient ? "Your phone" : "Phone"}</label>
               <input name="phone" value={form.phone} onChange={handleChange} style={inp("phone")} />
               {errors.phone && <p style={err}>{errors.phone}</p>}
+              {sendToRecipient && (
+                <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "12px", color: MUTED, marginTop: "6px" }}>
+                  Order updates and courier calls come to you, so the surprise stays safe.
+                </p>
+              )}
             </div>
 
             <Divider my={16} />
+
+            {sendToRecipient && (
+              <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "13px", fontWeight: 600, color: TEXT, marginBottom: "12px" }}>
+                Where should we send {gift.recipientName.trim() || "their"}{gift.recipientName.trim() ? "’s" : ""} gift?
+              </p>
+            )}
 
             <div style={{ marginBottom: "14px" }}>
               <label style={lbl}>Address line 1</label>
@@ -518,6 +571,13 @@ function OrderSummaryForm({ template, state, navigate }) {
                   <div style={{ flex: 1 }}>
                     <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "13.5px", fontWeight: 600, color: TEXT }}>{opt.label}</div>
                     <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "12px", color: MUTED }}>{opt.eta}</div>
+                    {isGift && !opt.disabled && (
+                      <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "12px", marginTop: 2, color: isIsoDate(gift.arriveBy) && gift.arriveBy < earliestGiftDate(opt.id) ? "#c0392b" : MUTED }}>
+                        {isIsoDate(gift.arriveBy) && gift.arriveBy < earliestGiftDate(opt.id)
+                          ? `Too slow for your date (earliest ${formatGiftDate(earliestGiftDate(opt.id))})`
+                          : `Can arrive from ${formatGiftDate(earliestGiftDate(opt.id))}`}
+                      </div>
+                    )}
                   </div>
                   <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "13.5px", fontWeight: 600, color: TEXT }}>R{opt.price}</div>
                 </label>
@@ -652,7 +712,7 @@ function OrderSummaryForm({ template, state, navigate }) {
 
             {Object.keys(errors).length > 0 && (
               <div style={{ color: "#c0392b", fontSize: "13px", marginBottom: "15px", textAlign: "center", fontFamily: "'DM Sans', sans-serif" }}>
-                {errors.email || errors.address1 || "Please resolve errors before continuing."}
+                {errors.email || errors.address1 || errors.arriveBy || "Please resolve errors before continuing."}
               </div>
             )}
 
