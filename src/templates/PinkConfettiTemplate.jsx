@@ -2,6 +2,7 @@ import { useState } from "react";
 import "./PinkConfettiTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
+import { useMagazineDesign } from "../magazine/design";
 
 export const PINK_CONFETTI_PAGE_COUNT = 12;
 
@@ -407,6 +408,7 @@ let elementsToRender = PAGES[initialPage];
 if (initialPage === 10 && showNfcPage === false) {
   elementsToRender = GALLERY_FALLBACK_PAGE;
 }
+elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
 return (
 <div style={{ width: 1000,  height: 1414, position: "relative", backgroundColor: "#fffafc", overflow: "hidden" }}>
@@ -424,4 +426,7 @@ return (
 }
 
 PinkConfettiTemplate.PAGE_COUNT = PINK_CONFETTI_PAGE_COUNT;
+PinkConfettiTemplate.PAGES = PAGES;
+PinkConfettiTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
+PinkConfettiTemplate.PAPER = "#fffafc";
 export default PinkConfettiTemplate;

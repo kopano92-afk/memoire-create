@@ -3,6 +3,7 @@ import "./StillLifeTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
 import AiTextButton from "../components/AiTextButton";
+import { useMagazineDesign } from "../magazine/design";
 
 export const STILL_LIFE_PAGE_COUNT = 12;
 
@@ -417,6 +418,7 @@ function StillLifeTemplate({
   if (initialPage === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
   return (
     <div style={{ width: 1000,  height: 1414, position: "relative", backgroundColor: isDarkPage ? "#0a0a0a" : "#ffffff", overflow: "hidden", transition: "background-color 0.3s ease" }}>
@@ -434,4 +436,6 @@ function StillLifeTemplate({
 }
 
 StillLifeTemplate.PAGE_COUNT = STILL_LIFE_PAGE_COUNT;
+StillLifeTemplate.PAGES = PAGES;
+StillLifeTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
 export default StillLifeTemplate;

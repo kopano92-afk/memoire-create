@@ -2,6 +2,7 @@ import { useState } from "react";
 import "./FoodMagazineTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import AiTextButton from "../components/AiTextButton"; 
+import { useMagazineDesign } from "../magazine/design";
 
 // This is the template's real, native canvas size. Personalisation.jsx's
 // A4Stage reads these off the component (see the static assignment at the
@@ -10,7 +11,7 @@ import AiTextButton from "../components/AiTextButton";
 // ResizeObserver/useScale hook here; that caused a double-scaling bug where
 // the canvas rendered small and stranded in a corner of the page.
 const DESIGN_WIDTH = 1000;
-const DESIGN_HEIGHT = 1333;
+const DESIGN_HEIGHT = 1414;
 export const FOOD_MAGAZINE_PAGE_COUNT = 12;
 
 const SPIN_STYLE = `@keyframes fm2-spin { to { transform: rotate(360deg); } }`;
@@ -89,7 +90,7 @@ function PhotoSlot({ slotKey, photos, onPhotoSlotClick, onPhotoFromTray, editabl
 
   return (
     <div className="fm2-slot"
-      style={{ ...style, cursor: editable && !isUploading ? "pointer" : "default", overflow:"hidden" }}
+      style={{ position:"absolute", ...style, cursor: editable && !isUploading ? "pointer" : "default", overflow:"hidden" }}
       onMouseEnter={() => url && setShowControls(true)}
       onMouseLeave={() => setShowControls(false)}>
 
@@ -184,7 +185,7 @@ function QRSlot({ slotKey, textValues, onLinkClick, editable, style, shape = "sq
       <div
         className="fm2-slot"
         style={{
-          ...style,
+          position: "absolute", ...style,
           borderRadius: "50%",
           border: connected ? "2px solid #111" : "2px dashed #999",
           background: connected ? "#fff" : "rgba(0,0,0,0.03)",
@@ -215,7 +216,7 @@ function QRSlot({ slotKey, textValues, onLinkClick, editable, style, shape = "sq
     <div
       className="fm2-slot"
       style={{
-        ...style,
+        position: "absolute", ...style,
         borderRadius: 0,
         border: url ? "none" : "1px solid rgba(0,0,0,0.08)",
         background: url ? "transparent" : "rgba(0,0,0,0.06)",
@@ -293,7 +294,7 @@ function LockedText({ fieldKey, textValues, onTextChange, editable, defaultText,
 }
 
 function StaticBlock({ style, className, children }) {
-  return <div className={className} style={style}>{children}</div>;
+  return <div className={className} style={{ position:"absolute", ...style }}>{children}</div>;
 }
 
 const PAGES = [
@@ -490,11 +491,12 @@ export default function FoodMagazineTemplate({ photos={}, textValues={}, textSty
   if (page === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, page);
 
   return (
     <div className="fm2-wrapper" style={{ position: "relative", width: DESIGN_WIDTH, height: DESIGN_HEIGHT, maxWidth: "none", minWidth: 0, margin: 0, padding: 0 }}>
       <style>{SPIN_STYLE}</style>
-      <div className={`fm2-canvas`} style={{ width: DESIGN_WIDTH, height: DESIGN_HEIGHT, maxWidth: "none", minWidth: 0, margin: 0, padding: 0, position: "relative" }}>
+      <div className={`fm2-canvas`} style={{ width: DESIGN_WIDTH, height: DESIGN_HEIGHT, maxWidth: "none", minWidth: 0, margin: 0, padding: 0, position: "relative", isolation: "isolate" }}>
         {elementsToRender.map(el => renderElement(el, ctx))}
       </div>
 
@@ -510,3 +512,5 @@ export default function FoodMagazineTemplate({ photos={}, textValues={}, textSty
 }
 
 FoodMagazineTemplate.PAGE_COUNT = FOOD_MAGAZINE_PAGE_COUNT;
+FoodMagazineTemplate.PAGES = PAGES;
+FoodMagazineTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;

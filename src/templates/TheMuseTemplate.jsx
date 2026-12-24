@@ -3,6 +3,7 @@ import "./TheMuseTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
 import AiTextButton from "../components/AiTextButton"; 
+import { useMagazineDesign } from "../magazine/design";
 
 export const THE_MUSE_PAGE_COUNT = 12;
 
@@ -439,6 +440,7 @@ function TheMuseTemplate({
   if (initialPage === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
   return (
     <div style={{ width: 1000,  height: 1414, position: "relative", backgroundColor: "#080808", overflow: "hidden" }}>
@@ -456,4 +458,6 @@ function TheMuseTemplate({
 }
 
 TheMuseTemplate.PAGE_COUNT = THE_MUSE_PAGE_COUNT;
+TheMuseTemplate.PAGES = PAGES;
+TheMuseTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
 export default TheMuseTemplate;

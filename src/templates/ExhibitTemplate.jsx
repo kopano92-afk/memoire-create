@@ -2,6 +2,7 @@ import { useState } from "react";
 import "./ExhibitTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
+import { useMagazineDesign } from "../magazine/design";
 
 export const EXHIBIT_PAGE_COUNT = 12;
 
@@ -295,6 +296,7 @@ function ExhibitTemplate({
   if (initialPage === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
   return (
     <div style={{ width: 1000,  height: 1414, position: "relative", backgroundColor: "#ffffff", overflow: "hidden" }}>
@@ -304,4 +306,7 @@ function ExhibitTemplate({
 }
 
 ExhibitTemplate.PAGE_COUNT = EXHIBIT_PAGE_COUNT;
+ExhibitTemplate.PAGES = PAGES;
+ExhibitTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
+ExhibitTemplate.PAPER = "#ffffff";
 export default ExhibitTemplate;

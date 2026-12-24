@@ -2,6 +2,7 @@ import { useState } from "react";
 import "./VogueNoirTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import AiTextButton from "../components/AiTextButton"; 
+import { useMagazineDesign } from "../magazine/design";
 
 // This is the template's real, native canvas size. Personalisation.jsx's
 // A4Stage reads these off the component (see the static assignment at the
@@ -10,7 +11,7 @@ import AiTextButton from "../components/AiTextButton";
 // ResizeObserver/useScale hook here; that caused a double-scaling bug where
 // the canvas rendered small and stranded in a corner of the page.
 const DESIGN_WIDTH = 1000;
-const DESIGN_HEIGHT = 1333;
+const DESIGN_HEIGHT = 1414;
 export const VOGUE_NOIR_PAGE_COUNT = 12;
 
 const SPIN_STYLE = `@keyframes vn-spin { to { transform: rotate(360deg); } }`;
@@ -388,6 +389,7 @@ export default function VogueNoirTemplate({ photos={}, textValues={}, textStyles
   if (page === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, page);
 
   return (
     // Exactly DESIGN_WIDTH x DESIGN_HEIGHT, nothing more — A4Stage sizes its
@@ -413,5 +415,7 @@ export default function VogueNoirTemplate({ photos={}, textValues={}, textStyles
 }
 
 VogueNoirTemplate.PAGE_COUNT = VOGUE_NOIR_PAGE_COUNT;
+VogueNoirTemplate.PAGES = PAGES;
+VogueNoirTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
 VogueNoirTemplate.DESIGN_WIDTH = DESIGN_WIDTH;
 VogueNoirTemplate.DESIGN_HEIGHT = DESIGN_HEIGHT;

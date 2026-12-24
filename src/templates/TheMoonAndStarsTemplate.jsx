@@ -3,6 +3,7 @@ import "./TheMoonAndStarsTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
 import AiTextButton from "../components/AiTextButton"; 
+import { useMagazineDesign } from "../magazine/design";
 
 export const THE_MOON_AND_STARS_PAGE_COUNT = 12;
 
@@ -436,6 +437,7 @@ function TheMoonAndStarsTemplate({
   if (initialPage === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
   return (
     <div style={{ width: 1000,  height: 1414, position: "relative", backgroundColor: "#0a1128", overflow: "hidden" }}>
@@ -453,4 +455,6 @@ function TheMoonAndStarsTemplate({
 }
 
 TheMoonAndStarsTemplate.PAGE_COUNT = THE_MOON_AND_STARS_PAGE_COUNT;
+TheMoonAndStarsTemplate.PAGES = PAGES;
+TheMoonAndStarsTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
 export default TheMoonAndStarsTemplate;

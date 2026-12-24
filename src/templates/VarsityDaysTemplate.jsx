@@ -3,6 +3,7 @@ import "./VarsityDaysTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
 import AiTextButton from "../components/AiTextButton"; 
+import { useMagazineDesign } from "../magazine/design";
 
 export const VARSITY_DAYS_PAGE_COUNT = 12;
 
@@ -426,6 +427,7 @@ function VarsityDaysTemplate({
   if (initialPage === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
   return (
     <div style={{ width: 1000,  height: 1414, position: "relative", backgroundColor: "#0f1c16", overflow: "hidden" }}>
@@ -443,4 +445,6 @@ function VarsityDaysTemplate({
 }
 
 VarsityDaysTemplate.PAGE_COUNT = VARSITY_DAYS_PAGE_COUNT;
+VarsityDaysTemplate.PAGES = PAGES;
+VarsityDaysTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
 export default VarsityDaysTemplate;

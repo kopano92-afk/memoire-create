@@ -3,6 +3,7 @@ import "./MinimalistFashionTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
 import AiTextButton from "../components/AiTextButton"; 
+import { useMagazineDesign } from "../magazine/design";
 
 export const MINIMALIST_FASHION_PAGE_COUNT = 12;
 
@@ -404,6 +405,7 @@ let elementsToRender = PAGES[initialPage];
 if (initialPage === 10 && showNfcPage === false) {
   elementsToRender = GALLERY_FALLBACK_PAGE;
 }
+elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
 return (
 <div style={{ width: 1000,  height: 1414, position: "relative", backgroundColor: "#ffffff", overflow: "hidden" }}>
@@ -421,4 +423,7 @@ return (
 }
 
 MinimalistFashionTemplate.PAGE_COUNT = MINIMALIST_FASHION_PAGE_COUNT;
+MinimalistFashionTemplate.PAGES = PAGES;
+MinimalistFashionTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
+MinimalistFashionTemplate.PAPER = "#ffffff";
 export default MinimalistFashionTemplate;

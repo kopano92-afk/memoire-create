@@ -3,6 +3,7 @@ import "./TheGradTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
 import AiTextButton from "../components/AiTextButton"; 
+import { useMagazineDesign } from "../magazine/design";
 
 export const THE_GRAD_PAGE_COUNT = 12;
 
@@ -424,6 +425,7 @@ function TheGradTemplate({
   if (initialPage === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
   return (
     <div style={{ width: 1000,  height: 1414, position: "relative", backgroundColor: "#0a0a0a", overflow: "hidden" }}>
@@ -441,4 +443,6 @@ function TheGradTemplate({
 }
 
 TheGradTemplate.PAGE_COUNT = THE_GRAD_PAGE_COUNT;
+TheGradTemplate.PAGES = PAGES;
+TheGradTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
 export default TheGradTemplate;

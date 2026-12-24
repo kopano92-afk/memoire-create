@@ -3,6 +3,7 @@ import "./CinematicFramesTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
 import AiTextButton from "../components/AiTextButton"; 
+import { useMagazineDesign } from "../magazine/design";
 
 export const CINEMATIC_FRAMES_PAGE_COUNT = 12;
 
@@ -416,6 +417,7 @@ function CinematicFramesTemplate({
   if (initialPage === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
   return (
     <div style={{ width: 1000,  height: 1414, position: "relative", backgroundColor: "#080808", overflow: "hidden" }}>
@@ -433,4 +435,6 @@ function CinematicFramesTemplate({
 }
 
 CinematicFramesTemplate.PAGE_COUNT = CINEMATIC_FRAMES_PAGE_COUNT;
+CinematicFramesTemplate.PAGES = PAGES;
+CinematicFramesTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
 export default CinematicFramesTemplate;

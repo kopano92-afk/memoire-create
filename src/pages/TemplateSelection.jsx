@@ -4,6 +4,8 @@ import { db } from "../firebase/config";
 import { fetchAllTemplates } from "../data/templates";
 import { fetchPricing, applyDiscountToPrice, DEFAULT_PAGE_OPTIONS } from "../data/pricing";
 import { fetchAllAvailability, isPageAvailable, isTemplateFullyUnavailable } from "../data/availability";
+import { MoodPicker, NameField } from "../components/BriefFields";
+import { OCCASIONS, chooseTemplate } from "../magazine/brief";
 
 const css = `
   @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Montserrat:wght@400;500;600;700&family=Caveat:wght@400;500;600;700&display=swap');
@@ -190,6 +192,22 @@ export default function TemplateSelection() {
   };
 
   const ALL_DISPLAY_TEMPLATES = dynamicTemplates;
+
+  // ── MAKE IT FOR ME: pick a template that suits the occasion and mood ──
+  const [quick, setQuick] = useState({ names: "", mood: "classic", category: "" });
+  const handleMakeForMe = () => {
+    const pages = pageOptions.find((p) => p.pages === 12)?.pages || pageOptions[0]?.pages || 12;
+    const inStock = ALL_DISPLAY_TEMPLATES.filter((t) => isPageAvailable(availability, t.id, pages));
+    const match = chooseTemplate(inStock, quick.category, quick.mood);
+    if (!match) return;
+    trackInteraction(match.id, match.name, "selects");
+    navigate('/personalise', {
+      state: {
+        templateId: match.id, pageCount: pages, price: getPriceForPages(match.basePrice, pages).price,
+        brief: { names: quick.names, mood: quick.mood },
+      },
+    });
+  };
   
   const displayCats = ["All", ...Array.from(new Set(ALL_DISPLAY_TEMPLATES.map(t => t.category))).sort()];
 
@@ -244,6 +262,23 @@ export default function TemplateSelection() {
           <div className="page-eyebrow">Step 1 of 4</div>
           <h1 className="page-title">Choose your <em>template</em></h1>
           <p className="page-sub">3 templates, fully personalised with your photos and words on the next step.</p>
+
+          <section className="mm-start" aria-label="Make it for me">
+            <h2>Want us to design it for you?</h2>
+            <p className="mm-lead">Tell us who it is for, add your photos, and see a finished magazine in about a minute.</p>
+            <NameField value={quick.names} onChange={(names) => setQuick((q) => ({ ...q, names }))} />
+            <div className="mm-field">
+              <span className="mm-label">What is the occasion?</span>
+              <div className="mm-chips">
+                {OCCASIONS.map((o) => (
+                  <button key={o.category} type="button" className={`mm-chip ${quick.category === o.category ? "on" : ""}`} aria-pressed={quick.category === o.category}
+                    onClick={() => setQuick((q) => ({ ...q, category: o.category }))}>{o.label}</button>
+                ))}
+              </div>
+            </div>
+            <MoodPicker value={quick.mood} onChange={(mood) => setQuick((q) => ({ ...q, mood }))} />
+            <button type="button" className="mm-primary" disabled={!quick.category || ALL_DISPLAY_TEMPLATES.length === 0} onClick={handleMakeForMe}>Design it for me</button>
+          </section>
 
           <div className="ts-filter-row">
             {displayCats.map(c => (

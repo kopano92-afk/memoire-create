@@ -12,6 +12,9 @@ import { A4Stage, getCanvasSize, A4_W, A4_H } from "../components/A4Stage";
 import BookLoader, { BookLoaderOverlay } from "../components/BookLoader";
 import { getFunctions, httpsCallable } from "firebase/functions";
 import { pickFile } from "../utils/pickFile";
+import MagazineMaker from "../components/MagazineMaker";
+import BookReveal from "../components/BookReveal";
+import { DESIGN_KEY, MagazineDesignProvider, getDesign } from "../magazine/design";
 
 // ── NFC value helpers ────────────────────────────────────────────────
 const MAX_NFC_FILE_MB = 300; 
@@ -212,7 +215,6 @@ export default function PersonalisationPage() {
   const { width: stageWidth, height: stageHeight } = getCanvasSize(templateId);
 
   const [, setEditorScale] = useState(1);
-  const [, setPreviewScale] = useState(1);
 
   // ── MODERATION PROGRESS STATE ──
   const [moderating, setModerating] = useState(false);
@@ -253,8 +255,11 @@ export default function PersonalisationPage() {
   const [selectedField, setSelectedField] = useState(null);
 
   const [bgOpacity, setBgOpacity] = useState(0.15);
-  const [showPreview, setShowPreview] = useState(false);
-  const [previewPage, setPreviewPage] = useState(0);
+  // ── MAGAZINE MAKER & 3D REVEAL ──
+  const canUseMaker = !!TemplateRenderer.PAGES;
+  const design = useMemo(() => getDesign(textStyles), [textStyles]);
+  const [makerOpen, setMakerOpen] = useState(!!location.state?.brief && canUseMaker);
+  const [reveal, setReveal] = useState(null); // null | "preview" | "checkout"
   const [linkEditor, setLinkEditor] = useState(null);
 
   const [nfc, setNfc] = useState(true);
@@ -444,10 +449,37 @@ export default function PersonalisationPage() {
       return;
     }
 
+    // The reveal: they see the finished magazine once more, then go and pay.
     setTimeout(() => {
       setModerating(false);
-      navigate("/checkout", { state: { templateId: TEMPLATE.id, pageCount: displayPageCount, price: total, nfc, barcodeFront, barcodeBack, barcodeColor } });
+      setReveal("checkout");
     }, 600);
+  };
+
+  const goToCheckout = () =>
+    navigate("/checkout", { state: { templateId: TEMPLATE.id, pageCount: displayPageCount, price: total, nfc, barcodeFront, barcodeBack, barcodeColor } });
+
+  // A photo placed by hand belongs to the customer, so the maker leaves it alone.
+  const claimSlot = (slotKey) =>
+    setTextStyles((prev) => {
+      if (!prev[DESIGN_KEY]?.filled?.[slotKey]) return prev;
+      const filled = { ...prev[DESIGN_KEY].filled };
+      delete filled[slotKey];
+      return { ...prev, [DESIGN_KEY]: { ...prev[DESIGN_KEY], filled } };
+    });
+
+  const handleMakerApply = ({ textValues: nextValues, textStyles: nextStyles, clearKeys }) => {
+    setTextValues(nextValues);
+    setTextStyles(nextStyles);
+    setPhotos((prev) => {
+      const next = { ...prev };
+      clearKeys.forEach((k) => delete next[k]);
+      return next;
+    });
+    clearKeys.filter((k) => photos[k] && photos[k] !== defaultPhotos[k])
+      .forEach((k) => deletePhotoFromStorage(draftId, k).catch(() => {}));
+    setFlaggedPhotos([]);
+    setModerationError(null);
   };
 
   const handleAddToTray = () => {
@@ -493,6 +525,7 @@ export default function PersonalisationPage() {
       const { blob } = await autoFitImage(trayItem.file, 2400, 3200);
       const downloadUrl = await uploadPhotoToStorage(blob, draftId, slotKey);
       setPhotos((prev) => ({ ...prev, [slotKey]: downloadUrl }));
+      claimSlot(slotKey);
       setPhotoUploadStatus((prev) => ({ ...prev, [slotKey]: "done" }));
     } catch (err) {
       console.error("Tray photo upload failed:", err);
@@ -510,6 +543,7 @@ export default function PersonalisationPage() {
           const { blob } = await autoFitImage(file, 2400, 3200);
           const downloadUrl = await uploadPhotoToStorage(blob, draftId, slotKey);
           setPhotos((prev) => ({ ...prev, [slotKey]: downloadUrl }));
+          claimSlot(slotKey);
           setPhotoUploadStatus((prev) => ({ ...prev, [slotKey]: "done" }));
           setFlaggedPhotos((prev) => {
             const next = prev.filter((f) => f.slotKey !== slotKey);
@@ -850,7 +884,7 @@ export default function PersonalisationPage() {
     );
   };
 
-  const renderOverridesOverlay = (pageIndex) => (
+  const renderOverridesOverlay = (pageIndex, view = { photos, textValues, textStyles }, editable = true) => (
     <div style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 100 }}>
       {Object.entries(elementsOverrides)
         .filter(([, el]) => el.page === pageIndex)
@@ -878,7 +912,7 @@ export default function PersonalisationPage() {
                 key={id}
                 slotKey={id}
                 box={el}
-                editable={true}
+                editable={editable}
                 shape={el.shape || "square"}
                 isSelected={selectedField === id}
                 onSelect={() => setSelectedField(id)}
@@ -897,7 +931,7 @@ export default function PersonalisationPage() {
                     justifyContent: "center",
                   }}
                 >
-                  {photos[id] ? <img src={photos[id]} style={{ width: "100%", height: "100%", objectFit: "cover" }} alt="" /> : <span style={{ fontSize: 11, color: "#9a9186" }}>{el.label || "photo"}</span>}
+                  {view.photos[id] ? <img src={view.photos[id]} style={{ width: "100%", height: "100%", objectFit: "cover" }} alt="" /> : <span style={{ fontSize: 11, color: "#9a9186" }}>{el.label || "photo"}</span>}
                 </div>
               </DraggablePhotoSlot>
             );
@@ -908,12 +942,12 @@ export default function PersonalisationPage() {
                 key={id}
                 fieldKey={id}
                 box={el}
-                editable={true}
+                editable={editable}
                 defaultText={el.defaultText}
                 isSelected={selectedField === id}
                 onSelect={() => setSelectedField(id)}
-                textValues={textValues}
-                textStyles={{ [id]: { fontFamily: el.fontFamily, fontSize: el.fontSize, color: el.color, textAlign: el.textAlign, ...(textStyles[id] || {}) } }}
+                textValues={view.textValues}
+                textStyles={{ [id]: { fontFamily: el.fontFamily, fontSize: el.fontSize, color: el.color, textAlign: el.textAlign, ...(view.textStyles[id] || {}) } }}
                 onTextChange={handleTextChange}
               />
             );
@@ -922,6 +956,18 @@ export default function PersonalisationPage() {
           return null; 
         })}
     </div>
+  );
+
+  // One finished page at full size, for the maker's preview and the 3D reveal.
+  const renderFinishedPage = (pageIndex, view = { photos, textValues, textStyles }) => (
+    <MagazineDesignProvider value={getDesign(view.textStyles)}>
+      <TemplateRenderer
+        photos={view.photos} textValues={view.textValues} textStyles={view.textStyles} editable={false} printMode={true}
+        initialPage={pageIndex} onPageChange={() => {}} bgOpacityOverride={bgOpacity} showNfcPage={nfc}
+      />
+      {renderOverridesOverlay(pageIndex, view, false)}
+      {renderCoverExtras(pageIndex)}
+    </MagazineDesignProvider>
   );
 
   const NavBar = () => (
@@ -1032,7 +1078,7 @@ export default function PersonalisationPage() {
           </button>
         )}
         {isNewContract && (
-          <button className="btn-preview" onClick={() => { setPreviewPage(newPage); setShowPreview(true); }}>
+          <button className="btn-preview" onClick={() => setReveal("preview")}>
             👁 Preview magazine
           </button>
         )}
@@ -1109,43 +1155,6 @@ export default function PersonalisationPage() {
     );
   };
 
-  const PreviewOverlay = () => (
-    <div style={{ position: "fixed", inset: 0, background: "#17140f", zIndex: 1000, display: "flex", flexDirection: "column" }}>
-      <div className="preview-header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 32px", borderBottom: "1px solid rgba(255,255,255,0.1)" }}>
-        <span style={{ color: "white", fontFamily: "'DM Sans',sans-serif", fontSize: 13, letterSpacing: "0.05em" }}>PREVIEW — {TEMPLATE.name}</span>
-        <button onClick={() => setShowPreview(false)} style={{ padding: "9px 20px", borderRadius: 2, border: "1px solid rgba(255,255,255,0.3)", background: "transparent", color: "white", fontFamily: "'DM Sans',sans-serif", fontSize: 12.5, cursor: "pointer" }}>
-          ✕ Close preview
-        </button>
-      </div>
-      <div className="preview-measure" style={{ flex: 1, overflow: "auto", display: "flex", padding: "32px 0" }}>
-        <div style={{ width: "100%", position: "relative", display: "flex", justifyContent: "center" }}>
-          <div style={{ position: "relative" }}>
-            <A4Stage onScaleChange={setPreviewScale} pageWidth={stageWidth} pageHeight={stageHeight}>
-              <TemplateRenderer
-                photos={photos} textValues={textValues} textStyles={textStyles} editable={false} printMode={true}
-                initialPage={previewPage} onPageChange={setPreviewPage} photoUploadStatus={photoUploadStatus}
-                onPhotoSlotClick={() => {}} onTextChange={() => {}} onTextStyleChange={() => {}}
-                bgOpacityOverride={bgOpacity} showNfcPage={nfc}
-              />
-              {renderOverridesOverlay(previewPage)}
-              {renderCoverExtras(previewPage)}
-            </A4Stage>
-          </div>
-        </div>
-      </div>
-      <BottomOpacitySlider value={bgOpacity} onChange={setBgOpacity} visible={previewPage === displayPageCount - 2 && nfc} />
-      <PageControlBar page={previewPage} total={displayPageCount} onChange={setPreviewPage} />
-      <div style={{ textAlign: "center", padding: "0 16px 20px" }}>
-        <button
-          onClick={() => { setShowPreview(false); handleCheckoutClick(); }}
-          style={{ padding: "12px 32px", borderRadius: 2, border: "none", background: "#b6874a", color: "white", fontFamily: "'DM Sans',sans-serif", fontSize: 13.5, fontWeight: 500, cursor: "pointer", letterSpacing: "0.05em" }}
-        >
-          Looks good — continue to checkout →
-        </button>
-      </div>
-    </div>
-  );
-
   if (isNewContract) {
     return (
       <>
@@ -1186,9 +1195,17 @@ export default function PersonalisationPage() {
             </div>
           )}
 
+          {canUseMaker && draftLoaded && userPhotosCount === 0 && (
+            <div className="mm-invite">
+              Give us your photos and we will design the whole magazine for you.
+              <button type="button" onClick={() => setMakerOpen(true)}>Make my magazine</button>
+            </div>
+          )}
+
           <div className="editor-body" onClick={handleCanvasClick}>
             <div className="editor-stage-wrap">
               <div style={{ position: "relative", display: "inline-block" }}>
+                <MagazineDesignProvider value={design}>
                 <PhotoSlotContext.Provider
                   value={{ photoTray, onPhotoFromTray: handlePhotoFromTray, registerSlot, unregisterSlot, uploadingSlots }}
                 >
@@ -1223,6 +1240,7 @@ export default function PersonalisationPage() {
                     {renderCoverExtras(newPage)}
                   </A4Stage>
                 </PhotoSlotContext.Provider>
+                </MagazineDesignProvider>
               </div>
             </div>
             
@@ -1231,6 +1249,11 @@ export default function PersonalisationPage() {
             <PageControlBar page={newPage} total={displayPageCount} onChange={setNewPage} />
 
             <div className="tray-bar">
+              {canUseMaker && (
+                <button className="tray-add-btn" onClick={() => setMakerOpen(true)} style={{ border: "1px solid #b6874a", background: "#b6874a", color: "#17140f", fontWeight: 600 }}>
+                  Make my magazine
+                </button>
+              )}
               <button className="tray-add-btn" onClick={handleAddToTray} disabled={addingToTrayCount > 0}>
                 {addingToTrayCount > 0 ? (
                   <>
@@ -1271,6 +1294,29 @@ export default function PersonalisationPage() {
             </div>
           </div>
         </div>
+
+        {canUseMaker && draftLoaded && (
+          <MagazineMaker
+            open={makerOpen} onClose={() => setMakerOpen(false)}
+            Template={TemplateRenderer} category={TEMPLATE.category} templateName={TEMPLATE.name}
+            nfc={nfc} overrides={elementsOverrides} draftId={draftId}
+            photos={photos} defaultPhotos={defaultPhotos} textValues={textValues} defaultTextValues={defaultTextValues} textStyles={textStyles}
+            initialBrief={location.state?.brief} stageWidth={stageWidth} stageHeight={stageHeight}
+            renderPage={renderFinishedPage}
+            onApply={handleMakerApply}
+            onPhotoPlaced={(slotKey, url) => setPhotos((prev) => ({ ...prev, [slotKey]: url }))}
+            onFinished={() => { setMakerOpen(false); setNewPage(0); setReveal("preview"); }}
+          />
+        )}
+
+        {reveal && (
+          <BookReveal
+            title={TEMPLATE.name} pageCount={displayPageCount} stageWidth={stageWidth} stageHeight={stageHeight}
+            renderPage={renderFinishedPage} onClose={() => setReveal(null)}
+            primaryLabel={reveal === "checkout" ? "Love it, continue to payment" : "Looks good, go to checkout"}
+            onPrimary={reveal === "checkout" ? goToCheckout : () => { setReveal(null); handleCheckoutClick(); }}
+          />
+        )}
 
         {linkEditor && (
           <div style={{ position: "fixed", inset: 0, background: "rgba(23,20,15,0.6)", backdropFilter: "blur(4px)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center" }} onClick={() => !linkEditor.uploading && setLinkEditor(null)}>
@@ -1453,7 +1499,6 @@ export default function PersonalisationPage() {
           </div>
         </div>
       </div>
-      {showPreview && <PreviewOverlay />}
     </>
   );
 }

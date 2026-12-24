@@ -3,6 +3,7 @@ import "./StorybookLayersTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
 import AiTextButton from "../components/AiTextButton"; 
+import { useMagazineDesign } from "../magazine/design";
 
 export const STORYBOOK_LAYERS_PAGE_COUNT = 12;
 
@@ -59,115 +60,115 @@ function TextFormattingBar({ fieldKey, textStyles, onTextStyleChange, onTextChan
 const PAGES = [
   // PAGE 1 — Cover
   [
-    { type:"static", key:"sl1-bg", className:"sl-bg-sage", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
-    { type:"slot", key:"sl1-hero", label:"cover photo", shapeClass:"sl-arch", style:{ top:240, left:100, width:800, height:1093, zIndex:2 } },
-    { type:"text", key:"sl1-title", defaultText:"oh baby!", className:"sl-heading-center", style:{ top:120, left:0, width:1000, zIndex:3, fontSize:160, color:"#c46d5e" } },
-    { type:"text", key:"sl1-sub", defaultText:"THE SHOWER ARCHIVES", className:"sl-sub-center", style:{ top:70, left:0, width:1000, zIndex:3 } },
+    { type:"static", key:"sl1-bg", className:"sbk-bg-sage", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
+    { type:"slot", key:"sl1-hero", label:"cover photo", shapeClass:"sbk-arch", style:{ top:240, left:100, width:800, height:1093, zIndex:2 } },
+    { type:"text", key:"sl1-title", defaultText:"oh baby!", className:"sbk-heading-center", style:{ top:120, left:0, width:1000, zIndex:3, fontSize:160, color:"#c46d5e" } },
+    { type:"text", key:"sl1-sub", defaultText:"THE SHOWER ARCHIVES", className:"sbk-sub-center", style:{ top:70, left:0, width:1000, zIndex:3 } },
   ],
   // PAGE 2 — Scattered Setup
   [
-    { type:"static", key:"sl2-bg", className:"sl-bg-butter", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
-    { type:"text", key:"sl2-heading", defaultText:"Little Details", className:"sl-title", style:{ top:80, left:60, width:880, zIndex:1 } },
-    { type:"slot", key:"sl2-p1", label:"decor 1", shapeClass:"sl-polaroid", tape:"top", rotation:-8, style:{ top:260, left:40, width:500, height:600, zIndex:3 } },
-    { type:"slot", key:"sl2-p2", label:"decor 2", shapeClass:"sl-polaroid", tape:"top", rotation:6, style:{ top:440, left:500, width:440, height:520, zIndex:2 } },
-    { type:"slot", key:"sl2-p3", label:"decor 3", shapeClass:"sl-polaroid", tape:"top", rotation:-3, style:{ top:800, left:120, width:600, height:480, zIndex:4 } },
+    { type:"static", key:"sl2-bg", className:"sbk-bg-butter", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
+    { type:"text", key:"sl2-heading", defaultText:"Little Details", className:"sbk-title", style:{ top:80, left:60, width:880, zIndex:1 } },
+    { type:"slot", key:"sl2-p1", label:"decor 1", shapeClass:"sbk-polaroid", tape:"top", rotation:-8, style:{ top:260, left:40, width:500, height:600, zIndex:3 } },
+    { type:"slot", key:"sl2-p2", label:"decor 2", shapeClass:"sbk-polaroid", tape:"top", rotation:6, style:{ top:440, left:500, width:440, height:520, zIndex:2 } },
+    { type:"slot", key:"sl2-p3", label:"decor 3", shapeClass:"sbk-polaroid", tape:"top", rotation:-3, style:{ top:800, left:120, width:600, height:480, zIndex:4 } },
   ],
   // PAGE 3 — Overlapping Circles
   [
-    { type:"static", key:"sl3-bg", className:"sl-bg-peach", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
-    { type:"slot", key:"sl3-p1", label:"circle top", shapeClass:"sl-circle", style:{ top:100, left:160, width:680, height:680, zIndex:2 } },
-    { type:"slot", key:"sl3-p2", label:"circle bottom", shapeClass:"sl-circle", style:{ top:600, left:320, width:540, height:540, zIndex:3 } },
-    { type:"text", key:"sl3-heading", defaultText:"Mama to be", className:"sl-heading", style:{ top:1120, left:100, width:800, zIndex:4 } },
-    { type:"text", key:"sl3-sub", defaultText:"GLOWING & GROWING", className:"sl-sub", style:{ top:1090, left:115, width:800, zIndex:4 } },
+    { type:"static", key:"sl3-bg", className:"sbk-bg-peach", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
+    { type:"slot", key:"sl3-p1", label:"circle top", shapeClass:"sbk-circle", style:{ top:100, left:160, width:680, height:680, zIndex:2 } },
+    { type:"slot", key:"sl3-p2", label:"circle bottom", shapeClass:"sbk-circle", style:{ top:600, left:320, width:540, height:540, zIndex:3 } },
+    { type:"text", key:"sl3-heading", defaultText:"Mama to be", className:"sbk-heading", style:{ top:1120, left:100, width:800, zIndex:4 } },
+    { type:"text", key:"sl3-sub", defaultText:"GLOWING & GROWING", className:"sbk-sub", style:{ top:1090, left:115, width:800, zIndex:4 } },
   ],
   // PAGE 4 — Full Bleed Vignette
   [
-    { type:"static", key:"sl4-bg", className:"sl-bg-white", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
+    { type:"static", key:"sl4-bg", className:"sbk-bg-white", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
     { type:"slot", key:"sl4-hero", label:"full bleed photo", style:{ top:0, left:0, width:1000, height:1414, zIndex:1 } },
-    { type:"static", key:"sl4-overlay", className:"sl-vignette", style:{ top:0, left:0, width:1000, height:1414, zIndex:2 }, content:"" },
+    { type:"static", key:"sl4-overlay", className:"sbk-vignette", style:{ top:0, left:0, width:1000, height:1414, zIndex:2 }, content:"" },
   ],
   // PAGE 5 — The Moodboard
   [
-    { type:"static", key:"sl5-bg", className:"sl-bg-sky", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
-    { type:"text", key:"sl5-sub", defaultText:"THE MOOD", className:"sl-sub-center", style:{ top:80, left:0, width:1000, zIndex:1 } },
-    { type:"slot", key:"sl5-p1", label:"arch photo", shapeClass:"sl-arch", pin:true, rotation:-5, style:{ top:160, left:60, width:400, height:600, zIndex:2 } },
-    { type:"slot", key:"sl5-p2", label:"square pinned", shapeClass:"sl-border", pin:true, rotation:4, style:{ top:220, left:500, width:420, height:420, zIndex:3 } },
-    { type:"slot", key:"sl5-p3", label:"circle pinned", shapeClass:"sl-circle", pin:true, rotation:-2, style:{ top:680, left:180, width:340, height:340, zIndex:4 } },
-    { type:"slot", key:"sl5-p4", label:"polaroid tape", shapeClass:"sl-polaroid", tape:"tr", rotation:8, style:{ top:760, left:460, width:440, height:480, zIndex:5 } },
+    { type:"static", key:"sl5-bg", className:"sbk-bg-sky", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
+    { type:"text", key:"sl5-sub", defaultText:"THE MOOD", className:"sbk-sub-center", style:{ top:80, left:0, width:1000, zIndex:1 } },
+    { type:"slot", key:"sl5-p1", label:"arch photo", shapeClass:"sbk-arch", pin:true, rotation:-5, style:{ top:160, left:60, width:400, height:600, zIndex:2 } },
+    { type:"slot", key:"sl5-p2", label:"square pinned", shapeClass:"sbk-border", pin:true, rotation:4, style:{ top:220, left:500, width:420, height:420, zIndex:3 } },
+    { type:"slot", key:"sl5-p3", label:"circle pinned", shapeClass:"sbk-circle", pin:true, rotation:-2, style:{ top:680, left:180, width:340, height:340, zIndex:4 } },
+    { type:"slot", key:"sl5-p4", label:"polaroid tape", shapeClass:"sbk-polaroid", tape:"tr", rotation:8, style:{ top:760, left:460, width:440, height:480, zIndex:5 } },
   ],
   // PAGE 6 — Text Intersection
   [
-    { type:"static", key:"sl6-bg", className:"sl-bg-sage", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
-    { type:"text", key:"sl6-title", defaultText:"SO\nMUCH\nLOVE", className:"sl-title", style:{ top:140, left:60, width:880, zIndex:1, fontSize:220, lineHeight:0.85, color:"#c5d1b7" } },
-    { type:"slot", key:"sl6-photo", label:"hero overlay", shapeClass:"sl-border", tape:"tl", rotation:-6, style:{ top:360, left:160, width:740, height:800, zIndex:3 } },
+    { type:"static", key:"sl6-bg", className:"sbk-bg-sage", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
+    { type:"text", key:"sl6-title", defaultText:"SO\nMUCH\nLOVE", className:"sbk-title", style:{ top:140, left:60, width:880, zIndex:1, fontSize:220, lineHeight:0.85, color:"#c5d1b7" } },
+    { type:"slot", key:"sl6-photo", label:"hero overlay", shapeClass:"sbk-border", tape:"tl", rotation:-6, style:{ top:360, left:160, width:740, height:800, zIndex:3 } },
   ],
   // PAGE 7 — Dropped Stack
   [
-    { type:"static", key:"sl7-bg", className:"sl-bg-butter", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
-    { type:"text", key:"sl7-heading", defaultText:"The Village", className:"sl-heading-center", style:{ top:100, left:0, width:1000, zIndex:1 } },
-    { type:"slot", key:"sl7-p1", label:"drop 1", shapeClass:"sl-polaroid", rotation:-12, style:{ top:260, left:100, width:400, height:460, zIndex:2 } },
-    { type:"slot", key:"sl7-p2", label:"drop 2", shapeClass:"sl-polaroid", rotation:15, style:{ top:320, left:480, width:420, height:480, zIndex:3 } },
-    { type:"slot", key:"sl7-p3", label:"drop 3", shapeClass:"sl-polaroid", rotation:-5, style:{ top:620, left:260, width:440, height:500, zIndex:4 } },
-    { type:"slot", key:"sl7-p4", label:"drop 4", shapeClass:"sl-polaroid", rotation:8, style:{ top:800, left:80, width:400, height:460, zIndex:5 } },
-    { type:"slot", key:"sl7-p5", label:"drop 5", shapeClass:"sl-polaroid", rotation:-9, style:{ top:840, left:540, width:380, height:440, zIndex:6 } },
+    { type:"static", key:"sl7-bg", className:"sbk-bg-butter", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
+    { type:"text", key:"sl7-heading", defaultText:"The Village", className:"sbk-heading-center", style:{ top:100, left:0, width:1000, zIndex:1 } },
+    { type:"slot", key:"sl7-p1", label:"drop 1", shapeClass:"sbk-polaroid", rotation:-12, style:{ top:260, left:100, width:400, height:460, zIndex:2 } },
+    { type:"slot", key:"sl7-p2", label:"drop 2", shapeClass:"sbk-polaroid", rotation:15, style:{ top:320, left:480, width:420, height:480, zIndex:3 } },
+    { type:"slot", key:"sl7-p3", label:"drop 3", shapeClass:"sbk-polaroid", rotation:-5, style:{ top:620, left:260, width:440, height:500, zIndex:4 } },
+    { type:"slot", key:"sl7-p4", label:"drop 4", shapeClass:"sbk-polaroid", rotation:8, style:{ top:800, left:80, width:400, height:460, zIndex:5 } },
+    { type:"slot", key:"sl7-p5", label:"drop 5", shapeClass:"sbk-polaroid", rotation:-9, style:{ top:840, left:540, width:380, height:440, zIndex:6 } },
   ],
   // PAGE 8 — Angled Filmstrip
   [
-    { type:"static", key:"sl8-bg", className:"sl-bg-peach", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
-    { type:"slot", key:"sl8-p1", label:"strip 1", shapeClass:"sl-border", rotation:-15, style:{ top:80, left:100, width:500, height:360, zIndex:2 } },
-    { type:"slot", key:"sl8-p2", label:"strip 2", shapeClass:"sl-border", rotation:-15, style:{ top:420, left:250, width:500, height:360, zIndex:3 } },
-    { type:"slot", key:"sl8-p3", label:"strip 3", shapeClass:"sl-border", rotation:-15, style:{ top:760, left:400, width:500, height:360, zIndex:4 } },
-    { type:"text", key:"sl8-heading", defaultText:"sweet moments", className:"sl-heading", style:{ top:1120, left:440, width:500, zIndex:5, rotation:-15 } },
+    { type:"static", key:"sl8-bg", className:"sbk-bg-peach", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
+    { type:"slot", key:"sl8-p1", label:"strip 1", shapeClass:"sbk-border", rotation:-15, style:{ top:80, left:100, width:500, height:360, zIndex:2 } },
+    { type:"slot", key:"sl8-p2", label:"strip 2", shapeClass:"sbk-border", rotation:-15, style:{ top:420, left:250, width:500, height:360, zIndex:3 } },
+    { type:"slot", key:"sl8-p3", label:"strip 3", shapeClass:"sbk-border", rotation:-15, style:{ top:760, left:400, width:500, height:360, zIndex:4 } },
+    { type:"text", key:"sl8-heading", defaultText:"sweet moments", className:"sbk-heading", style:{ top:1120, left:440, width:500, zIndex:5, rotation:-15 } },
   ],
   // PAGE 9 — The Hero Circle
   [
-    { type:"static", key:"sl9-bg", className:"sl-bg-sky", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
-    { type:"slot", key:"sl9-hero", label:"giant circle", shapeClass:"sl-circle", style:{ top:260, left:60, width:880, height:880, zIndex:2 } },
-    { type:"text", key:"sl9-title", defaultText:"DREAM", className:"sl-title-center", style:{ top:80, left:0, width:1000, zIndex:1, color:"#b4ccd6" } },
-    { type:"text", key:"sl9-body", defaultText:"Counting down the days until we meet you.", className:"sl-body-center", style:{ top:1200, left:200, width:600, zIndex:3 } },
+    { type:"static", key:"sl9-bg", className:"sbk-bg-sky", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
+    { type:"slot", key:"sl9-hero", label:"giant circle", shapeClass:"sbk-circle", style:{ top:260, left:60, width:880, height:880, zIndex:2 } },
+    { type:"text", key:"sl9-title", defaultText:"DREAM", className:"sbk-title-center", style:{ top:80, left:0, width:1000, zIndex:1, color:"#b4ccd6" } },
+    { type:"text", key:"sl9-body", defaultText:"Counting down the days until we meet you.", className:"sbk-body-center", style:{ top:1200, left:200, width:600, zIndex:3 } },
   ],
   // PAGE 10 — Twin Arches
   [
-    { type:"static", key:"sl10-bg", className:"sl-bg-sage", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
-    { type:"slot", key:"sl10-p1", label:"arch left", shapeClass:"sl-arch", style:{ top:160, left:80, width:400, height:800, zIndex:2 } },
-    { type:"slot", key:"sl10-p2", label:"arch right", shapeClass:"sl-arch", style:{ top:360, left:520, width:400, height:800, zIndex:3 } },
-    { type:"text", key:"sl10-caption", defaultText:"THE COUNTDOWN IS ON", className:"sl-sub", style:{ top:1200, left:520, width:400, zIndex:4 } },
+    { type:"static", key:"sl10-bg", className:"sbk-bg-sage", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
+    { type:"slot", key:"sl10-p1", label:"arch left", shapeClass:"sbk-arch", style:{ top:160, left:80, width:400, height:800, zIndex:2 } },
+    { type:"slot", key:"sl10-p2", label:"arch right", shapeClass:"sbk-arch", style:{ top:360, left:520, width:400, height:800, zIndex:3 } },
+    { type:"text", key:"sl10-caption", defaultText:"THE COUNTDOWN IS ON", className:"sbk-sub", style:{ top:1200, left:520, width:400, zIndex:4 } },
   ],
   // PAGE 11 — Scan & Tap (LOCKED POSITIONS)
   [
-    { type:"static", key:"sl11-bg-solid", className:"sl-bg-butter", style:{ top:0, left:0, width:1000, height:1414, zIndex: 0 }, content:"" },
+    { type:"static", key:"sl11-bg-solid", className:"sbk-bg-butter", style:{ top:0, left:0, width:1000, height:1414, zIndex: 0 }, content:"" },
     { type:"slot-locked", key:"sl11-bg-photo", label:"background photo (optional)", isBackground: true, imageOpacity:0.08, style:{ top:0, left:0, width:1000, height:1414, zIndex: 1 } },
     
-    { type:"text", key:"sl11-eyebrow", defaultText:"MEMORIES", className:"sl-sub-center", style:{ top:140, left:0, width:1000, zIndex: 10 } },
-    { type:"text", key:"sl11-heading", defaultText:"Scan & Tap", className:"sl-title-center", style:{ top:180, left:0, width:1000, fontSize:84, zIndex: 10 } },
-    { type:"text", key:"sl11-body", defaultText:"A few more ways to relive the day. Scan for the highlight reel, or tap to view the full camera roll.", className:"sl-body-center", style:{ top:300, left:200, width:600, zIndex: 10 } },
+    { type:"text", key:"sl11-eyebrow", defaultText:"MEMORIES", className:"sbk-sub-center", style:{ top:140, left:0, width:1000, zIndex: 10 } },
+    { type:"text", key:"sl11-heading", defaultText:"Scan & Tap", className:"sbk-title-center", style:{ top:180, left:0, width:1000, fontSize:84, zIndex: 10 } },
+    { type:"text", key:"sl11-body", defaultText:"A few more ways to relive the day. Scan for the highlight reel, or tap to view the full camera roll.", className:"sbk-body-center", style:{ top:300, left:200, width:600, zIndex: 10 } },
     
     { type:"qr", key:"sl11-qr1", shape:"square", label:"paste video link", style:{ top:480, left:170, width:300, height:300, zIndex: 10 } },
-    { type:"text", key:"sl11-qr1-label", defaultText:"SCAN FOR VIDEO", className:"sl-sub-center", style:{ top:815, left:170, width:300, zIndex: 10 } },
+    { type:"text", key:"sl11-qr1-label", defaultText:"SCAN FOR VIDEO", className:"sbk-sub-center", style:{ top:815, left:170, width:300, zIndex: 10 } },
     
     { type:"qr", key:"sl11-qr2", shape:"square", label:"paste gallery link", style:{ top:480, left:530, width:300, height:300, zIndex: 10 } },
-    { type:"text", key:"sl11-qr2-label", defaultText:"SCAN FOR ALBUM", className:"sl-sub-center", style:{ top:815, left:530, width:300, zIndex: 10 } },
+    { type:"text", key:"sl11-qr2-label", defaultText:"SCAN FOR ALBUM", className:"sbk-sub-center", style:{ top:815, left:530, width:300, zIndex: 10 } },
     
     { type:"qr", key:"sl11-nfc", shape:"circle", label:"paste NFC link", style:{ top:900, left:350, width:300, height:300, zIndex: 10 } },
-    { type:"text", key:"sl11-nfc-label", defaultText:"Tap to unlock the gallery", className:"sl-heading-center", style:{ top:1180, left:100, width:800, fontSize:56, zIndex: 10 } },
+    { type:"text", key:"sl11-nfc-label", defaultText:"Tap to unlock the gallery", className:"sbk-heading-center", style:{ top:1180, left:100, width:800, fontSize:56, zIndex: 10 } },
   ],
   // PAGE 12 — Back Cover
   [
-    { type:"static", key:"sl12-bg", className:"sl-bg-peach", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
-    { type:"slot", key:"sl12-photo", label:"closing circle", shapeClass:"sl-circle", style:{ top:360, left:200, width:600, height:600, zIndex:2 } },
-    { type:"text", key:"sl12-title", defaultText:"Storybook Layers", className:"sl-heading-center", style:{ top:1120, left:0, width:1000, zIndex:3, color:"#c46d5e" } },
+    { type:"static", key:"sl12-bg", className:"sbk-bg-peach", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
+    { type:"slot", key:"sl12-photo", label:"closing circle", shapeClass:"sbk-circle", style:{ top:360, left:200, width:600, height:600, zIndex:2 } },
+    { type:"text", key:"sl12-title", defaultText:"Storybook Layers", className:"sbk-heading-center", style:{ top:1120, left:0, width:1000, zIndex:3, color:"#c46d5e" } },
   ],
 ];
 
 // ── Super Creative Fallback Page (NO background picture upload here) ──
 const GALLERY_FALLBACK_PAGE = [
-  { type:"static", key:"sl11-fall-bg", className:"sl-bg-butter", style:{ top:0, left:0, width:1000, height:1414, zIndex: 0 }, content:"" },
-  { type:"text", key:"sl11-fall-title", defaultText:"Little Memories", className:"sl-title-center", style:{ top:100, left:0, width:1000, zIndex: 5, fontSize: 100 } },
-  { type:"text", key:"sl11-fall-sub", defaultText:"THE UNSEEN SCRAPBOOK", className:"sl-sub-center", style:{ top:220, left:0, width:1000, zIndex: 5 } },
-  { type:"slot", key:"sl11-fall-1", label:"scrapbook 1", shapeClass:"sl-polaroid", tape:"top", rotation: -6, style:{ top:340, left:100, width:400, height:480, zIndex: 2 } },
-  { type:"slot", key:"sl11-fall-2", label:"scrapbook pin", shapeClass:"sl-border", pin:true, rotation: 4, style:{ top:400, left:540, width:360, height:360, zIndex: 3 } },
-  { type:"slot", key:"sl11-fall-3", label:"scrapbook arch", shapeClass:"sl-arch", rotation: -2, style:{ top:800, left:500, width:380, height:460, zIndex: 4 } },
-  { type:"slot", key:"sl11-fall-4", label:"scrapbook circle", shapeClass:"sl-circle", rotation: 0, style:{ top:860, left:120, width:340, height:340, zIndex: 1 } },
+  { type:"static", key:"sl11-fall-bg", className:"sbk-bg-butter", style:{ top:0, left:0, width:1000, height:1414, zIndex: 0 }, content:"" },
+  { type:"text", key:"sl11-fall-title", defaultText:"Little Memories", className:"sbk-title-center", style:{ top:100, left:0, width:1000, zIndex: 5, fontSize: 100 } },
+  { type:"text", key:"sl11-fall-sub", defaultText:"THE UNSEEN SCRAPBOOK", className:"sbk-sub-center", style:{ top:220, left:0, width:1000, zIndex: 5 } },
+  { type:"slot", key:"sl11-fall-1", label:"scrapbook 1", shapeClass:"sbk-polaroid", tape:"top", rotation: -6, style:{ top:340, left:100, width:400, height:480, zIndex: 2 } },
+  { type:"slot", key:"sl11-fall-2", label:"scrapbook pin", shapeClass:"sbk-border", pin:true, rotation: 4, style:{ top:400, left:540, width:360, height:360, zIndex: 3 } },
+  { type:"slot", key:"sl11-fall-3", label:"scrapbook arch", shapeClass:"sbk-arch", rotation: -2, style:{ top:800, left:500, width:380, height:460, zIndex: 4 } },
+  { type:"slot", key:"sl11-fall-4", label:"scrapbook circle", shapeClass:"sbk-circle", rotation: 0, style:{ top:860, left:120, width:340, height:340, zIndex: 1 } },
 ];
 
 function PhotoSlot({ slotKey, photos, onPhotoSlotClick, onPhotoFromTray, editable, style, label, uploadStatus, photoTray, imageOpacity, shapeClass, tape, pin }) {
@@ -194,21 +195,21 @@ function PhotoSlot({ slotKey, photos, onPhotoSlotClick, onPhotoFromTray, editabl
     <div className={shapeClass} style={{ ...style, position: "absolute", cursor: editable && !isUploading ? "pointer" : "default" }}
       onMouseEnter={() => url && setShowControls(true)} onMouseLeave={() => setShowControls(false)}>
       
-      {tape && <div className={`sl-tape sl-tape-${tape}`} />}
-      {pin && <div className="sl-pin" />}
+      {tape && <div className={`sbk-tape sbk-tape-${tape}`} />}
+      {pin && <div className="sbk-pin" />}
 
       <div style={{ width: "100%", height: "100%", position: "relative", overflow: "hidden" }}>
         {url ? (
           <img src={url} alt={label}
             style={{ width:"100%", height:"100%", objectFit:"cover", objectPosition:`${posX}% ${posY}%`, transform:`scale(${zoom})`, transformOrigin:"center center", transition:"transform 0.15s", opacity: imageOpacity ?? 1 }} />
         ) : (
-          <div className="sl-slot-empty" onClick={handleClick}>
+          <div className="sbk-slot-empty" onClick={handleClick}>
             {isUploading ? (
-              <><div style={{ width:28, height:28, border:"3px solid rgba(0,0,0,0.1)", borderTopColor:"#333", borderRadius:"50%", animation:"cf-spin 0.8s linear infinite" }} /><span className="sl-slot-label" style={{ marginTop:8 }}>Uploading…</span></>
+              <><div style={{ width:28, height:28, border:"3px solid rgba(0,0,0,0.1)", borderTopColor:"#333", borderRadius:"50%", animation:"cf-spin 0.8s linear infinite" }} /><span className="sbk-slot-label" style={{ marginTop:8 }}>Uploading…</span></>
             ) : hasError ? (
-              <><span style={{ fontSize:20 }}>⚠️</span><span className="sl-slot-label" style={{ color:"#c0392b", marginTop:6 }}>Failed — tap to retry</span></>
+              <><span style={{ fontSize:20 }}>⚠️</span><span className="sbk-slot-label" style={{ color:"#c0392b", marginTop:6 }}>Failed — tap to retry</span></>
             ) : (
-              <><span className="sl-slot-plus">+</span><span className="sl-slot-label">{label}</span></>
+              <><span className="sbk-slot-plus">+</span><span className="sbk-slot-label">{label}</span></>
             )}
           </div>
         )}
@@ -283,7 +284,7 @@ function QRSlot({ slotKey, textValues, onLinkClick, editable, style, shape = "sq
 
     return (
       <div 
-        className="sl-qr-frame"
+        className="sbk-qr-frame"
         style={{ ...style, position: "absolute", cursor: editable ? "pointer" : "default", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "50%", background: connected ? "#fff" : "rgba(0,0,0,0.03)", border: connected ? "2px solid #3a4034" : "2px dashed #999", transition: "all 0.2s", zIndex: style.zIndex || 10 }} 
         onClick={() => editable && onLinkClick && onLinkClick(slotKey, label, raw, true)}>
         <div style={{ textAlign: "center", display:"flex", flexDirection:"column", alignItems:"center", gap:4 }}>
@@ -300,7 +301,7 @@ function QRSlot({ slotKey, textValues, onLinkClick, editable, style, shape = "sq
   const url = raw;
   return (
     <div 
-      className="sl-qr-frame"
+      className="sbk-qr-frame"
       style={{ ...style, position: "absolute", cursor: editable ? "pointer" : "default", display: "flex", alignItems: "center", justifyContent: "center", background: url ? "transparent" : "rgba(0,0,0,0.03)", border: url ? "none" : "1px solid #dcdcdc", borderRadius: 0, transition: "all 0.2s", zIndex: style.zIndex || 10 }} 
       onClick={() => editable && onLinkClick && onLinkClick(slotKey, label, url, false)}>
       {url ? (
@@ -408,6 +409,7 @@ function StorybookLayersTemplate({
   if (initialPage === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
   return (
     <div style={{ width: 1000,  height: 1414, position: "relative", backgroundColor: "#ffffff", overflow: "hidden" }}>
@@ -425,4 +427,6 @@ function StorybookLayersTemplate({
 }
 
 StorybookLayersTemplate.PAGE_COUNT = STORYBOOK_LAYERS_PAGE_COUNT;
+StorybookLayersTemplate.PAGES = PAGES;
+StorybookLayersTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
 export default StorybookLayersTemplate;

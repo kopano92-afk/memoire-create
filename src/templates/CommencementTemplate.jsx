@@ -3,6 +3,7 @@ import "./CommencementTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
 import AiTextButton from "../components/AiTextButton"; 
+import { useMagazineDesign } from "../magazine/design";
 
 export const COMMENCEMENT_PAGE_COUNT = 12;
 
@@ -437,6 +438,7 @@ function CommencementTemplate({
   if (initialPage === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
   return (
     <div style={{ width: 1000,  height: 1414, position: "relative", backgroundColor: "#f7f3ea", overflow: "hidden" }}>
@@ -454,4 +456,6 @@ function CommencementTemplate({
 }
 
 CommencementTemplate.PAGE_COUNT = COMMENCEMENT_PAGE_COUNT;
+CommencementTemplate.PAGES = PAGES;
+CommencementTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
 export default CommencementTemplate;

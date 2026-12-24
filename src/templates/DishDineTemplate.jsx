@@ -2,13 +2,14 @@ import { useState } from "react";
 import "./DishDineTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import AiTextButton from "../components/AiTextButton"; 
+import { useMagazineDesign } from "../magazine/design";
 
 // Native canvas size. NOT read off this component by A4Stage — looked up from
 // Personalisation.jsx's TEMPLATE_CANVAS_SIZES table (templateId: 26) instead.
 // Do not reintroduce internal scaling, and do not let wrapper CSS (max-width,
 // flex-centering, etc.) constrain this below its real pixel size.
 const DESIGN_WIDTH = 1000;
-const DESIGN_HEIGHT = 1333;
+const DESIGN_HEIGHT = 1414;
 export const DISH_DINE_PAGE_COUNT = 12;
 
 const SPIN_STYLE = `@keyframes dd-spin { to { transform: rotate(360deg); } }`;
@@ -454,6 +455,7 @@ export default function DishDineTemplate({ photos={}, textValues={}, textStyles=
   if (page === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, page);
 
   return (
     <div className="dd-wrapper" style={{ position: "relative", width: DESIGN_WIDTH, height: DESIGN_HEIGHT, maxWidth: "none", minWidth: 0, margin: 0, padding: 0 }}>
@@ -474,3 +476,5 @@ export default function DishDineTemplate({ photos={}, textValues={}, textStyles=
 }
 
 DishDineTemplate.PAGE_COUNT = DISH_DINE_PAGE_COUNT;
+DishDineTemplate.PAGES = PAGES;
+DishDineTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;

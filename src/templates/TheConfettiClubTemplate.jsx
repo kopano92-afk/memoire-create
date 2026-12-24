@@ -3,6 +3,7 @@ import "./TheConfettiClubTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
 import AiTextButton from "../components/AiTextButton"; 
+import { useMagazineDesign } from "../magazine/design";
 
 export const THE_CONFETTI_CLUB_PAGE_COUNT = 12;
 
@@ -430,6 +431,7 @@ function TheConfettiClubTemplate({
   if (initialPage === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
   return (
     <div style={{ width: 1000,  height: 1414, position: "relative", backgroundColor: "#fff8f0", overflow: "hidden" }}>
@@ -447,4 +449,6 @@ function TheConfettiClubTemplate({
 }
 
 TheConfettiClubTemplate.PAGE_COUNT = THE_CONFETTI_CLUB_PAGE_COUNT;
+TheConfettiClubTemplate.PAGES = PAGES;
+TheConfettiClubTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
 export default TheConfettiClubTemplate;

@@ -5,6 +5,7 @@ import { db } from "../../firebase/config";
 import { getTemplateComponent, usesNewContract } from "../../templates";
 import { getCanvasSize } from "../../components/A4Stage";
 import ShapeQR from "../../components/ShapeQR"; 
+import { MagazineDesignProvider, getDesign } from "../../magazine/design";
 
 export default function AdminPrintView() {
   const { orderId } = useParams();
@@ -375,6 +376,7 @@ export default function AdminPrintView() {
         {Array.from({ length: totalPages }).map((_, i) => (
           <div key={i} className="print-page-break">
             <div className="scale-wrapper">
+              <MagazineDesignProvider value={getDesign(data.textStyles)}>
               <TemplateRenderer
                 photos={data.photos || {}}
                 textValues={data.textValues || {}}
@@ -386,6 +388,7 @@ export default function AdminPrintView() {
                 showNfcPage={data.nfc !== false}
                 bgOpacityOverride={0.15}
               />
+              </MagazineDesignProvider>
               {renderOverridesOverlay(i)}
               {renderCoverExtras(i)}
             </div>

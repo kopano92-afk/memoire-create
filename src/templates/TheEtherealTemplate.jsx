@@ -3,6 +3,7 @@ import "./TheEtherealTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
 import AiTextButton from "../components/AiTextButton"; 
+import { useMagazineDesign } from "../magazine/design";
 
 export const THE_ETHEREAL_PAGE_COUNT = 12;
 
@@ -435,6 +436,7 @@ function TheEtherealTemplate({
   if (initialPage === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
   return (
     <div style={{ width: 1000,  height: 1414, position: "relative", backgroundColor: "#fcf9f8", overflow: "hidden" }}>
@@ -452,4 +454,6 @@ function TheEtherealTemplate({
 }
 
 TheEtherealTemplate.PAGE_COUNT = THE_ETHEREAL_PAGE_COUNT;
+TheEtherealTemplate.PAGES = PAGES;
+TheEtherealTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
 export default TheEtherealTemplate;

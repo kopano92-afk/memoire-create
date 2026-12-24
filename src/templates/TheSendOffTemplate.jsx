@@ -3,6 +3,7 @@ import "./TheSendOffTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
 import AiTextButton from "../components/AiTextButton"; 
+import { useMagazineDesign } from "../magazine/design";
 
 export const THE_SEND_OFF_PAGE_COUNT = 12;
 
@@ -426,6 +427,7 @@ function TheSendOffTemplate({
   if (initialPage === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
   return (
     <div style={{ width: 1000,  height: 1414, position: "relative", backgroundColor: "#f7f4ec", overflow: "hidden" }}>
@@ -443,4 +445,6 @@ function TheSendOffTemplate({
 }
 
 TheSendOffTemplate.PAGE_COUNT = THE_SEND_OFF_PAGE_COUNT;
+TheSendOffTemplate.PAGES = PAGES;
+TheSendOffTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
 export default TheSendOffTemplate;

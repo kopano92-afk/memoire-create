@@ -3,6 +3,7 @@ import "./LucidFramesTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
 import AiTextButton from "../components/AiTextButton"; 
+import { useMagazineDesign } from "../magazine/design";
 
 export const LUCID_FRAMES_PAGE_COUNT = 12;
 
@@ -411,6 +412,7 @@ function LucidFramesTemplate({
   if (initialPage === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
   return (
     <div style={{ width: 1000,  height: 1414, position: "relative", backgroundColor: "#ffffff", overflow: "hidden" }}>
@@ -428,4 +430,6 @@ function LucidFramesTemplate({
 }
 
 LucidFramesTemplate.PAGE_COUNT = LUCID_FRAMES_PAGE_COUNT;
+LucidFramesTemplate.PAGES = PAGES;
+LucidFramesTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
 export default LucidFramesTemplate;

@@ -2,6 +2,7 @@ import { useState } from "react";
 import "./ApertureTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
+import { useMagazineDesign } from "../magazine/design";
 
 export const APERTURE_PAGE_COUNT = 12;
 
@@ -290,6 +291,7 @@ function ApertureTemplate({
   if (initialPage === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
   return (
     <div style={{ width: 1000,  height: 1414, position: "relative", backgroundColor: "#faf8f6", overflow: "hidden" }}>
@@ -299,4 +301,7 @@ function ApertureTemplate({
 }
 
 ApertureTemplate.PAGE_COUNT = APERTURE_PAGE_COUNT;
+ApertureTemplate.PAGES = PAGES;
+ApertureTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
+ApertureTemplate.PAPER = "#faf8f6";
 export default ApertureTemplate;

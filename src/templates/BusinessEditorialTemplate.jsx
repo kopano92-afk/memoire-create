@@ -3,6 +3,7 @@ import "./BusinessEditorialTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
 import AiTextButton from "../components/AiTextButton"; 
+import { useMagazineDesign } from "../magazine/design";
 
 export const BUSINESS_EDITORIAL_PAGE_COUNT = 12;
 
@@ -461,6 +462,7 @@ function BusinessEditorialTemplate({
   if (initialPage === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
   return (
     <div style={{ width: 1000,  height: 1414, position: "relative", backgroundColor: "#ffffff", overflow: "hidden" }}>
@@ -478,4 +480,6 @@ function BusinessEditorialTemplate({
 }
 
 BusinessEditorialTemplate.PAGE_COUNT = BUSINESS_EDITORIAL_PAGE_COUNT;
+BusinessEditorialTemplate.PAGES = PAGES;
+BusinessEditorialTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
 export default BusinessEditorialTemplate;

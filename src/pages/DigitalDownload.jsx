@@ -6,6 +6,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import { getTemplateComponent, usesNewContract } from "../templates";
 import { getCanvasSize } from "../components/A4Stage";
 import ShapeQR from "../components/ShapeQR";
+import { MagazineDesignProvider, getDesign } from "../magazine/design";
 
 export default function DigitalDownload() {
   const { orderId } = useParams();
@@ -313,6 +314,7 @@ export default function DigitalDownload() {
         {Array.from({ length: totalPages }).map((_, i) => (
           <div key={i} className="print-page-break">
             <div className="scale-wrapper">
+              <MagazineDesignProvider value={getDesign(data.textStyles)}>
               <TemplateRenderer
                 photos={data.photos || {}}
                 textValues={data.textValues || {}}
@@ -324,6 +326,7 @@ export default function DigitalDownload() {
                 showNfcPage={data.nfc !== false}
                 bgOpacityOverride={0.15}
               />
+              </MagazineDesignProvider>
               {renderOverridesOverlay(i)}
               {renderCoverExtras(i)}
             </div>

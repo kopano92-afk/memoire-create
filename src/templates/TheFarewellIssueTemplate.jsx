@@ -3,6 +3,7 @@ import "./TheFarewellIssueTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
 import AiTextButton from "../components/AiTextButton"; 
+import { useMagazineDesign } from "../magazine/design";
 
 export const THE_FAREWELL_ISSUE_PAGE_COUNT = 12;
 
@@ -437,6 +438,7 @@ function TheFarewellIssueTemplate({
   if (initialPage === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
   return (
     <div style={{ width: 1000,  height: 1414, position: "relative", backgroundColor: "#f4f4f4", overflow: "hidden" }}>
@@ -454,4 +456,6 @@ function TheFarewellIssueTemplate({
 }
 
 TheFarewellIssueTemplate.PAGE_COUNT = THE_FAREWELL_ISSUE_PAGE_COUNT;
+TheFarewellIssueTemplate.PAGES = PAGES;
+TheFarewellIssueTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
 export default TheFarewellIssueTemplate;
