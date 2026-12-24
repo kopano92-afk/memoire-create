@@ -53,6 +53,23 @@ export default defineConfig([
     },
   },
 
+  // Practice copy (npm run practice)
+  {
+    files: ['practice/client/*.js'],
+    extends: [js.configs.recommended],
+    languageOptions: { globals: globals.browser },
+  },
+  {
+    files: ['practice/*.cjs'],
+    extends: [js.configs.recommended],
+    languageOptions: { sourceType: 'commonjs', globals: globals.node },
+  },
+  {
+    files: ['practice/*.mjs'],
+    extends: [js.configs.recommended],
+    languageOptions: { globals: globals.node },
+  },
+
   // Build tooling (Node.js, ESM)
   {
     files: ['*.config.js'],

@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 
+# Practice copy data (npm run practice)
+.practice/
+
 # Build output
 dist/
 dist-ssr/
