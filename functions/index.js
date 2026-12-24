@@ -721,7 +721,14 @@ exports.verifyPaystackPayment = onCall(
     });
 
     const order = (await orderRef.get()).data();
-    
+
+    // ── STOP FRIENDS ADDING TO A MAGAZINE THAT IS NOW BEING PRINTED ──
+    try {
+      await friends.closeInvitesForDraft(uid, orderData.draftId);
+    } catch (err) {
+      console.error(`Closing the friends link failed for ${orderRef.id}:`, err.message);
+    }
+
     // ── ISOLATED CUSTOMER EMAIL ──
     try {
       if (order.shipping && order.shipping.email) {
@@ -1503,6 +1510,14 @@ exports.validatePromoCode = onCall(
 );
 
 exports.moderateMagazinePhotos = require("./moderation").moderateMagazinePhotos;
+
+const friends = require("./friends");
+exports.saveFriendInvite = friends.saveFriendInvite;
+exports.listFriendContributions = friends.listFriendContributions;
+exports.removeFriendContribution = friends.removeFriendContribution;
+exports.getFriendInvite = friends.getFriendInvite;
+exports.addFriendContribution = friends.addFriendContribution;
+exports.purgeFriendInvites = friends.purgeFriendInvites;
 
 exports.purgeExpiredDrafts = onSchedule(
   { schedule: "every 24 hours", region: "us-central1", timeoutSeconds: 300 },

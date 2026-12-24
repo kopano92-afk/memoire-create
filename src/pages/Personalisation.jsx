@@ -15,6 +15,9 @@ import { pickFile } from "../utils/pickFile";
 import MagazineMaker from "../components/MagazineMaker";
 import BookReveal from "../components/BookReveal";
 import { DESIGN_KEY, MagazineDesignProvider, getDesign } from "../magazine/design";
+import { fitFontSize } from "../utils/fitText";
+import FriendsPanel from "../components/FriendsPanel";
+import useFriends from "../hooks/useFriends";
 
 // ── NFC value helpers ────────────────────────────────────────────────
 const MAX_NFC_FILE_MB = 300; 
@@ -97,7 +100,14 @@ const css = `
   
   .autosave-status { font-size: 11.5px; color: #948a79; display: flex; align-items: center; gap: 6px; }
 
+  .btn-friends { border-color: #17140f; color: #17140f; display: inline-flex; align-items: center; gap: 7px; }
+  .friends-count { min-width: 18px; padding: 1px 5px; border-radius: 9px; background: #b6874a; color: white; font-size: 11px; text-align: center; }
+  .place-bar { position: fixed; left: 50%; top: 72px; transform: translateX(-50%); z-index: 99998; width: max-content; max-width: calc(100vw - 32px); display: flex; align-items: center; gap: 16px; padding: 12px 18px; border-radius: 4px; background: #17140f; color: white; font-size: 14px; line-height: 1.4; box-shadow: 0 12px 40px rgba(23,20,15,0.35); }
+  .place-bar button { flex-shrink: 0; min-height: 36px; padding: 0 4px; border: none; background: none; color: #e3bf8b; font: 500 14px 'DM Sans', sans-serif; cursor: pointer; }
+  .placing-message [contenteditable="true"] { outline: 2px dashed #b6874a !important; outline-offset: 4px; cursor: copy; }
+
   @media (max-width: 700px) {
+    .place-bar { left: 16px; right: 16px; width: auto; transform: none; justify-content: space-between; }
     .top-bar { flex-direction: column; align-items: flex-start; padding: 12px 18px; }
     .top-bar-progress { display: none; }
     .nav-inner { padding: 0 18px; }
@@ -520,6 +530,11 @@ export default function PersonalisationPage() {
   };
 
   const handlePhotoFromTray = async (slotKey, trayItem) => {
+    // Friends' photos are already uploaded, so the slot just points at them.
+    if (trayItem.remoteUrl) {
+      setPhotos((prev) => ({ ...prev, [slotKey]: trayItem.remoteUrl }));
+      return;
+    }
     setPhotoUploadStatus((prev) => ({ ...prev, [slotKey]: "uploading" }));
     try {
       const { blob } = await autoFitImage(trayItem.file, 2400, 3200);
@@ -570,6 +585,75 @@ export default function PersonalisationPage() {
   const handleTextChange = (fieldKey, value) => setTextValues((prev) => ({ ...prev, [fieldKey]: value }));
   const handleTextStyleChange = (fieldKey, patch) =>
     setTextStyles((prev) => ({ ...prev, [fieldKey]: { ...(prev[fieldKey] || {}), ...patch } }));
+
+  // ── MAKE IT TOGETHER: photos and messages sent by friends ──
+  const friends = useFriends(draftId, isNewContract && draftLoaded);
+  const [showFriends, setShowFriends] = useState(false);
+  const [placing, setPlacing] = useState(null); // friend's message waiting for the customer to tap a text box
+  const [placed, setPlaced] = useState(null); // what the last message replaced, for undo
+  const placingTextRef = useRef(null);
+
+  const usedPhotoUrls = useMemo(() => new Set(Object.values(photos)), [photos]);
+  const friendPhotos = useMemo(() => friends.items.filter((i) => i.kind === "photo"), [friends.items]);
+  const trayPhotoUrls = useMemo(() => new Set(photoTray.map((p) => p.remoteUrl).filter(Boolean)), [photoTray]);
+  const printedMessage = (m) => `“${m.text.replace(/\s+/g, " ")}” – ${m.name}`;
+  const isMessageUsed = (m) => Object.values(textValues).includes(printedMessage(m));
+
+  const handleAddFriendPhotos = (items) =>
+    setPhotoTray((prev) => [
+      ...prev,
+      ...items.map((p) => ({ id: `friend-${p.id}`, dataUrl: p.url, remoteUrl: p.url, name: `From ${p.name}` })),
+    ]);
+
+  const handlePlaceMessage = (m) => {
+    setPlaced(null);
+    setPlacing(m);
+    setShowFriends(false);
+  };
+
+  // Templates only say which text box is which when it loses focus, so tapping a
+  // box while placing a message focuses and leaves it, and onTextChange (below)
+  // swaps in the friend's words. This works for every template as it is.
+  const handlePlacingTap = (e) => {
+    const box = placing && e.target.closest('[contenteditable="true"]');
+    if (!box) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.type !== "click") return;
+    const text = printedMessage(placing);
+    const fontSize = fitFontSize(box, text);
+    box.focus({ preventScroll: true });
+    placingTextRef.current = { text, fontSize, from: placing.name };
+    box.blur();
+    placingTextRef.current = null;
+  };
+
+  const handleTemplateTextChange = (fieldKey, value) => {
+    const message = placingTextRef.current;
+    if (!message) return handleTextChange(fieldKey, value);
+    setPlaced({ fieldKey, from: message.from, value: textValues[fieldKey], style: textStyles[fieldKey] });
+    setPlacing(null);
+    handleTextChange(fieldKey, message.text);
+    if (message.fontSize) handleTextStyleChange(fieldKey, { fontSize: String(message.fontSize) });
+  };
+
+  const handleUndoPlaced = () => {
+    const restore = (key, value) => (prev) => {
+      const next = { ...prev };
+      if (value === undefined) delete next[key];
+      else next[key] = value;
+      return next;
+    };
+    setTextValues(restore(placed.fieldKey, placed.value));
+    setTextStyles(restore(placed.fieldKey, placed.style));
+    setPlaced(null);
+  };
+
+  useEffect(() => {
+    if (!placed) return;
+    const timer = setTimeout(() => setPlaced(null), 10000);
+    return () => clearTimeout(timer);
+  }, [placed]);
 
   const NFC_ALLOWED_VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm", "video/x-m4v"];
   const NFC_ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp", "image/heic", "image/heif"];
@@ -1083,6 +1167,12 @@ export default function PersonalisationPage() {
           </button>
         )}
         {isNewContract && (
+          <button className="btn-preview btn-friends" onClick={() => setShowFriends(true)}>
+            Make it together
+            {friends.newCount > 0 && <span className="friends-count" aria-label={`${friends.newCount} new from friends`}>{friends.newCount}</span>}
+          </button>
+        )}
+        {isNewContract && (
           <button className="btn-preview" onClick={handleStartOver} style={{ borderColor: "#c0392b", color: "#c0392b" }}>
             ↺ Start over
           </button>
@@ -1204,7 +1294,12 @@ export default function PersonalisationPage() {
 
           <div className="editor-body" onClick={handleCanvasClick}>
             <div className="editor-stage-wrap">
-              <div style={{ position: "relative", display: "inline-block" }}>
+              <div
+                className={placing ? "placing-message" : undefined}
+                onMouseDownCapture={handlePlacingTap}
+                onClickCapture={handlePlacingTap}
+                style={{ position: "relative", display: "inline-block" }}
+              >
                 <MagazineDesignProvider value={design}>
                 <PhotoSlotContext.Provider
                   value={{ photoTray, onPhotoFromTray: handlePhotoFromTray, registerSlot, unregisterSlot, uploadingSlots }}
@@ -1215,7 +1310,7 @@ export default function PersonalisationPage() {
                       textValues={textValues}
                       textStyles={textStyles}
                       onPhotoSlotClick={handlePhotoSlotClick}
-                      onTextChange={handleTextChange}
+                      onTextChange={handleTemplateTextChange}
                       onTextStyleChange={handleTextStyleChange}
                       editable={true}
                       initialPage={newPage}
@@ -1264,6 +1359,9 @@ export default function PersonalisationPage() {
                   "+ Add photos to tray"
                 )}
               </button>
+              <button className="tray-add-btn" onClick={() => setShowFriends(true)}>
+                Ask friends for photos
+              </button>
               {photoTray.length > 0 && (
                 <button
                   className="tray-add-btn"
@@ -1297,6 +1395,7 @@ export default function PersonalisationPage() {
 
         {canUseMaker && draftLoaded && (
           <MagazineMaker
+            friendPhotos={friendPhotos}
             open={makerOpen} onClose={() => setMakerOpen(false)}
             Template={TemplateRenderer} category={TEMPLATE.category} templateName={TEMPLATE.name}
             nfc={nfc} overrides={elementsOverrides} draftId={draftId}
@@ -1316,6 +1415,36 @@ export default function PersonalisationPage() {
             primaryLabel={reveal === "checkout" ? "Love it, continue to payment" : "Looks good, go to checkout"}
             onPrimary={reveal === "checkout" ? goToCheckout : () => { setReveal(null); handleCheckoutClick(); }}
           />
+        )}
+
+        {showFriends && (
+          <FriendsPanel
+            draftId={draftId}
+            friends={friends}
+            saveDraft={forceSaveDraft}
+            usedUrls={usedPhotoUrls}
+            trayUrls={trayPhotoUrls}
+            isMessageUsed={isMessageUsed}
+            onAddPhotos={handleAddFriendPhotos}
+            onPlaceMessage={handlePlaceMessage}
+            onClose={() => setShowFriends(false)}
+          />
+        )}
+
+        {(placing || placed) && (
+          <div className="place-bar" role="status">
+            {placing ? (
+              <>
+                <span>Tap the text you want to replace with {placing.name}'s message.</span>
+                <button onClick={() => setPlacing(null)}>Cancel</button>
+              </>
+            ) : (
+              <>
+                <span>{placed.from}'s message is on the page.</span>
+                <button onClick={handleUndoPlaced}>Undo</button>
+              </>
+            )}
+          </div>
         )}
 
         {linkEditor && (

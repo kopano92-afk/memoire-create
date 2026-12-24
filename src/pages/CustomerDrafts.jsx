@@ -107,6 +107,12 @@ const css = `
   }
 `;
 
+// A draft stays while friends can still add to it, even past its own 7 days.
+const draftExpiry = (draft) => {
+  const times = [draft.expiresAt, draft.friendsUntil].filter(Boolean).map((t) => t.toMillis());
+  return times.length ? new Date(Math.max(...times)) : null;
+};
+
 export default function CustomerDrafts() {
   const [drafts, setDrafts] = useState([]);
   const [templates, setTemplates] = useState([]);
@@ -137,7 +143,7 @@ export default function CustomerDrafts() {
 
         snap.forEach((d) => {
           const data = d.data();
-          const expiresAt = data.expiresAt?.toDate();
+          const expiresAt = draftExpiry(data);
           
           // ── 7-DAY AUTO DELETE LOGIC ──
           if (expiresAt && expiresAt < now) {
@@ -224,7 +230,7 @@ export default function CustomerDrafts() {
               const edition = templateInfo?.edition || "IN PROGRESS";
 
               const editedDate = draft.updatedAt ? draft.updatedAt.toDate() : null;
-              const expireDate = draft.expiresAt ? draft.expiresAt.toDate() : null;
+              const expireDate = draftExpiry(draft);
 
               return (
                 <div 
@@ -268,6 +274,12 @@ export default function CustomerDrafts() {
                       <span>Expires:</span>
                       <strong>{formatDate(expireDate)}</strong>
                     </div>
+                    {draft.friendCount > 0 && (
+                      <div className="draft-meta">
+                        <span>From friends:</span>
+                        <strong>{draft.friendCount} photo{draft.friendCount === 1 ? "" : "s"} or message{draft.friendCount === 1 ? "" : "s"}</strong>
+                      </div>
+                    )}
                     <div className="draft-meta" style={{ marginTop: 4 }}>
                       <span>Time left:</span>
                       <strong style={{ color: "#c0392b" }}>{formatTimeLeft(expireDate)}</strong>

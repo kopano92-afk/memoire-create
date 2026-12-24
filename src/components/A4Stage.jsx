@@ -97,7 +97,7 @@ export function A4Stage({ children, onScaleChange, className = "", pageWidth = A
 
   return (
     <div ref={wrapRef} className={className} style={{ width: pageWidth * scale, height: pageHeight * scale, margin: "0 auto", opacity: measured ? 1 : 0, transition: "opacity 0.15s ease-out" }}>
-      <div style={{ width: pageWidth, height: pageHeight, transform: `scale(${scale})`, transformOrigin: "top left", background: "white", boxShadow: "0 18px 50px rgba(20,18,15,0.14)", position: "relative", overflow: "hidden" }}>
+      <div data-magazine-page style={{ width: pageWidth, height: pageHeight, transform: `scale(${scale})`, transformOrigin: "top left", background: "white", boxShadow: "0 18px 50px rgba(20,18,15,0.14)", position: "relative", overflow: "hidden" }}>
         {children}
       </div>
     </div>

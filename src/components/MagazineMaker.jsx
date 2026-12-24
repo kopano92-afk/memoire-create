@@ -19,6 +19,13 @@ const GENERATED_STYLES = ["fontFamily", "color", "fontSize", "textAlign", "fontS
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const sameFile = (a, b) => a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
 
+async function downloadPhoto({ url, name }) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("Download failed");
+  const blob = await res.blob();
+  return new File([blob], name, { type: blob.type });
+}
+
 function PageGrid({ count, stageWidth, stageHeight, renderPage }) {
   const gridRef = useRef(null);
   const [width, setWidth] = useState(0);
@@ -50,6 +57,7 @@ export default function MagazineMaker({
   open, onClose, Template, category, templateName, nfc, overrides, draftId,
   photos, defaultPhotos, textValues, defaultTextValues, textStyles,
   initialBrief, stageWidth, stageHeight, renderPage, onApply, onPhotoPlaced, onFinished,
+  friendPhotos = [],
 }) {
   const current = getDesign(textStyles);
   const occasion = getOccasion(category);
@@ -97,33 +105,45 @@ export default function MagazineMaker({
   const setAside = library.filter((p) => p.issue && !allowed.includes(p.id));
   const setAnswer = (id, value) => setBrief((b) => ({ ...b, answers: { ...b.answers, [id]: value } }));
 
+  const sortPhotos = async (files, problems = []) => {
+    setProgress({ done: 0, total: files.length });
+    // One at a time keeps memory low on older phones.
+    for (let i = 0; i < files.length; i++) {
+      try {
+        const file = files[i] instanceof File ? files[i] : await downloadPhoto(files[i]);
+        libraryRef.current = [...libraryRef.current, { ...(await analysePhoto(file)), friendId: files[i].friendId }];
+      } catch {
+        problems.push(files[i].name);
+      }
+      setProgress({ done: i + 1, total: files.length });
+      setLibrary(libraryRef.current);
+    }
+    libraryRef.current = markDuplicates(libraryRef.current);
+    setLibrary(libraryRef.current);
+    setUnreadable(problems);
+    setProgress(null);
+  };
+
+  const addBatch = (fresh) => {
+    if (!fresh.length) return;
+    const files = fresh.slice(0, MAX_BATCH - libraryRef.current.length);
+    setNotice(fresh.length > files.length ? `We can sort up to ${MAX_BATCH} photos at a time, so we used the first ones.` : "");
+    sortPhotos(files);
+  };
+
   const addPhotos = () => {
     warmUpFaceFinder();
     pickFile({
       multiple: true,
-      onFiles: async (list) => {
-        const fresh = Array.from(list).filter((f) => !libraryRef.current.some((p) => sameFile(p.file, f)));
-        if (!fresh.length) return;
-        const files = fresh.slice(0, MAX_BATCH - libraryRef.current.length);
-        setNotice(fresh.length > files.length ? `We can sort up to ${MAX_BATCH} photos at a time, so we used the first ones.` : "");
-        setProgress({ done: 0, total: files.length });
-        const problems = [];
-        // One at a time keeps memory low on older phones.
-        for (let i = 0; i < files.length; i++) {
-          try {
-            libraryRef.current = [...libraryRef.current, await analysePhoto(files[i])];
-          } catch {
-            problems.push(files[i].name);
-          }
-          setProgress({ done: i + 1, total: files.length });
-          setLibrary(libraryRef.current);
-        }
-        libraryRef.current = markDuplicates(libraryRef.current);
-        setLibrary(libraryRef.current);
-        setUnreadable(problems);
-        setProgress(null);
-      },
+      onFiles: (list) => addBatch(Array.from(list).filter((f) => !libraryRef.current.some((p) => sameFile(p.file, f)))),
     });
+  };
+
+  // Photos that friends sent through "Make it together".
+  const friendsLeft = friendPhotos.filter((f) => !library.some((p) => p.friendId === f.id));
+  const addFriendPhotos = () => {
+    warmUpFaceFinder();
+    addBatch(friendsLeft.map((f) => ({ friendId: f.id, url: f.url, name: `a photo from ${f.name}` })));
   };
 
   // Turns choices into a full preview: placements, words, colours and fonts.
@@ -333,6 +353,7 @@ export default function MagazineMaker({
                   Add extra if you can, and we will find the best ones.
                 </p>
                 <button type="button" className="mm-primary" onClick={addPhotos}>Choose photos</button>
+                {friendsLeft.length > 0 && <button type="button" className="mm-secondary" onClick={addFriendPhotos}>Add {plural(friendsLeft.length, "photo")} from friends</button>}
                 <p className="mm-note">Your photos are sorted on this device. Only the ones you use are uploaded.</p>
               </div>
             ) : (
@@ -344,12 +365,17 @@ export default function MagazineMaker({
                       {progress ? `${progress.done} of ${progress.total} checked` : "Tap photos to choose them yourself, starting with the cover. Or let us pick."}
                     </p>
                   </div>
-                  {!progress && <button type="button" className="mm-secondary" onClick={addPhotos}>Add more</button>}
+                  {!progress && (
+                    <div className="mm-chips">
+                      <button type="button" className="mm-secondary" onClick={addPhotos}>Add more</button>
+                      {friendsLeft.length > 0 && <button type="button" className="mm-secondary" onClick={addFriendPhotos}>Add {plural(friendsLeft.length, "photo")} from friends</button>}
+                    </div>
+                  )}
                 </div>
                 {progress && <div className="mm-bar"><i style={{ width: `${(progress.done / progress.total) * 100}%` }} /></div>}
                 {unreadable.length > 0 && (
                   <p className="mm-warn">
-                    We could not open {plural(unreadable.length, "photo")}: {unreadable.slice(0, 3).join(", ")}{unreadable.length > 3 ? "…" : ""}. Save as JPG or PNG and add again.
+                    We could not open {plural(unreadable.length, "photo")}: {unreadable.slice(0, 3).join(", ")}{unreadable.length > 3 ? "…" : ""}. {unreadable.some((n) => n.startsWith("a photo from")) ? "Photos from friends can also be added from your tray." : "Save as JPG or PNG and add again."}
                   </p>
                 )}
                 <div className="mm-grid">

@@ -100,7 +100,7 @@ const PAGES = [
 // ── Super Creative Fallback Page (NO background picture upload here) ──
 const GALLERY_FALLBACK_PAGE = [
   { type:"static", key:"ap11-fall-bg", className:"ap-bg", style:{ top:0, left:0, width:1000, height:1414, zIndex: 0 }, content:"" },
-  { type:"text", key:"ap11-fall-heading", defaultText:"Contact Sheet.", className:"ap-cover-title", style:{ top:80, left:60, width:880, zIndex: 5, fontSize: 80, textAlign:"left" } },
+  { type:"text", key:"ap11-fall-heading", defaultText:"Contact Sheet.", className:"ap-heading-center", style:{ top:80, left:60, width:880, zIndex: 5, fontSize: 80, textAlign:"left" } },
   { type:"text", key:"ap11-fall-sub", defaultText:"UNSEEN FRAMES & B-SIDES", className:"ap-eyebrow-center", style:{ top:180, left:60, width:880, zIndex: 5, textAlign:"left" } },
   
   { type:"slot", key:"ap11-fall-1", label:"contact frame 1", style:{ top:260, left:60, width:420, height:480, zIndex: 2 } },

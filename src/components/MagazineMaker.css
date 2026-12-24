@@ -27,7 +27,8 @@
 .mm-swatch { display: flex; flex-shrink: 0; border-radius: 50%; overflow: hidden; width: 24px; height: 24px; }
 .mm-swatch i { flex: 1; }
 
-.mm-photos-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.mm-photos-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.mm-photos-head > :first-child { flex: 1 1 220px; }
 .mm-bar { height: 6px; margin-top: 18px; border-radius: 3px; background: #ddd4c6; overflow: hidden; }
 .mm-bar i { display: block; height: 100%; background: #b6874a; transition: width 0.25s; }
 .mm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-top: 20px; }

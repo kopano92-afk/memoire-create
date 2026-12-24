@@ -49,6 +49,7 @@ export function DraggablePhotoSlot({
 
   return (
     <div
+      data-photo-slot={slotKey}
       style={{
         position: "absolute",
         left: box.x,

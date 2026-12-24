@@ -64,8 +64,18 @@ const isAdaptable = (page, pageCount) => page > 0 && page < pageCount - 1 && pag
 
 function canMirror(els, page, overrides) {
   if (Object.values(overrides).some((o) => o.page === page)) return false;
-  return els.every((el) => typeof el.style?.left === "number" && typeof el.style?.width === "number");
+  if (!els.every((el) => typeof el.style?.left === "number" && typeof el.style?.width === "number")) return false;
+  // Columns of text side by side would land on top of each other.
+  const texts = els.filter((el) => el.type === "text").map((el) => el.style);
+  return !texts.some((a) => texts.some((b) => Math.abs(a.top - b.top) < 40 && a.left + a.width <= b.left + 20));
 }
+
+// Text whose box reaches partly over a photo only looks right because its words
+// stop short of it. Mirrored, the words would start on the photo.
+const textStaysClear = (pg) => pg.texts.every((t) => pg.slots.every((s) => {
+  if (s.hidden || !overlap(t, s)) return true;
+  return s.left <= t.left && s.left + s.width >= t.left + t.width;
+}));
 
 function mergeOptions(state) {
   const options = [];
@@ -130,6 +140,7 @@ export function adaptLayout({ Template, nfc, overrides = {}, target, fixed = new
     .map(({ els, page }) => ({
       page,
       canMirror: canMirror(els, page, overrides),
+      texts: els.filter((el) => el.type === "text").map((el) => ({ ...boxOf(el), height: 60 })),
       slots: els.filter((el) => el.type === "slot").map((el) => ({
         key: el.key, ...boxOf(el), rotation: el.rotation || 0, shapeClass: el.shapeClass || "",
       })),
@@ -167,7 +178,7 @@ export function adaptLayout({ Template, nfc, overrides = {}, target, fixed = new
   while (count < target && split());
 
   state.forEach((pg) => {
-    if (remix && pg.canMirror && Math.random() < 0.5) design.flips[pg.page] = true;
+    if (remix && pg.canMirror && textStaysClear(pg) && Math.random() < 0.5) design.flips[pg.page] = true;
     pg.slots.forEach((s) => {
       if (s.hidden) design.boxes[s.key] = { hidden: true };
       else if (s.changed) design.boxes[s.key] = { left: s.left, top: s.top, width: s.width, height: s.height };
