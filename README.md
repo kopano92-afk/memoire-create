@@ -64,6 +64,19 @@ AWS, mail app password) are stored with Firebase Secret Manager, never in code:
 firebase functions:secrets:set PAYSTACK_SECRET_KEY
 ```
 
+## Make it together
+
+Customers can share a `/join/...` link so friends add photos and messages to a
+draft without an account. Friends only ever talk to the Cloud Functions in
+`functions/friends.js`, so no Firestore or Storage rule needs to change. Never
+add a Firestore rule that lets clients read `magazineInvites`: the document ids
+are the secret part of the links. Deploy the functions before the website:
+
+```bash
+firebase deploy --only functions
+npm run deploy
+```
+
 ## Scripts
 
 | Command           | What it does                              |
