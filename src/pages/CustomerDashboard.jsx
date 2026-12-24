@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronDown, Check, LogOut, Radio, PlayCircle, BookOpen, X } from 'lucide-react';
+import { ChevronDown, Check, LogOut, Radio, PlayCircle, BookOpen, X, Gift } from 'lucide-react';
 import { auth, db } from '../firebase/config';
+import { formatGiftDate } from '../data/gift';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { collection, query, where, orderBy, onSnapshot } from 'firebase/firestore';
 
@@ -269,6 +270,12 @@ function PriceRow({ label, value, bold }) {
 }
 
 function OrderCard({ order, expanded, onToggle }) {
+  const { gift } = order;
+  const [priceShown, setPriceShown] = useState(false);
+  const priceHidden = !!gift?.hidePrice && !priceShown;
+  const buyerName = order.shipping?.name || `${order.shipping?.firstName || ''} ${order.shipping?.lastName || ''}`.trim();
+  const parcelName = (gift?.sendTo === 'recipient' && gift.recipientName) || buyerName;
+  const streetAddress = order.shipping?.address || [order.shipping?.address1, order.shipping?.address2].filter(Boolean).join(', ');
   return (
     <div
       onClick={onToggle}
@@ -331,9 +338,14 @@ function OrderCard({ order, expanded, onToggle }) {
           </span>
           <span style={{ color: colors.border }}>·</span>
           <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: colors.text, fontWeight: 600 }}>
-            R{order.total}
+            {priceHidden ? 'Price hidden' : `R${order.total}`}
           </span>
           {order.nfc && <NfcBadge />}
+          {gift && (
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 9px', borderRadius: 20, border: `1px solid ${colors.gold}`, color: colors.gold, fontFamily: "'DM Sans', sans-serif", fontSize: 11, fontWeight: 600 }}>
+              <Gift size={11} strokeWidth={2.5} /> Gift
+            </span>
+          )}
         </div>
 
         <div style={{ marginTop: 16 }}>
@@ -346,24 +358,44 @@ function OrderCard({ order, expanded, onToggle }) {
           onClick={(e) => e.stopPropagation()}
           style={{ borderTop: `1px dashed ${colors.border}`, padding: '20px 20px 22px', background: colors.bg, cursor: 'default' }}
         >
+          {gift && (
+            <div style={{ marginBottom: 20 }}>
+              <div style={sectionLabelStyle}>Your gift</div>
+              <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13.5, color: colors.text, lineHeight: 1.6, marginTop: 6 }}>
+                For {gift.recipientName || 'someone special'}
+                {gift.arriveBy && <><br />Arriving by {formatGiftDate(gift.arriveBy)}</>}
+                {gift.note && <p style={{ margin: '6px 0 0', fontStyle: 'italic', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{gift.note}</p>}
+              </div>
+            </div>
+          )}
+
           <div style={{ marginBottom: 20 }}>
             <div style={sectionLabelStyle}>Delivery address</div>
             <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13.5, color: colors.text, lineHeight: 1.6, marginTop: 6 }}>
-              {order.shipping?.name}<br />
-              {order.shipping?.address}<br />
+              {parcelName}<br />
+              {streetAddress}<br />
               {order.shipping?.city}, {order.shipping?.province} {order.shipping?.postalCode}
             </div>
           </div>
 
           <div style={{ marginBottom: 20 }}>
             <div style={sectionLabelStyle}>Price breakdown</div>
-            <div style={{ marginTop: 6 }}>
-              <PriceRow label={`${order.pageCount}-page magazine`} value={`R${order.price}`} />
-              {/* Explicitly showing 'Free' instead of 'R0' for the NFC add-on */}
-              {order.nfc && <PriceRow label="NFC video add-on" value={order.nfcPrice > 0 ? `R${order.nfcPrice}` : 'Free'} />}
-              <PriceRow label="Delivery" value={`R${order.deliveryPrice || 0}`} />
-              <PriceRow label="Total paid" value={`R${order.total}`} bold />
-            </div>
+            {priceHidden ? (
+              <button
+                onClick={() => setPriceShown(true)}
+                style={{ marginTop: 8, padding: '8px 14px', borderRadius: 20, border: `1px solid ${colors.border}`, background: 'transparent', color: colors.text, fontFamily: "'DM Sans', sans-serif", fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}
+              >
+                Show price
+              </button>
+            ) : (
+              <div style={{ marginTop: 6 }}>
+                <PriceRow label={`${order.pageCount}-page magazine`} value={`R${order.price}`} />
+                {/* Explicitly showing 'Free' instead of 'R0' for the NFC add-on */}
+                {order.nfc && <PriceRow label="NFC video add-on" value={order.nfcPrice > 0 ? `R${order.nfcPrice}` : 'Free'} />}
+                <PriceRow label="Delivery" value={`R${order.deliveryPrice || 0}`} />
+                <PriceRow label="Total paid" value={`R${order.total}`} bold />
+              </div>
+            )}
           </div>
 
           {order.nfc && order.videoLink && (

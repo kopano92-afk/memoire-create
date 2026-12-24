@@ -71,5 +71,6 @@ firebase functions:secrets:set PAYSTACK_SECRET_KEY
 | `npm run dev`     | Start the local dev server                |
 | `npm run build`   | Production build into `dist/`             |
 | `npm run lint`    | Run ESLint                                |
+| `npm test`        | Check the gift date rules                 |
 | `npm run preview` | Preview the production build              |
 | `npm run deploy`  | Build and deploy hosting to Firebase      |
