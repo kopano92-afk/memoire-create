@@ -10,6 +10,7 @@ import { formatGiftDate } from "../../data/gift";
 import { matchesStatus, sendByOf, SPECIAL, statusOf, STEPS } from "../../data/orderTodo";
 import { coverOf } from "../../design/covers";
 import { db, functions } from "../../firebase/config";
+import { cleanLink } from "../../magazine/scan";
 import useUserRole from "../../hooks/useUserRole";
 import "./orders.css";
 
@@ -65,6 +66,14 @@ function tagOf(order) {
   return null;
 }
 
+// What the server noticed when the order was paid (functions/index.js).
+const warningsOf = ({ safety }) => [
+  safety?.testPayment && "This was a test payment. No money was received, so do not print it.",
+  safety?.photos === "flagged" && "The photo check found nudity, graphic violence or a hate symbol. Look at the photos before printing.",
+  safety?.photos === "unchecked" && "Some photos could not be checked automatically. Look at them before printing.",
+  safety?.removed > 0 && "A link or picture that was not safe was left out of this order.",
+].filter(Boolean);
+
 function CopyButton({ text, children, className = "mc-link" }) {
   const [said, setSaid] = useState("");
   const copy = () => navigator.clipboard.writeText(text).then(() => setSaid("Copied"), () => setSaid("Could not copy"));
@@ -92,6 +101,7 @@ function Order({ order, open, busy, onToggle, onStatus, onTagDone }) {
   const chat = whatsApp(shipping.phone);
   const email = shipping.email || order.accountEmail;
   const sendBy = sendByOf(order);
+  const warnings = warningsOf(order);
   const finished = status === "delivered" || status === "dropped_off";
 
   return (
@@ -105,6 +115,7 @@ function Order({ order, open, busy, onToggle, onStatus, onTagDone }) {
             <span>{dateOf(order.createdAt)}</span>
             <span className="ao-marks">
               <i className={status === "refund_requested" ? "bad" : finished ? "good" : status === "cancelled" ? "" : "gold"}>{step.label}</i>
+              {warnings.length > 0 && <i className="bad">Look before you print</i>}
               {hasTag && <i><Radio size={14} aria-hidden="true" />{order.nfcProgrammed ? "Tag written" : "NFC tag"}</i>}
               {order.gift && <i><Gift size={14} aria-hidden="true" />{sendBy ? `Gift, send by ${formatGiftDate(sendBy)}` : "Gift"}</i>}
             </span>
@@ -119,11 +130,12 @@ function Order({ order, open, busy, onToggle, onStatus, onTagDone }) {
 
       {open && (
         <div className="ao-more">
+          {warnings.length > 0 && <div className="wide mc-bad" role="alert">{warnings.map((w) => <p key={w}>{w}</p>)}</div>}
           {order.gift && <div className="wide"><GiftDetails order={order} /></div>}
           {tag && (
             <section className="ao-tag wide">
               <h3>NFC tag</h3>
-              <p>Write this address on the tag. It opens <a href={tag.type === "media" ? tag.mediaUrl : tag.url} target="_blank" rel="noreferrer">{tag.type === "media" ? `the customer’s ${tag.mediaType === "video" ? "video" : "photo"}` : "the customer’s link"}</a>.</p>
+              <p>Write this address on the tag. It opens <a href={(tag.type === "media" ? tag.mediaUrl : cleanLink(tag.url)) || undefined} target="_blank" rel="noreferrer">{tag.type === "media" ? `the customer’s ${tag.mediaType === "video" ? "video" : "photo"}` : tag.url}</a>.</p>
               <div>
                 <code>{tagUrl}</code>
                 <CopyButton text={tagUrl} className="mc-btn line small">Copy the address</CopyButton>
