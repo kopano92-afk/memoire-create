@@ -1360,7 +1360,11 @@ export default function PersonalisationPage() {
             renderPage={renderFinishedPage}
             onApply={handleMakerApply}
             onPhotoPlaced={(slotKey, url) => setPhotos((prev) => ({ ...prev, [slotKey]: url }))}
-            onFinished={() => { setMakerOpen(false); setNewPage(0); setReveal("preview"); }}
+            onFinished={() => {
+              // Without the brief, coming back from checkout opens the editor and not the maker.
+              navigate(".", { replace: true, state: { ...location.state, brief: undefined } });
+              setMakerOpen(false); setNewPage(0); setReveal("preview");
+            }}
           />
         )}
 
