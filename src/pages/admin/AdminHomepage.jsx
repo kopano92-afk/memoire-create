@@ -1,46 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
-import { auth, storage } from "../../firebase/config";
 import AdminNavBar from "../../components/AdminNavBar";
-import { loadTapChoice, saveTapChoice, tapDesign } from "../../data/homepage";
+import { loadSite, saveSite, tapDesign } from "../../data/site";
 import { fetchAllTemplates } from "../../data/templates";
 import { coverOf } from "../../design/covers";
 import TapDesk from "../../design/TapDesk";
 import { pickFile } from "../../utils/pickFile";
+import { MAX_VIDEO_MB, uploadVideo, VIDEO_TYPES } from "../../utils/uploadVideo";
 import "./homepage.css";
-
-const MAX_MB = 50; // every visitor downloads it, so keep it small
-const TYPES = ["video/mp4", "video/webm", "video/quicktime"];
-
-// Resolves when this browser can show the video, so a broken file never goes live.
-const canPlay = (file) => new Promise((yes) => {
-  const el = document.createElement("video");
-  const url = URL.createObjectURL(file);
-  const done = (ok) => { clearTimeout(timer); URL.revokeObjectURL(url); yes(ok); };
-  const timer = setTimeout(() => done(false), 15000);
-  el.muted = true;
-  el.onloadeddata = () => done(el.videoWidth > 0);
-  el.onerror = () => done(false);
-  el.preload = "auto";
-  el.src = url;
-});
-
-async function uploadVideo(file, onProgress) {
-  const uid = auth.currentUser?.uid;
-  if (!uid) throw new Error("Please sign in again, then upload the video.");
-  if (!TYPES.includes(file.type)) throw new Error("Please use an MP4, MOV or WEBM video.");
-  if (file.size > MAX_MB * 1024 * 1024) throw new Error(`That video is ${Math.ceil(file.size / 1024 / 1024)} MB. The most this section can take is ${MAX_MB} MB, so it opens fast on phones.`);
-  if (!(await canPlay(file))) throw new Error("That video won't play in a web browser. Export it as MP4 (H.264) and try again.");
-  // The same folder as the videos behind the chips: anyone may watch, only you may change it.
-  const task = uploadBytesResumable(ref(storage, `nfc-uploads/${uid}/homepage-${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.]/g, "_")}`), file);
-  try {
-    await new Promise((yes, no) => { task.on("state_changed", (s) => onProgress(Math.round((s.bytesTransferred / s.totalBytes) * 100)), no, yes); });
-    return await getDownloadURL(task.snapshot.ref);
-  } catch (err) {
-    console.error("Homepage video upload failed:", err);
-    throw new Error("The upload didn't finish. Please try again.", { cause: err });
-  }
-}
 
 export default function AdminHomepage() {
   const [templates, setTemplates] = useState([]);
@@ -55,7 +21,7 @@ export default function AdminHomepage() {
     let on = true;
     // Designs from the template builder have no sample pages to play.
     fetchAllTemplates().then((t) => on && setTemplates(t.filter((d) => typeof d.id === "number")));
-    loadTapChoice().then((t) => { if (on) { setSaved(t); setTap(t); } }).catch((err) => {
+    loadSite().then((site) => { if (on) { setSaved(site.tap); setTap(site.tap); } }).catch((err) => {
       console.error("Failed to load the homepage choice:", err);
       if (on) setNote({ bad: true, text: "Could not load what is on the homepage now. Refresh the page before you change anything." });
     });
@@ -71,7 +37,7 @@ export default function AdminHomepage() {
   const change = (next) => { setNote(null); setTap(next); };
   const pick = (id) => change({ plays: "pages", videoUrl: "", videoName: "", ...tap, templateId: id });
   const upload = () => pickFile({
-    accept: TYPES.join(),
+    accept: VIDEO_TYPES.join(),
     onFiles: async ([file]) => {
       if (!file) return;
       setNote(null);
@@ -89,7 +55,7 @@ export default function AdminHomepage() {
   const save = async () => {
     setSaving(true);
     try {
-      await saveTapChoice(tap);
+      await saveSite({ tap });
       setSaved(tap);
       setNote({ text: "Saved. It's on the homepage now." });
     } catch (err) {
@@ -132,7 +98,7 @@ export default function AdminHomepage() {
             </label>
             <label className="mc-opt">
               <input type="radio" name="ah-plays" checked={tap?.plays === "video"} onChange={() => change({ ...tap, plays: "video" })} />
-              <span><b>My own video</b><small>{tap?.videoName || `MP4, MOV or WEBM, up to ${MAX_MB} MB. It plays without sound`}</small></span>
+              <span><b>My own video</b><small>{tap?.videoName || `MP4, MOV or WEBM, up to ${MAX_VIDEO_MB} MB. It plays without sound`}</small></span>
             </label>
             {tap?.plays === "video" && (
               <button type="button" className="mc-btn line small" disabled={progress !== null} onClick={upload}>

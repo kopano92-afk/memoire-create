@@ -51,6 +51,7 @@ const AdminStaffManagement = lazy(() => import('./pages/admin/AdminStaffManageme
 const AdminPricing = lazy(() => import('./pages/admin/AdminPricing'));
 const AdminReviews = lazy(() => import('./pages/admin/AdminReviews'));
 const AdminHomepage = lazy(() => import('./pages/admin/AdminHomepage'));
+const AdminWebsite = lazy(() => import('./pages/admin/AdminWebsite'));
 const AdminGallery = lazy(() => import('./pages/admin/AdminGallery'));
 
 // Legal, Waitlist & Migration Imports
@@ -139,6 +140,7 @@ export default function App() {
             <Route path="/admin/templates/:templateId" element={<RoleRoute allow={(p) => p.canTemplates}><TemplateBuilder /></RoleRoute>} />
             <Route path="/admin/defaults" element={<RoleRoute allow={(p) => p.canTemplates}><AdminTemplateDefaults /></RoleRoute>} />
             <Route path="/admin/homepage" element={<RoleRoute allow={(p) => p.canTemplates}><AdminHomepage /></RoleRoute>} />
+            <Route path="/admin/website" element={<RoleRoute allow={(p) => p.canTemplates}><AdminWebsite /></RoleRoute>} />
             <Route path="/admin/availability" element={<RoleRoute allow={(p) => p.canTemplates || p.canOrders}><AdminAvailability /></RoleRoute>} />
             
             {/* Admin Routes - Owner Only */}

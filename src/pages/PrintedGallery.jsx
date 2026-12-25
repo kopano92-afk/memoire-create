@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "../firebase/config";
+import { T } from "../data/site";
 import SiteNav, { SiteFooter } from "../design/SiteNav";
 import BookLoader from "../components/BookLoader";
 import "./simple.css";
@@ -22,9 +23,9 @@ export default function PrintedGallery() {
       <SiteNav />
       <main>
         <header className="sp-head">
-          <h1 className="mc-h mc-h1">The <em>printed</em> gallery</h1>
-          <p className="mc-lead">{items.length ? "Real magazines, printed for real people around South Africa." : loading ? "" : "Photos of printed magazines go up here soon. Yours could be the first."}</p>
-          {loading ? <BookLoader text="Getting the photos" /> : <Link className="mc-btn" to="/templates">Make a magazine</Link>}
+          <h1 className="mc-h mc-h1"><T k="gallery.title" /></h1>
+          <p className="mc-lead">{items.length ? <T k="gallery.text" /> : loading ? "" : <T k="gallery.empty" />}</p>
+          {loading ? <BookLoader text="Getting the photos" /> : <Link className="mc-btn" to="/templates"><T k="gallery.button" /></Link>}
         </header>
         {items.length > 0 && (
           <div className="sp-gallery mc-paper">

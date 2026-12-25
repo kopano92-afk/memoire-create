@@ -1,4 +1,5 @@
-export const faqs = (pageOptions) => [
+// {pages} and {prices} are filled in from the live prices.
+export const DEFAULT_FAQS = [
   {
     category: "Ordering & Templates",
     items: [
@@ -16,7 +17,7 @@ export const faqs = (pageOptions) => [
       },
       {
         q: "How many pages can my magazine have?",
-        a: "Every magazine is available in " + pageOptions.map((p) => p.pages + " pages").join(" or ") + ", and each design shows which of them it comes in.",
+        a: "Every magazine is available in {pages}, and each design shows which of them it comes in.",
       },
       {
         q: "Can I preview my magazine before I pay?",
@@ -29,7 +30,7 @@ export const faqs = (pageOptions) => [
     items: [
       {
         q: "How much does a magazine cost?",
-        a: "Pricing depends on page count: " + pageOptions.map((p) => "R" + p.price + " for " + p.pages + " pages").join(", ") + ". Delivery is calculated separately at checkout based on the method you choose.",
+        a: "Pricing depends on page count: {prices}. Delivery is calculated separately at checkout based on the method you choose.",
       },
       {
         q: "Does the NFC video add-on cost extra?",
@@ -92,3 +93,18 @@ export const faqs = (pageOptions) => [
     ],
   },
 ];
+
+export function faqs(pageOptions, saved) {
+  const pages = pageOptions.map((p) => `${p.pages} pages`).join(" or ");
+  const prices = pageOptions.map((p) => `R${p.price} for ${p.pages} pages`).join(", ");
+  const fill = (text) => text.replaceAll("{pages}", pages).replaceAll("{prices}", prices);
+  return (saved || DEFAULT_FAQS).map((g) => ({ ...g, items: g.items.map((i) => ({ q: fill(i.q), a: fill(i.a) })) }));
+}
+
+// The few that show on the homepage: the ones the owner starred, or our own pick.
+export function topFaqs(pageOptions, saved) {
+  const starred = (saved || []).map((g) => ({ ...g, items: g.items.filter((i) => i.top) })).filter((g) => g.items.length);
+  const all = faqs(pageOptions, starred.length ? starred : saved).flatMap((g) => g.items);
+  return (starred.length ? all : all.filter((i) => isTop(i.q))).slice(0, 7);
+}
+export const isTop = (q) => /preview|own photos|as a gift|printing take|made|changes|account|pay\?/.test(q);

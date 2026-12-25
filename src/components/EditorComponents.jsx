@@ -214,8 +214,9 @@ export function StyledTextarea({ fieldKey, value, onChange, placeholder, rows, e
 }
 
 // ── AUTO-FIT IMAGE ──────────────────────────────────────────────────
+// Rejects when the browser can't open the file, such as an iPhone HEIC in Chrome.
 export function autoFitImage(file, maxW = 2400, maxH = 2400) {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const img = new Image();
     const url = URL.createObjectURL(file);
     img.onload = () => {
@@ -235,6 +236,10 @@ export function autoFitImage(file, maxW = 2400, maxH = 2400) {
         "image/jpeg",
         0.92
       );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error(`${file.name || "That photo"} would not open`));
     };
     img.src = url;
   });
@@ -285,8 +290,15 @@ export function PhotoZone({ photo, onUpload, onRemove, sizeClass, label, autoFit
     }
 
     setFitting(true);
-    const { dataUrl, blob } = await autoFitImage(f, autoFitW, autoFitH);
-    setFitting(false);
+    let dataUrl, blob;
+    try {
+      ({ dataUrl, blob } = await autoFitImage(f, autoFitW, autoFitH));
+    } catch {
+      setError("That photo would not open — try a JPG or PNG");
+      return;
+    } finally {
+      setFitting(false);
+    }
     setPreviewUrl(dataUrl);
     setFitted(true);
     setTimeout(() => setFitted(false), 700);
