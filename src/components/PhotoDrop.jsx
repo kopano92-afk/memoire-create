@@ -35,17 +35,24 @@ export default function PhotoDrop({ folder, max, multiple = false, onFiles, onUp
     setProblems(failed);
   };
 
+  const box = useRef(null);
   const latest = useRef(take);
   useEffect(() => { latest.current = take; });
   useEffect(() => {
-    const onPaste = (e) => { if (e.clipboardData?.files.length) { e.preventDefault(); latest.current(e.clipboardData.files); } };
+    // A page can have more than one of these: only one takes the picture.
+    const onPaste = (e) => {
+      const dialog = document.querySelector("dialog[open]");
+      if (e.defaultPrevented || !e.clipboardData?.files.length || (dialog && !dialog.contains(box.current)) || box.current.checkVisibility?.({ contentVisibilityAuto: true }) === false) return;
+      e.preventDefault();
+      latest.current(e.clipboardData.files);
+    };
     document.addEventListener("paste", onPaste);
     return () => document.removeEventListener("paste", onPaste);
   }, []);
 
   const working = count || busy;
   return (
-    <div className={`pd ${className}`}>
+    <div className={`pd ${className}`} ref={box}>
       <button type="button" className={`pd-box ${over ? "over" : ""}`} disabled={!!working}
         onClick={() => pickFile({ multiple, onFiles: take })}
         onDragOver={(e) => { e.preventDefault(); setOver(true); }}
