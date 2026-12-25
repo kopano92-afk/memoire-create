@@ -261,6 +261,8 @@ export default function PersonalisationPage() {
     if (categories.includes("nudity") && categories.includes("violence")) return "nudity and graphic content";
     if (categories.includes("nudity")) return "nudity";
     if (categories.includes("violence")) return "graphic violence";
+    if (categories.includes("hate")) return "a hate symbol";
+    if (categories.includes("foreign")) return "a photo from another website. Upload it here instead";
     return "content that can't be printed";
   };
 

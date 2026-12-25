@@ -4,7 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 
-const DIR = path.join(__dirname, "..", ".practice");
+const DIR = process.env.PRACTICE_DIR || path.join(__dirname, "..", ".practice");
 const DB_FILE = path.join(DIR, "data.json");
 const FILES = path.join(DIR, "files");
 fs.mkdirSync(FILES, { recursive: true });

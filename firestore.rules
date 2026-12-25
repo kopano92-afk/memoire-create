@@ -1,0 +1,142 @@
+rules_version = '2';
+
+// Who may read and write what in the database. These rules are the real lock:
+// the website's own pages can be skipped, the rules can't. Anything not named
+// here is closed. The Cloud Functions are not bound by these rules.
+//
+// After a change run `npm run test:rules`, then publish in the Firebase console
+// under Firestore Database > Rules.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Who is asking ──
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function myRoles() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('roles', []);
+    }
+    function isOwner() { return signedIn() && 'owner' in myRoles(); }
+    function canOrders() { return signedIn() && myRoles().hasAny(['owner', 'orders', 'support']); }
+    function canTemplates() { return signedIn() && myRoles().hasAny(['owner', 'templates']); }
+    function isStaff() { return signedIn() && myRoles().size() > 0; }
+
+    // ── Checks on what is sent ──
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function sent() { return request.resource.data; }
+    // Text of at most `max` characters, or not there at all.
+    function text(field, max) {
+      return !(field in sent()) || sent()[field] == null || (sent()[field] is string && sent()[field].size() <= max);
+    }
+
+    // ── Accounts ──
+    // Nobody can give themselves a staff role: only the owner, or a function.
+    match /users/{uid} {
+      allow get: if isMe(uid) || isOwner();
+      allow list: if isOwner();
+      allow create: if isMe(uid)
+        && sent().keys().hasOnly(['firstName', 'lastName', 'email', 'createdAt', 'acceptedTerms', 'acceptedTermsVersion', 'acceptedTermsAt', 'authProvider'])
+        && text('firstName', 100) && text('lastName', 100) && text('email', 254) && text('authProvider', 30);
+      allow update: if isOwner() || (isMe(uid)
+        && changed().hasOnly(['firstName', 'lastName', 'acceptedTerms', 'acceptedTermsVersion', 'acceptedTermsAt'])
+        && text('firstName', 100) && text('lastName', 100));
+    }
+
+    // ── Magazines being made ──
+    match /drafts/{draftId} {
+      // The editor looks for a draft before it exists.
+      allow get: if signedIn() && (resource == null || resource.data.userId == request.auth.uid);
+      allow list: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isMe(sent().userId)
+        && !sent().keys().hasAny(['friendCount', 'friendActivityAt', 'friendsUntil']);
+      allow update: if isMe(resource.data.userId) && sent().userId == resource.data.userId
+        && !changed().hasAny(['friendCount', 'friendActivityAt', 'friendsUntil']);
+      allow delete: if isMe(resource.data.userId);
+    }
+
+    // ── Orders: only made by a function, after it has checked the payment ──
+    match /orders/{orderId} {
+      allow read: if signedIn() && (resource.data.userId == request.auth.uid || canOrders());
+      allow update: if canOrders() && changed().hasOnly(['textValues', 'nfcProgrammed']);
+    }
+
+    // ── Support ──
+    match /chats/{uid} {
+      allow get: if isMe(uid) || canOrders();
+      allow list: if canOrders();
+      allow create: if isMe(uid) && customerChat(sent().keys());
+      allow update: if canOrders() || (isMe(uid) && customerChat(changed()));
+
+      function customerChat(keys) {
+        return keys.hasOnly(['customerName', 'customerEmail', 'category', 'status', 'updatedAt', 'customerTyping'])
+          && text('customerName', 100) && text('customerEmail', 254) && text('category', 40)
+          && (!('status' in keys) || sent().status == 'open')
+          && (!('updatedAt' in keys) || sent().updatedAt == request.time)
+          && (!('customerTyping' in keys) || sent().customerTyping is bool);
+      }
+
+      // Messages are sent through a function, which stops floods and people
+      // posing as our team.
+      match /messages/{messageId} {
+        allow read: if isMe(uid) || canOrders();
+      }
+    }
+    match /tickets/{ticketId} {
+      allow read, update: if canOrders();
+      allow create: if isMe(sent().userId)
+        && sent().keys().hasOnly(['userId', 'customerName', 'customerEmail', 'category', 'preferredMethod', 'contact', 'details', 'status', 'createdAt'])
+        && sent().status == 'open' && sent().createdAt == request.time
+        && text('customerName', 100) && text('customerEmail', 254) && text('category', 40)
+        && text('preferredMethod', 10) && text('contact', 254) && text('details', 2000);
+    }
+
+    // ── The shop: everyone can look, staff can change ──
+    match /templates/{id} { allow read: if true; allow write: if canTemplates(); }
+    match /template_defaults/{id} { allow read: if true; allow write: if canTemplates(); }
+    match /template_overrides/{id} { allow read: if true; allow write: if canTemplates(); }
+    match /printed_gallery/{id} { allow read: if true; allow write: if canTemplates(); }
+    match /template_availability/{id} { allow read: if true; allow write: if canTemplates() || canOrders(); }
+    // Customers send reviews through a function that checks they ordered.
+    match /reviews/{id} { allow read: if true; allow write: if canTemplates(); }
+
+    // Visitors only ever add one view at a time.
+    match /template_analytics/{id} {
+      allow read: if canOrders() || canTemplates();
+      allow create: if countsOne() && sent().opens == 1;
+      allow update: if countsOne() && sent().opens == resource.data.get('opens', 0) + 1;
+
+      function countsOne() {
+        return sent().keys().hasOnly(['id', 'name', 'opens', 'lastInteractedAt'])
+          && text('name', 100) && (sent().id is int || text('id', 100)) && sent().lastInteractedAt is timestamp;
+      }
+    }
+
+    match /settings/{name} {
+      allow get: if name in ['pricing', 'discounts', 'legal', 'reviews_config', 'global_config'] || isOwner();
+      allow list: if isOwner();
+      allow write: if isOwner() || (name == 'global_config' && canTemplates());
+    }
+
+    // ── Before the site opened ──
+    match /waitlist/{email} {
+      allow get: if true; // tells a visitor they are already on the list
+      allow list, delete: if isOwner();
+      allow create: if sent().keys().hasOnly(['email', 'createdAt', 'emailsSent'])
+        && sent().email == email && email.size() <= 254 && email.matches('[^@ ,;<>]+@[^@ ,;<>]+[.][a-z]+')
+        && sent().emailsSent == 0 && sent().createdAt == request.time;
+    }
+
+    // ── The business ──
+    match /promoCodes/{id} { allow read, write: if isOwner(); }
+    match /expenses/{id} { allow read, write: if isOwner(); }
+    match /staff_stats/{id} { allow read: if isOwner(); }
+    match /staff_sessions/{id} {
+      allow read: if isOwner();
+      allow create: if isStaff() && sent().uid == request.auth.uid;
+      allow update: if isMe(resource.data.uid) && changed().hasOnly(['lastHeartbeat', 'logoutAt']);
+    }
+
+    // Closed to every browser on purpose: magazineInvites (the ids are the
+    // secret links), photoChecks, _rateLimits and _processedEvents.
+  }
+}

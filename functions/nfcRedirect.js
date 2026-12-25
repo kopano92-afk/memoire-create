@@ -1,12 +1,22 @@
 const { onRequest } = require("firebase-functions/v2/https");
 const { getFirestore } = require("firebase-admin/firestore");
 
+const { cleanLink, escapeHtml, isId, storagePath } = require("./safety");
+
 const db = getFirestore();
 const RETENTION_DAYS = 730; // ~2 years
 
+// Places people normally link to. These open at once. Any other address is
+// shown first, so our own link can't be used to hide a harmful website.
+const OPEN_AT_ONCE = [
+  "youtube.com", "youtu.be", "vimeo.com", "spotify.com", "music.apple.com", "soundcloud.com",
+  "photos.google.com", "photos.app.goo.gl", "instagram.com", "facebook.com", "tiktok.com",
+];
+const opensAtOnce = (host) => OPEN_AT_ONCE.some((h) => host === h || host.endsWith(`.${h}`));
+
 exports.nfcRedirect = onRequest(async (req, res) => {
   const orderId = req.path.split("/").filter(Boolean).pop();
-  if (!orderId) {
+  if (!isId(orderId)) {
     res.status(400).send(renderMessagePage("Missing reference", "This link is missing an order reference."));
     return;
   }
@@ -48,12 +58,15 @@ exports.nfcRedirect = onRequest(async (req, res) => {
     return;
   }
 
-  if (nfcValue.type === "link" && nfcValue.url) {
-    res.redirect(302, nfcValue.url);
+  const link = nfcValue.type === "link" ? cleanLink(nfcValue.url) : null;
+  if (link) {
+    if (opensAtOnce(new URL(link).hostname)) res.redirect(302, link);
+    else res.status(200).send(renderLinkPage(link));
     return;
   }
 
-  if (nfcValue.type === "media" && nfcValue.mediaUrl) {
+  // Only files kept in our own Storage are ever shown on this page.
+  if (nfcValue.type === "media" && storagePath(nfcValue.mediaUrl)) {
     const uploadedAt = nfcValue.uploadedAt || 0;
     const ageDays = (Date.now() - uploadedAt) / (1000 * 60 * 60 * 24);
     if (uploadedAt && ageDays > RETENTION_DAYS) {
@@ -72,7 +85,10 @@ exports.nfcRedirect = onRequest(async (req, res) => {
 });
 
 // ── DYNAMIC LIGHT/DARK MODE UI ──
-function renderPremiumUI({ mediaUrl, mediaType }, templateName) {
+function renderPremiumUI(media, template) {
+  const { mediaType } = media;
+  const mediaUrl = escapeHtml(media.mediaUrl);
+  const templateName = escapeHtml(template);
   const isVideo = mediaType === "video";
 
   const mediaContent = isVideo
@@ -115,7 +131,7 @@ function renderPremiumUI({ mediaUrl, mediaType }, templateName) {
       `
     : `
       <img src="${mediaUrl}" alt="A captured memory" class="media-element" />
-      <a href="${mediaUrl}" target="_blank" class="fallback-btn">
+      <a href="${mediaUrl}" target="_blank" rel="noopener noreferrer" class="fallback-btn">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
         View Full Image
       </a>
@@ -283,7 +299,16 @@ function renderExpiredPage() {
   return renderMessagePage("Memory unavailable", "This memory is no longer available or the link is incorrect.");
 }
 
-function renderMessagePage(title, body) {
+function renderLinkPage(link) {
+  return renderMessagePage(
+    "This page opens another website",
+    `The person who made this magazine linked it to <b>${escapeHtml(new URL(link).hostname)}</b>. Only carry on if you trust them.`,
+    `<a class="go" href="${escapeHtml(link)}" rel="noopener noreferrer">Open the website</a>`
+  );
+}
+
+// title, body and action are HTML: escape anything a customer typed.
+function renderMessagePage(title, body, action = "") {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -302,13 +327,15 @@ function renderMessagePage(title, body) {
     body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--bg); font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; text-align:center; padding:24px; transition: all 0.3s ease; }
     .box { background: var(--surface); padding: 40px; border-radius: 16px; border: 1px solid var(--border); max-width: 400px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
     h2 { color: var(--text); margin:0 0 12px; font-weight: 500; font-size: 22px; }
-    p { color: var(--muted); margin:0; line-height: 1.6; font-size: 15px; }
+    p { color: var(--muted); margin:0; line-height: 1.6; font-size: 15px; overflow-wrap: anywhere; }
+    .go { display:inline-block; margin-top:24px; padding:14px 28px; border-radius:2px; background:var(--text); color:var(--bg); text-decoration:none; font-size:15px; }
   </style>
 </head>
 <body>
   <div class="box">
     <h2>${title}</h2>
     <p>${body}</p>
+    ${action}
   </div>
 </body>
 </html>`;

@@ -10,6 +10,7 @@ import { collection, query, orderBy, onSnapshot, doc, updateDoc } from 'firebase
 import { db, functions } from '../../firebase/config';
 import { httpsCallable } from 'firebase/functions';
 import GiftDetails from '../../components/GiftDetails';
+import { cleanLink } from '../../magazine/scan';
 import { formatGiftDate, giftSchedule } from '../../data/gift';
 import useUserRole from '../../hooks/useUserRole';
 
@@ -171,6 +172,22 @@ function PriceRow({ label, value, bold }) {
       <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13.5, color: colors.text, fontWeight: bold ? 700 : 500 }}>
         {value}
       </span>
+    </div>
+  );
+}
+
+// What the server noticed when the order was paid (functions/index.js).
+function OrderSafety({ safety }) {
+  const notes = [
+    safety?.testPayment && 'This was a test payment. No money was received, so do not print it.',
+    safety?.photos === 'flagged' && 'The photo check found nudity, graphic violence or a hate symbol. Look at the photos before printing.',
+    safety?.photos === 'unchecked' && 'Some photos could not be checked automatically. Look at them before printing.',
+    safety?.removed > 0 && 'A link or picture that was not safe was left out of this order.',
+  ].filter(Boolean);
+  if (!notes.length) return null;
+  return (
+    <div role="alert" style={{ marginBottom: 24, padding: '16px 20px', background: '#fdf2f2', border: '1px solid #f5c6c6', borderRadius: 12, color: '#c0392b', fontFamily: "'DM Sans', sans-serif", fontSize: 13.5, lineHeight: 1.6 }}>
+      {notes.map((note) => <div key={note}>{note}</div>)}
     </div>
   );
 }
@@ -351,6 +368,8 @@ function AdminOrderCard({ order, expanded, onToggle, onAdvance, onManualSet, onP
       {expanded && (
         <div onClick={(e) => e.stopPropagation()} style={{ borderTop: `1px dashed ${colors.border}`, padding: '20px 20px 22px', background: colors.bg, cursor: 'default' }}>
           
+          <OrderSafety safety={order.safety} />
+
           {order.gift && <GiftDetails order={order} />}
 
           {hasNfc && nfcData && (
@@ -376,9 +395,9 @@ function AdminOrderCard({ order, expanded, onToggle, onAdvance, onManualSet, onP
                     Watch Uploaded {nfcData.mediaType === 'video' ? 'Video' : 'Photo'} <ExternalLink size={14} color={colors.muted} />
                   </a>
                 ) : (
-                  <a href={nfcData.url} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: colors.text, textDecoration: 'none', fontFamily: "'DM Sans', sans-serif", fontSize: 13, fontWeight: 600, background: 'white', padding: '8px 14px', borderRadius: 6, border: `1px solid ${colors.border}` }}>
+                  <a href={cleanLink(nfcData.url) || undefined} target="_blank" rel="noreferrer" style={{ overflowWrap: 'anywhere', display: 'inline-flex', alignItems: 'center', gap: 6, color: colors.text, textDecoration: 'none', fontFamily: "'DM Sans', sans-serif", fontSize: 13, fontWeight: 600, background: 'white', padding: '8px 14px', borderRadius: 6, border: `1px solid ${colors.border}` }}>
                     <ExternalLink size={16} color={colors.gold} />
-                    Open Linked Website
+                    Open {nfcData.url}
                   </a>
                 )}
               </div>
