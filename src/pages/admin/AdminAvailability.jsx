@@ -36,7 +36,7 @@ export default function AdminAvailability() {
 
   useEffect(() => {
     Promise.all([fetchAllTemplates(), fetchAllAvailability()]).then(([tmpls, avail]) => {
-      setTemplates(tmpls);
+      setTemplates(tmpls.filter((t) => !t.baseId)); // studio designs follow the design their cover comes from
       setAvailability(avail);
       setLoading(false);
     });
@@ -114,10 +114,10 @@ export default function AdminAvailability() {
       <div style={{ maxWidth: 960, margin: "0 auto", padding: "48px 24px 100px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
           <PackageX size={20} color={colors.gold} />
-          <h1 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 32, color: colors.text, margin: 0 }}>Availability</h1>
+          <h1 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 32, color: colors.text, margin: 0 }}>On or off</h1>
         </div>
         <p style={{ fontSize: 14, color: colors.muted, margin: "12px 0 28px", lineHeight: 1.65, maxWidth: 480 }}>
-          Mark a template — or just one page count — as unavailable. Customers can't order it, and checkout is blocked server-side too, even if someone bypasses the UI.
+          Untick a design, or just one size of it, and customers can’t order it. They see the reason you pick.
         </p>
 
         {/* BULK ACTIONS */}
@@ -125,7 +125,7 @@ export default function AdminAvailability() {
           <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 14 }}>
             <Layers size={14} color={colors.gold} />
             <span style={{ fontSize: 11, letterSpacing: "0.08em", textTransform: "uppercase", color: colors.muted, fontWeight: 600 }}>
-              Bulk actions — apply to every template
+              Every design at once
             </span>
           </div>
           {DEFAULT_PAGE_OPTIONS.map((p) => (

@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import AdminNavBar from '../../components/AdminNavBar';
+import './support.css';
 import { db, auth } from '../../firebase/config';
 import { collection, query, where, orderBy, onSnapshot, doc, updateDoc, serverTimestamp, deleteField } from 'firebase/firestore';
 import { Send, MessageCircle, Search, CheckCircle2, RotateCcw, Zap } from 'lucide-react';
@@ -26,7 +28,8 @@ export default function AdminSupport() {
   const [replyText, setReplyText] = useState("");
   const [sending, setSending] = useState(false);
   const [search, setSearch] = useState("");
-  const [tab, setTab] = useState("open"); // "open" | "resolved"
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState(params.get("tab") === "tickets" ? "tickets" : "open"); // "open" | "resolved"
   const [showCanned, setShowCanned] = useState(false);
   const [dbError, setDbError] = useState(null);
   const messagesEndRef = useRef(null);
@@ -256,10 +259,12 @@ export default function AdminSupport() {
   });
 
   return (
-    <div style={{ maxWidth: 1400, margin: '0 auto', padding: '40px 20px', fontFamily: "'DM Sans', sans-serif" }}>
+    <div style={{ minHeight: '100vh', background: '#faf8f5' }}>
+    <AdminNavBar />
+    <div className="as" style={{ maxWidth: 1400, margin: '0 auto', padding: '32px 16px', fontFamily: "'DM Sans', sans-serif" }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 24 }}>
         <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, color: '#1a1714', margin: 0 }}>
-          Support Inbox
+          Messages
         </h1>
         {unreadCount > 0 && (
           <span style={{ background: '#c0392b', color: 'white', fontSize: 12, fontWeight: 700, padding: '2px 9px', borderRadius: 12 }}>
@@ -268,10 +273,10 @@ export default function AdminSupport() {
         )}
       </div>
 
-      <div style={{ display: 'flex', height: '75vh', backgroundColor: '#fff', borderRadius: 12, border: '1px solid #d6cfc7', overflow: 'hidden' }}>
+      <div className={`as-cols ${selectedChat || selectedTicket ? 'open' : ''}`} style={{ display: 'flex', height: '75vh', backgroundColor: '#fff', borderRadius: 12, border: '1px solid #d6cfc7', overflow: 'hidden' }}>
 
         {/* --- COLUMN 1: CHAT LIST --- */}
-        <div style={{ width: 300, borderRight: '1px solid #d6cfc7', backgroundColor: '#faf8f5', display: 'flex', flexDirection: 'column' }}>
+        <div className="as-list" style={{ width: 300, borderRight: '1px solid #d6cfc7', backgroundColor: '#faf8f5', display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', borderBottom: '1px solid #e8e3dc', background: '#fff' }}>
             {['open', 'resolved', 'tickets'].map((t) => (
               <button
@@ -386,7 +391,8 @@ export default function AdminSupport() {
         </div>
 
         {/* --- COLUMN 2: MESSAGES / TICKET DETAIL --- */}
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', backgroundColor: '#fff', borderRight: '1px solid #d6cfc7' }}>
+        <div className="as-talk" style={{ flex: 1, display: 'flex', flexDirection: 'column', backgroundColor: '#fff', borderRight: '1px solid #d6cfc7' }}>
+          <button type="button" className="as-back" onClick={() => { setSelectedChat(null); setSelectedTicket(null); }}>← All messages</button>
           {tab === 'tickets' ? (
             !selectedTicket ? (
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', color: '#8a8178' }}>
@@ -575,7 +581,7 @@ export default function AdminSupport() {
 
         {/* --- COLUMN 3: ORDER CONTEXT --- */}
         {tab !== 'tickets' && selectedChat && (
-          <div style={{ width: 320, backgroundColor: '#faf8f5', overflowY: 'auto', padding: 20 }}>
+          <div className="as-orders" style={{ width: 320, backgroundColor: '#faf8f5', overflowY: 'auto', padding: 20 }}>
             <h3 style={{ fontSize: 12, fontWeight: 600, color: '#1a1714', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
               Customer Details
             </h3>
@@ -628,6 +634,7 @@ export default function AdminSupport() {
           </div>
         )}
       </div>
+    </div>
     </div>
   );
 }

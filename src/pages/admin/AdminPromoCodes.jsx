@@ -85,7 +85,7 @@ export default function AdminPromoCodes() {
           <h1 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 32, color: colors.text, margin: 0 }}>Promo Codes</h1>
         </div>
         <p style={{ fontSize: 14, color: colors.muted, margin: "12px 0 32px", lineHeight: 1.65, maxWidth: 480 }}>
-          Codes are validated and redeemed entirely server-side — usage caps and validity windows can't be bypassed from checkout.
+          Make a code, then share it. Customers type it in when they pay.
         </p>
 
         {/* CREATE FORM */}
@@ -136,7 +136,7 @@ export default function AdminPromoCodes() {
           <div style={{ fontSize: 11, letterSpacing: "0.06em", textTransform: "uppercase", color: colors.muted, fontWeight: 600, marginBottom: 14 }}>
             Limits <span style={{ fontWeight: 400, textTransform: "none", letterSpacing: 0 }}>— all optional</span>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16, marginBottom: 28 }}>
+          <div className="an-limits" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16, marginBottom: 28 }}>
             <div>
               <label style={labelStyle}>Usage limit</label>
               <input type="number" min="0" placeholder="Unlimited" style={inputStyle} value={form.usageLimit} onChange={(e) => setF("usageLimit", e.target.value)} />

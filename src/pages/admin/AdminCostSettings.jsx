@@ -279,7 +279,7 @@ useEffect(() => {
 
       <div style={{ maxWidth: 720, margin: "0 auto", padding: "48px 24px 100px" }}>
         <h1 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 32, color: colors.text, margin: 0, letterSpacing: "-0.02em" }}>
-          Cost Settings
+          Your costs
         </h1>
         <p style={{ fontSize: 14, color: colors.muted, margin: "12px 0 44px", lineHeight: 1.65, maxWidth: 480 }}>
           These numbers drive every calculator on this page. Update them any time your printer, courier, or hosting costs change.

@@ -214,7 +214,7 @@ export default function AdminWebsite() {
   const [saved, setSaved] = useState(null);
   const [changes, setChanges] = useState(kept);
   const [pageId, setPageId] = useState("home");
-  const [panel, setPanel] = useState(null); // { type, k }
+  const [panel, setPanel] = useState(() => (new URLSearchParams(window.location.search).get("open") === "notice" ? { type: "notice" } : null)); // { type, k }
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState(null); // { text, bad }
   const frame = useRef(null);

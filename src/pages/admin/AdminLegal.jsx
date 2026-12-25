@@ -60,7 +60,7 @@ export default function AdminLegal() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 24 }}>
           <div>
             <h1 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 32, color: colors.text, margin: 0 }}>
-              Legal & Compliance
+              Terms
             </h1>
             <p style={{ fontSize: 14, color: colors.muted, margin: '8px 0 0' }}>
               Update the Terms & Conditions and Refund Policy that users must agree to during account creation.

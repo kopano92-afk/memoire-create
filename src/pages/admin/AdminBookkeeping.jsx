@@ -193,7 +193,7 @@ export default function AdminBookkeeping() {
 
       <div style={{ maxWidth: 720, margin: "0 auto", padding: "48px 24px 100px" }}>
         <h1 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 32, color: colors.text, margin: 0, letterSpacing: "-0.02em" }}>
-          Bookkeeping
+          Books
         </h1>
         <p style={{ fontSize: 14, color: colors.muted, margin: "12px 0 44px", lineHeight: 1.65, maxWidth: 480 }}>
           Log real expenses and see income vs. costs for tax time. Order revenue is pulled automatically — you only need to log the outgoing money.
@@ -257,7 +257,7 @@ export default function AdminBookkeeping() {
           <SectionTitle>Log an expense</SectionTitle>
           <Card>
             <div style={{ padding: "28px 32px", display: "flex", flexDirection: "column", gap: 16 }}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+              <div className="an-limits" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
                 <div>
                   <Eyebrow>Date</Eyebrow>
                   <input type="date" value={form.date} onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))} style={{ ...inputStyle, marginTop: 6 }} />

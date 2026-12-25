@@ -1,184 +1,111 @@
-import { useState, useEffect } from "react";
-import { collection, getDocs, addDoc, deleteDoc, updateDoc, doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
-import { db } from "../../firebase/config";
+import { useEffect, useState } from "react";
+import { addDoc, collection, deleteDoc, doc, getDocs, serverTimestamp, updateDoc } from "firebase/firestore";
+import { Trash2 } from "lucide-react";
 import AdminNavBar from "../../components/AdminNavBar";
-import { Trash2, Eye, EyeOff } from "lucide-react";
+import { loadSite, saveSite } from "../../data/site";
+import { db } from "../../firebase/config";
+import "../../design/theme.css";
+import "./reviews.css";
+
+const EMPTY = { name: "", text: "", rating: 5 };
+const newest = (a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0);
 
 export default function AdminReviews() {
-  const [reviews, setReviews] = useState([]);
-  const [showReviews, setShowReviews] = useState(true);
-  const [loading, setLoading] = useState(true);
-  
-  const [newName, setNewName] = useState("");
-  const [newText, setNewText] = useState("");
-  const [newRating, setNewRating] = useState(5);
+  const [reviews, setReviews] = useState(null);
+  const [hidden, setHidden] = useState(null); // which homepage parts are hidden
+  const [form, setForm] = useState(EMPTY);
   const [adding, setAdding] = useState(false);
+  const [asking, setAsking] = useState(null);
+  const [problem, setProblem] = useState("");
 
   useEffect(() => {
-    fetchData();
+    let on = true;
+    Promise.all([getDocs(collection(db, "reviews")), loadSite()]).then(([snap, site]) => {
+      if (!on) return;
+      setReviews(snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort(newest));
+      setHidden(site.hidden);
+    }).catch((err) => {
+      console.error("Failed to load the reviews:", err);
+      if (on) setProblem("The reviews did not load. Check your internet and refresh the page.");
+    });
+    return () => { on = false; };
   }, []);
 
-  const fetchData = async () => {
-    setLoading(true);
-    try {
-      const configSnap = await getDoc(doc(db, "settings", "reviews_config"));
-      if (configSnap.exists()) {
-        setShowReviews(configSnap.data().showReviews !== false);
-      }
-
-      const snap = await getDocs(collection(db, "reviews"));
-      const revs = [];
-      snap.forEach(d => revs.push({ id: d.id, ...d.data() }));
-      revs.sort((a, b) => b.createdAt?.toMillis() - a.createdAt?.toMillis());
-      setReviews(revs);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
+  // Shows the change at once and takes it back if it did not save.
+  const attempt = async (work, undo, message = "That did not save. Please try again.") => {
+    setProblem("");
+    try { await work(); } catch (err) {
+      console.error("Review change failed:", err);
+      undo?.();
+      setProblem(message);
     }
   };
-
-  const toggleVisibility = async () => {
-    const nextVal = !showReviews;
-    setShowReviews(nextVal);
-    try {
-      await setDoc(doc(db, "settings", "reviews_config"), { showReviews: nextVal }, { merge: true });
-    } catch (err) {
-      console.error(err);
-    }
+  const showSection = (show) => {
+    const next = { ...hidden, reviews: true };
+    if (show) delete next.reviews;
+    setHidden(next);
+    attempt(() => saveSite({ hidden: next }), () => setHidden(hidden));
   };
-
-  const handleAddReview = async (e) => {
+  const feature = (review, featured) => {
+    const put = (value) => setReviews((list) => list.map((r) => (r.id === review.id ? { ...r, featured: value } : r)));
+    put(featured);
+    attempt(() => updateDoc(doc(db, "reviews", review.id), { featured }), () => put(!featured));
+  };
+  const remove = (review) => {
+    setAsking(null);
+    setReviews((list) => list.filter((r) => r.id !== review.id));
+    attempt(() => deleteDoc(doc(db, "reviews", review.id)), () => setReviews((list) => [review, ...list].sort(newest)), "It was not removed. Please try again.");
+  };
+  const add = async (e) => {
     e.preventDefault();
-    if (!newName || !newText) return;
     setAdding(true);
-    try {
-      await addDoc(collection(db, "reviews"), {
-        name: newName,
-        text: newText,
-        rating: Number(newRating),
-        featured: true, // Admin-added reviews are featured by default
-        createdAt: serverTimestamp()
-      });
-      setNewName("");
-      setNewText("");
-      setNewRating(5);
-      fetchData();
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setAdding(false);
-    }
+    await attempt(async () => {
+      const review = { name: form.name.trim(), text: form.text.trim(), rating: Number(form.rating), featured: true };
+      const { id } = await addDoc(collection(db, "reviews"), { ...review, createdAt: serverTimestamp() });
+      setReviews((list) => [{ ...review, id }, ...(list || [])]);
+      setForm(EMPTY);
+    });
+    setAdding(false);
   };
-
-  const handleDelete = async (id) => {
-    if (!window.confirm("Delete this review permanently?")) return;
-    try {
-      await deleteDoc(doc(db, "reviews", id));
-      setReviews(prev => prev.filter(r => r.id !== id));
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  const toggleFeature = async (id, currentStatus) => {
-    try {
-      await updateDoc(doc(db, "reviews", id), { featured: !currentStatus });
-      setReviews(prev => prev.map(r => r.id === id ? { ...r, featured: !currentStatus } : r));
-    } catch (err) {
-      console.error(err);
-    }
-  };
+  const type = (key) => ({ value: form[key], onChange: (e) => setForm({ ...form, [key]: e.target.value }) });
 
   return (
-    <div style={{ background: "#faf8f5", minHeight: "100vh", fontFamily: "'DM Sans', sans-serif", paddingBottom: 80 }}>
+    <div className="mc">
       <AdminNavBar />
-      
-      <div style={{ padding: "16px 48px", background: "white", borderBottom: "1px solid #d6cfc7", display: "flex", alignItems: "center", justifyContent: "space-between", position: "sticky", top: 65, zIndex: 99 }}>
-        <div>
-          <h2 style={{ fontSize: 18, margin: 0, fontWeight: 600, color: "#1a1714" }}>Manage Reviews</h2>
-          <p style={{ fontSize: 13, color: "#8a8178", margin: "4px 0 0 0" }}>Approve customer reviews or add manual ones.</p>
-        </div>
-        
-        <div style={{ display: "flex", alignItems: "center", gap: 12, background: "#f2ede7", padding: "8px 16px", borderRadius: 4, border: "1px solid #d6cfc7" }}>
-          <span style={{ fontSize: 13, fontWeight: 600, color: "#1a1714" }}>Show Section on Landing Page:</span>
-          <button 
-            onClick={toggleVisibility}
-            style={{ padding: "6px 14px", borderRadius: 3, border: "none", background: showReviews ? "#27ae60" : "#c0392b", color: "white", fontSize: 12, fontWeight: 600, cursor: "pointer" }}
-          >
-            {showReviews ? "ON (Visible)" : "OFF (Hidden)"}
-          </button>
-        </div>
-      </div>
+      <main className="ar">
+        <header>
+          <h1 className="mc-h mc-h2">Customer <em>reviews</em></h1>
+          <p className="mc-lead">Pick which reviews people see on the homepage. New ones stay hidden until you show them.</p>
+          {hidden && <label className="mc-opt"><input type="checkbox" checked={!hidden.reviews} onChange={(e) => showSection(e.target.checked)} /><span><b>Show the reviews part on the homepage</b><small>Switch it off to hide all of them at once</small></span></label>}
+          {problem && <p role="alert" className="mc-bad">{problem}</p>}
+        </header>
 
-      <div style={{ maxWidth: 1200, margin: "40px auto", padding: "0 48px", display: "flex", gap: 40, alignItems: "flex-start" }}>
-        
-        {/* ADD REVIEW FORM (Sticky Sidebar) */}
-        <div style={{ width: 340, flexShrink: 0, background: "white", padding: 32, borderRadius: 8, border: "1px solid #d6cfc7", position: "sticky", top: 180, boxShadow: "0 4px 12px rgba(0,0,0,0.03)" }}>
-          <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, margin: "0 0 24px 0", color: "#1a1714" }}>Add Manual Review</h3>
-          <form onSubmit={handleAddReview} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            <div>
-              <label style={{ fontSize: 11, fontWeight: 600, color: "#8a8178", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 8, display: "block" }}>Customer Name</label>
-              <input value={newName} onChange={e => setNewName(e.target.value)} style={{ width: "100%", padding: 12, border: "1px solid #d6cfc7", borderRadius: 4, fontFamily: "'DM Sans'", fontSize: 14 }} required />
-            </div>
-            <div>
-              <label style={{ fontSize: 11, fontWeight: 600, color: "#8a8178", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 8, display: "block" }}>Star Rating</label>
-              <select value={newRating} onChange={e => setNewRating(e.target.value)} style={{ width: "100%", padding: 12, border: "1px solid #d6cfc7", borderRadius: 4, fontFamily: "'DM Sans'", fontSize: 14 }}>
-                <option value="5">⭐⭐⭐⭐⭐ (5)</option>
-                <option value="4">⭐⭐⭐⭐ (4)</option>
-                <option value="3">⭐⭐⭐ (3)</option>
-              </select>
-            </div>
-            <div>
-              <label style={{ fontSize: 11, fontWeight: 600, color: "#8a8178", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 8, display: "block" }}>Review Text</label>
-              <textarea value={newText} onChange={e => setNewText(e.target.value)} rows={5} style={{ width: "100%", padding: 12, border: "1px solid #d6cfc7", borderRadius: 4, fontFamily: "'DM Sans'", fontSize: 14, resize: "vertical" }} required />
-            </div>
-            <button type="submit" disabled={adding} style={{ padding: 14, background: "#1a1714", color: "white", border: "none", borderRadius: 4, fontWeight: 600, cursor: adding ? "not-allowed" : "pointer", fontSize: 14, marginTop: 8 }}>
-              {adding ? "Adding..." : "Post Review"}
-            </button>
-          </form>
-        </div>
-
-        {/* REVIEWS GRID */}
-        <div style={{ flex: 1 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
-            <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, margin: 0, color: "#1a1714" }}>All Reviews</h3>
-            <span style={{ fontSize: 13, color: "#8a8178", background: "white", padding: "6px 12px", borderRadius: 4, border: "1px solid #d6cfc7" }}>
-              Green eye = Featured on Landing Page
-            </span>
-          </div>
-          
-          {loading ? <p style={{ color: "#8a8178", fontSize: 15 }}>Loading reviews...</p> : reviews.length === 0 ? <p style={{ color: "#8a8178", fontSize: 15 }}>No reviews yet.</p> : (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 24 }}>
-              {reviews.map(r => (
-                <div key={r.id} style={{ background: "white", padding: 28, borderRadius: 8, border: r.featured ? "2px solid #27ae60" : "1px solid #d6cfc7", position: "relative", display: "flex", flexDirection: "column", boxShadow: r.featured ? "0 8px 24px rgba(39,174,96,0.1)" : "0 8px 24px rgba(0,0,0,0.03)", transition: "all 0.2s ease" }}>
-                  
-                  <div style={{ position: "absolute", top: 16, right: 16, display: "flex", gap: 8 }}>
-                    <button 
-                      onClick={() => toggleFeature(r.id, r.featured)} 
-                      title={r.featured ? "Hide from landing page" : "Show on landing page"}
-                      style={{ background: r.featured ? "#eafaf1" : "#f2ede7", border: "none", color: r.featured ? "#27ae60" : "#8a8178", padding: 8, borderRadius: 4, cursor: "pointer", display: "flex" }}
-                    >
-                      {r.featured ? <Eye size={16} /> : <EyeOff size={16} />}
-                    </button>
-                    <button onClick={() => handleDelete(r.id)} style={{ background: "#fbeaea", border: "none", color: "#c0392b", padding: 8, borderRadius: 4, cursor: "pointer", display: "flex" }}>
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-
-                  <div style={{ color: "#c9a96e", letterSpacing: 2, marginBottom: 16, fontSize: 18 }}>{"★".repeat(r.rating)}</div>
-                  <p style={{ fontStyle: "italic", color: "#8a8178", fontSize: 14.5, lineHeight: 1.7, flex: 1, marginBottom: 24 }}>"{r.text}"</p>
-                  
-                  <div style={{ borderTop: "1px solid #d6cfc7", paddingTop: 16, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 17, color: "#1a1714" }}>— {r.name}</div>
-                    {r.userId && <span style={{ fontSize: 10, background: "#f2ede7", padding: "4px 8px", borderRadius: 100, color: "#8a8178", fontWeight: 600 }}>Verified Buyer</span>}
-                  </div>
-                </div>
+        <section aria-label="All reviews">
+          {!reviews ? !problem && <p role="status">Loading the reviews</p> : reviews.length === 0 ? <p>No reviews yet. Customers can write one after their order arrives.</p> : (
+            <ul className="ar-list">
+              {reviews.map((r) => (
+                <li key={r.id}>
+                  <p className="ar-stars" role="img" aria-label={`${r.rating} out of 5 stars`}>{"★".repeat(Math.max(0, Math.min(5, r.rating || 0)))}</p>
+                  <blockquote>{r.text}</blockquote>
+                  <p><b>{r.name}</b>{r.userId ? ", bought a magazine" : ""}</p>
+                  {asking === r.id
+                    ? <div className="ar-row"><span>Remove it for good?</span><button type="button" className="mc-link" onClick={() => remove(r)}>Yes, remove</button><button type="button" className="mc-link" onClick={() => setAsking(null)}>Keep</button></div>
+                    : <div className="ar-row"><button type="button" className={`mc-btn small ${r.featured ? "line" : ""}`} onClick={() => feature(r, !r.featured)}>{r.featured ? "Hide it" : "Show it"}</button><span>{r.featured ? "On the homepage" : "Hidden"}</span><button type="button" className="mc-round" aria-label={`Remove the review from ${r.name}`} onClick={() => setAsking(r.id)}><Trash2 size={18} /></button></div>}
+                </li>
               ))}
-            </div>
+            </ul>
           )}
-        </div>
-      </div>
+        </section>
+
+        <form onSubmit={add} aria-labelledby="ar-add">
+          <h2 className="mc-h mc-h3" id="ar-add">Add one yourself</h2>
+          <p className="mc-small">For a real review you got by message or email. Ask the customer first.</p>
+          <label className="mc-field"><span className="mc-label">Customer’s name</span><input className="mc-input" required maxLength={60} {...type("name")} /></label>
+          <label className="mc-field"><span className="mc-label">Stars</span><select className="mc-input" {...type("rating")}>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} {n === 1 ? "star" : "stars"}</option>)}</select></label>
+          <label className="mc-field"><span className="mc-label">What they said</span><textarea className="mc-input" required rows={4} maxLength={600} {...type("text")} /></label>
+          <button type="submit" className="mc-btn" disabled={adding || !form.name.trim() || !form.text.trim()}>{adding ? "Adding" : "Add and show it"}</button>
+        </form>
+      </main>
     </div>
   );
 }

@@ -87,7 +87,7 @@ export default function AdminWaitlist() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 24 }}>
           <div>
             <h1 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 32, color: colors.text, margin: 0 }}>
-              Launch Waitlist
+              Waiting list
             </h1>
             <p style={{ fontSize: 14, color: colors.muted, margin: '8px 0 0' }}>
               {waitlist.length} people waiting for Mémoire Create to launch.

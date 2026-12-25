@@ -112,7 +112,7 @@ export default function AdminSupportAnalytics() {
 
       <div style={{ maxWidth: 720, margin: "0 auto", padding: "48px 24px 100px" }}>
         <h1 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 32, color: colors.text, margin: 0, letterSpacing: "-0.02em" }}>
-          Support Analytics
+          Message numbers
         </h1>
         <p style={{ fontSize: 14, color: colors.muted, margin: "12px 0 32px", lineHeight: 1.65, maxWidth: 480 }}>
           Response times, resolution rates, and where customers need the most help. Timing only tracks conversations started after this feature shipped.

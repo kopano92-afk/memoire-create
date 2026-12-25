@@ -35,8 +35,8 @@ const WriteReview = lazy(() => import('./pages/WriteReview'));
 const JoinMagazine = lazy(() => import('./pages/JoinMagazine'));
 
 // Admin Lazy Imports
-const AdminTemplatesList = lazy(() => import('./pages/admin/AdminTemplatesList'));
-const TemplateBuilder = lazy(() => import('./pages/admin/TemplateBuilder'));
+const AdminDesigns = lazy(() => import('./pages/admin/AdminDesigns'));
+const AdminHome = lazy(() => import('./pages/admin/AdminHome'));
 const AdminPanel = lazy(() => import('./pages/admin/AdminPanel'));
 const AdminPrintView = lazy(() => import('./pages/admin/AdminPrintView'));
 const AdminTemplateDefaults = lazy(() => import('./pages/admin/AdminTemplateDefaults'));
@@ -131,13 +131,13 @@ export default function App() {
 
             {/* Admin Routes - Order Access (owner, orders, or support) */}
             <Route path="/admin/print/:orderId" element={<RoleRoute allow={(p) => p.canOrders}><AdminPrintView /></RoleRoute>} />
-            <Route path="/admin" element={<RoleRoute allow={(p) => p.canOrders}><AdminPanel /></RoleRoute>} />
+            <Route path="/admin" element={<RoleRoute allow={(p) => p.canOrders || p.canTemplates}><AdminHome /></RoleRoute>} />
+            <Route path="/admin/orders" element={<RoleRoute allow={(p) => p.canOrders}><AdminPanel /></RoleRoute>} />
             <Route path="/admin/support" element={<RoleRoute allow={(p) => p.canOrders}><AdminSupport /></RoleRoute>} />
             <Route path="/admin/support/analytics" element={<RoleRoute allow={(p) => p.canOrders}><AdminSupportAnalytics /></RoleRoute>} /> 
 
             {/* Admin Routes - Template Access (owner or templates) */}
-            <Route path="/admin/templates" element={<RoleRoute allow={(p) => p.canTemplates}><AdminTemplatesList /></RoleRoute>} />
-            <Route path="/admin/templates/:templateId" element={<RoleRoute allow={(p) => p.canTemplates}><TemplateBuilder /></RoleRoute>} />
+            <Route path="/admin/designs" element={<RoleRoute allow={(p) => p.canTemplates}><AdminDesigns /></RoleRoute>} />
             <Route path="/admin/defaults" element={<RoleRoute allow={(p) => p.canTemplates}><AdminTemplateDefaults /></RoleRoute>} />
             <Route path="/admin/homepage" element={<RoleRoute allow={(p) => p.canTemplates}><AdminHomepage /></RoleRoute>} />
             <Route path="/admin/website" element={<RoleRoute allow={(p) => p.canTemplates}><AdminWebsite /></RoleRoute>} />

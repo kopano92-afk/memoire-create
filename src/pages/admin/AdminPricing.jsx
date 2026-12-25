@@ -105,9 +105,9 @@ export default function AdminPricing() {
     <div style={{ minHeight: "100vh", background: colors.bg, fontFamily: "'DM Sans', sans-serif" }}>
       <AdminNavBar />
       <div style={{ maxWidth: 720, margin: "0 auto", padding: "48px 24px 100px" }}>
-        <h1 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 32, color: colors.text, margin: 0 }}>Pricing</h1>
+        <h1 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 32, color: colors.text, margin: 0 }}>Prices</h1>
         <p style={{ fontSize: 14, color: colors.muted, margin: "12px 0 40px", lineHeight: 1.65, maxWidth: 480 }}>
-          These are the real prices customers pay — changes take effect immediately across the whole site, with no deploy needed.
+          This is what customers pay. A change shows on the whole site as soon as you save it.
         </p>
 
         <SectionTitle icon={Tag}>Magazine price</SectionTitle>

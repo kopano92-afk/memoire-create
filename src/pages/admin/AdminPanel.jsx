@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { 
   ChevronDown, Check, Radio, Search, ArrowUpDown, 
   Package, Users, LayoutTemplate, Copy, CheckCircle, 
@@ -11,6 +11,7 @@ import { db, functions } from '../../firebase/config';
 import { httpsCallable } from 'firebase/functions';
 import GiftDetails from '../../components/GiftDetails';
 import { formatGiftDate, giftSchedule } from '../../data/gift';
+import { matchesStatus as fitsStatus, sendByOf, SPECIAL } from '../../data/orderTodo';
 import useUserRole from '../../hooks/useUserRole';
 
 const colors = {
@@ -526,7 +527,10 @@ export default function AdminPanel() {
   const [activeTab, setActiveTab] = useState('orders');
   
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [params, setParams] = useSearchParams(); // the filter is in the address, so other pages can link to it
+  const statusFilter = params.get('show') || 'all';
+  const setStatusFilter = (show) => setParams(show === 'all' ? {} : { show }, { replace: true });
+  const [problem, setProblem] = useState('');
   const [templateFilter, setTemplateFilter] = useState('all');
   const [nfcFilter, setNfcFilter] = useState('all');
   const [sortDir, setSortDir] = useState('newest');
@@ -552,6 +556,7 @@ export default function AdminPanel() {
       },
       (err) => {
         console.error('Failed to load orders:', err);
+        setProblem('The orders did not load. Check your internet and refresh the page.');
         setLoading(false);
       }
     );
@@ -570,17 +575,21 @@ export default function AdminPanel() {
     const currentStatus = currentOrder.deliveryStatus || 'paid';
     const next = flow[currentStatus]?.next;
     if (!next) return;
+    setProblem('');
     try {
       await updateOrderStatusFn({ orderId, status: next });
     } catch (err) {
+      setProblem('The order did not change. Check your internet and try again.');
       console.error('Failed to advance order status:', err);
     }
   };
 
   const setStatusManually = async (orderId, newStatus) => {
+    setProblem('');
     try {
       await updateOrderStatusFn({ orderId, status: newStatus });
     } catch (err) {
+      setProblem('The order did not change. Check your internet and try again.');
       console.error('Failed to set order status:', err);
     }
   };
@@ -610,8 +619,7 @@ export default function AdminPanel() {
         accountEmail.includes(q) ||
         (o.template || '').toLowerCase().includes(q);
       
-      const status = o.deliveryStatus || 'paid';
-      const matchesStatus = statusFilter === 'all' || status === statusFilter;
+      const matchesStatus = fitsStatus(o, statusFilter);
       const matchesTemplate = templateFilter === 'all' || o.template === templateFilter;
       
       const hasNfc = o.nfc === true || Object.keys(o.textValues || {}).some(k => k.endsWith('-nfc-circle') && o.textValues[k]);
@@ -623,6 +631,7 @@ export default function AdminPanel() {
       return matchesSearch && matchesStatus && matchesTemplate && matchesNfc;
     });
     
+    if (statusFilter === 'gifts') return list.sort((a, b) => sendByOf(a).localeCompare(sendByOf(b)));
     list = [...list].sort((a, b) => {
       const at = a.createdAt?.getTime?.() || 0;
       const bt = b.createdAt?.getTime?.() || 0;
@@ -668,7 +677,6 @@ export default function AdminPanel() {
   return (
     <div style={{ minHeight: '100vh', background: colors.bg }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,500;1,600&family=DM+Sans:wght@400;500;600;700&display=swap');
         * { box-sizing: border-box; }
         .mem-order-card:hover { box-shadow: 0 4px 18px rgba(26,23,20,0.06); }
         .mem-tab-btn { background: none; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; }
@@ -691,17 +699,17 @@ export default function AdminPanel() {
 
       <AdminNavBar />
 
-      <div style={{ maxWidth: 1400, margin: '0 auto', padding: '0 32px 80px' }}>
+      <div style={{ maxWidth: 1400, margin: '0 auto', padding: '0 max(16px, 2.6vw) 80px' }}>
         <div style={{ padding: '32px 0 10px' }}>
           <h1 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 32, color: colors.text, margin: 0 }}>
-            Admin Panel
+            Orders
           </h1>
           <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 14, color: colors.muted, margin: '8px 0 0' }}>
-            Manage orders, track revenue, and keep every Mémoire moving.
+            Tap an order to see everything about it. The gold button moves it to the next step.
           </p>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, marginTop: 22 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, marginTop: 22 }}>
           {isOwner && <StatCard label="Total Revenue" value={`R${totalRevenue.toLocaleString('en-ZA')}`} />}
           <StatCard label="Total Orders" value={orders.length} />
           <StatCard label="In Progress" value={inProgressCount} />
@@ -712,7 +720,7 @@ export default function AdminPanel() {
           {[
             { key: 'orders', label: 'Orders', icon: Package },
             { key: 'customers', label: 'Customers', icon: Users },
-            { key: 'templates', label: 'Templates', icon: LayoutTemplate },
+            { key: 'templates', label: 'Most opened', icon: LayoutTemplate },
           ].map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.key;
@@ -743,10 +751,13 @@ export default function AdminPanel() {
           />
         </div>
 
+        {problem && <p role="alert" style={{ margin: '16px 0 0', color: '#b3301e', fontFamily: "'DM Sans', sans-serif", fontSize: 14.5, fontWeight: 500 }}>{problem}</p>}
+
         {activeTab === 'orders' && (
           <>
             <div style={{ display: 'flex', gap: 8, marginTop: 20, overflowX: 'auto', paddingBottom: 4, scrollbarWidth: 'none' }}>
-              <FilterChip label="All Statuses" active={statusFilter === 'all'} onClick={() => setStatusFilter('all')} />
+              <FilterChip label="All orders" active={statusFilter === 'all'} onClick={() => setStatusFilter('all')} />
+              {Object.entries(SPECIAL).map(([key, f]) => <FilterChip key={key} label={f.label} active={statusFilter === key} onClick={() => setStatusFilter(key)} />)}
               {ALL_STATUSES.map((s) => (
                 <FilterChip key={s} label={ALL_STATUS_LABELS[s]?.label || s} active={statusFilter === s} onClick={() => setStatusFilter(s)} />
               ))}

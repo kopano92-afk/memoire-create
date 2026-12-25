@@ -1,0 +1,41 @@
+/* The bar on top of every admin page. It styles itself, because older admin
+   pages do not use the shared .mc look. */
+.an { position: sticky; top: 0; z-index: 900; background: #faf8f5; color: #1a1714; font: 400 15px/1.4 "DM Sans Variable", "DM Sans", sans-serif; }
+.an, .an * { box-sizing: border-box; }
+.an button, .an a { font: inherit; color: inherit; cursor: pointer; }
+.an :focus-visible { outline: 2px solid #c9a96e; outline-offset: 2px; }
+.an-bar { display: flex; align-items: center; gap: 14px; height: 64px; padding: 0 max(16px, 2.6vw); border-bottom: 1px solid #d6cfc7; }
+.an-logo { font: 500 21px/1 "Playfair Display Variable", "Playfair Display", Georgia, serif; text-decoration: none; white-space: nowrap; }
+.an-logo em { color: #c9a96e; }
+.an-bar .an-logo { font-family: "Playfair Display Variable", "Playfair Display", Georgia, serif; font-size: 21px; font-weight: 500; }
+.an-menu { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 44px; padding: 0 16px; border: 1px solid #d6cfc7; border-radius: 2px; background: #fff; font-weight: 500 !important; }
+.an-menu span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.an-menu svg { flex: none; }
+.an-menu[aria-expanded=true] { background: #1a1714; border-color: #1a1714; color: #faf8f5; }
+.an-view { display: flex; align-items: center; gap: 7px; min-height: 44px; margin-left: auto; color: #756c63 !important; text-decoration: none; white-space: nowrap; }
+.an-view:hover { color: #1a1714 !important; }
+.an-panel { position: absolute; top: 100%; left: 0; right: 0; max-height: calc(100dvh - 64px); overflow-y: auto; overscroll-behavior: contain; padding: 22px max(16px, 2.6vw) 26px; background: #faf8f5; border-bottom: 1px solid #d6cfc7; box-shadow: 0 24px 50px #1a17142e; }
+.an-search { display: flex; align-items: center; gap: 10px; max-width: 560px; min-height: 52px; padding: 0 16px; border: 1px solid #d6cfc7; border-radius: 2px; background: #fff; }
+.an-search:focus-within { border-color: #c9a96e; box-shadow: 0 0 0 1px #c9a96e; }
+.an-search svg { flex: none; color: #96733a; }
+.an-search input { flex: 1; min-width: 0; min-height: 50px; padding: 0; border: 0; outline: 0; background: none; font: 400 16px "DM Sans Variable", "DM Sans", sans-serif; color: #1a1714; }
+.an-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 22px 26px; margin-top: 22px; }
+.an-groups h2 { margin: 0 0 6px; font: 500 12px/1.4 "DM Sans Variable", "DM Sans", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #96733a; }
+.an-item { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: start; gap: 2px 12px; padding: 9px 8px; margin: 0 -8px; border-radius: 2px; text-decoration: none; }
+.an-item svg { margin-top: 1px; color: #96733a; }
+.an-item b { font-weight: 500; }
+.an-item small { grid-column: 2; font-size: 14px; line-height: 1.35; color: #756c63; }
+.an-item:hover, .an-item[aria-current] { background: #f2ede7; }
+.an-found { max-width: 560px; margin-top: 12px; }
+.an-out { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin-top: 22px; padding-top: 12px; border-top: 1px solid #d6cfc7; color: #756c63; }
+.an-out button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: #1a1714; font-weight: 500; }
+@media (max-width: 560px) {
+  .an-view span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .an-view { min-width: 44px; justify-content: center; }
+  .an-long { display: none; }
+  .an-groups { gap: 18px; }
+}
+
+/* The older admin pages below the bar: boxes stay inside their card on a phone. */
+.an ~ * :is(input, select, textarea) { box-sizing: border-box; min-width: 0; max-width: 100%; }
+@media (max-width: 560px) { .an-limits { grid-template-columns: minmax(0, 1fr) !important; } }

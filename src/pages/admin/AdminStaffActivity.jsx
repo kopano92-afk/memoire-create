@@ -124,10 +124,10 @@ export default function AdminStaffActivity() {
       <div style={{ maxWidth: 900, margin: "0 auto", padding: "48px 24px 100px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
           <Clock size={20} color={colors.gold} />
-          <h1 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 32, color: colors.text, margin: 0 }}>Staff Activity</h1>
+          <h1 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 32, color: colors.text, margin: 0 }}>Team hours</h1>
         </div>
         <p style={{ fontSize: 14, color: colors.muted, margin: "12px 0 28px", lineHeight: 1.65, maxWidth: 500 }}>
-          Chats and orders are counted server-side the moment they're resolved or updated — this page only reads small per-staff summaries, not your full order or chat history.
+          See when your team was signed in, and how many chats and orders each person finished.
         </p>
 
         <div style={{ display: "flex", gap: 8, marginBottom: 24 }}>
