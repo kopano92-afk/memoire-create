@@ -63,3 +63,6 @@
   .ed-tools i { right: 50%; margin-right: -26px; top: 1px; }
   .ed-tray { margin: 0 10px 6px; }
 }
+.ed-scan { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.ed-scan b, .ed-scan small { display: block; }
+.ed-scan small { font-size: 15px; font-weight: 500; }

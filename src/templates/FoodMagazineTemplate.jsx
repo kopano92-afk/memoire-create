@@ -202,10 +202,10 @@ function QRSlot({ slotKey, textValues, onLinkClick, editable, style, shape = "sq
       >
         <div className="fm2-slot-empty" style={{ gap:4, background:"transparent", textAlign:"center" }}>
           <span style={{ fontFamily:"'Playfair Display', serif", fontWeight:900, fontSize:24, color:"#111", letterSpacing:"0.04em", marginBottom: 4 }}>))) NFC</span>
-          {isLinked && <span style={{ fontFamily:"'DM Sans', sans-serif", fontSize:10, letterSpacing:"0.1em", textTransform:"uppercase", color:"#111", marginTop:4, fontWeight:700 }}>✓ Link connected</span>}
-          {isMediaPending && <span style={{ fontFamily:"'DM Sans', sans-serif", fontSize:10, letterSpacing:"0.1em", textTransform:"uppercase", color:"#111", marginTop:4, fontWeight:700 }}>{nfcValue.mediaType} uploaded</span>}
-          {isMediaReady && <span style={{ fontFamily:"'DM Sans', sans-serif", fontSize:10, letterSpacing:"0.1em", textTransform:"uppercase", color:"#111", marginTop:4, fontWeight:700 }}>✓ NFC ready</span>}
-          {!connected && <span style={{ fontFamily:"'DM Sans', sans-serif", fontSize:10, letterSpacing:"0.1em", textTransform:"uppercase", color:"#111", marginTop:4, fontWeight:700 }}>Tap to add media</span>}
+          {editable && isLinked && <span style={{ fontFamily:"'DM Sans', sans-serif", fontSize:10, letterSpacing:"0.1em", textTransform:"uppercase", color:"#111", marginTop:4, fontWeight:700 }}>✓ Link connected</span>}
+          {editable && isMediaPending && <span style={{ fontFamily:"'DM Sans', sans-serif", fontSize:10, letterSpacing:"0.1em", textTransform:"uppercase", color:"#111", marginTop:4, fontWeight:700 }}>{nfcValue.mediaType} uploaded</span>}
+          {editable && isMediaReady && <span style={{ fontFamily:"'DM Sans', sans-serif", fontSize:10, letterSpacing:"0.1em", textTransform:"uppercase", color:"#111", marginTop:4, fontWeight:700 }}>✓ NFC ready</span>}
+          {editable && !connected && <span style={{ fontFamily:"'DM Sans', sans-serif", fontSize:10, letterSpacing:"0.1em", textTransform:"uppercase", color:"#111", marginTop:4, fontWeight:700 }}>Tap to add media</span>}
         </div>
       </div>
     );

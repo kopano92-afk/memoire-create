@@ -40,12 +40,20 @@ const LOOKS = {
   ],
 };
 
-export function pickLook(mood, previous) {
-  const list = (LOOKS[mood] || LOOKS.classic).filter((l) => l !== previous);
+export function pickLook(mood, previous, own = null) {
+  const all = own || LOOKS[mood] || LOOKS.classic;
+  const list = all.length > 1 ? all.filter((l) => l !== previous) : all;
   return list[Math.floor(Math.random() * list.length)];
 }
 
 // ── Colour maths ──
+const rgbToHsl = (rgb) => {
+  const [r, g, b] = rgb.map((c) => c / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, l = (max + min) / 2;
+  if (!d) return [0, 0, l * 100];
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [Math.round((h * 60 + 360) % 360), Math.round((d / (1 - Math.abs(2 * l - 1))) * 100), l * 100];
+};
 const luminance = ([r, g, b]) => {
   const f = (c) => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
   return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
@@ -89,6 +97,8 @@ function withProbe(run) {
   try { return run(make); } finally { host.remove(); }
 }
 
+const paperOf = (Template, page) => Template.PAPERS?.[page] || Template.PAPER;
+
 const isPageBackground = (el) =>
   el.type === "static" && el.style?.width >= PAGE_WIDTH && el.style?.height >= PAGE_HEIGHT * 0.9 && !(el.style.zIndex > 1);
 
@@ -102,7 +112,7 @@ function recolourPages(Template, look, make) {
   [...(Template.PAGES || []), Template.NFC_OFF_PAGE || []].forEach((els, page) => {
     const backgrounds = els.filter(isPageBackground);
     if (!backgrounds.length) {
-      const paper = Template.PAPER && page < (Template.PAGES || []).length ? Template.PAPER : null;
+      const paper = page < (Template.PAGES || []).length ? paperOf(Template, page) : null;
       if (paper) colors[`page-${page}`] = repaint(parseColor(getComputedStyle(make("", { background: paper })).backgroundColor));
       return;
     }
@@ -115,6 +125,53 @@ function recolourPages(Template, look, make) {
     });
   });
   return colors;
+}
+
+// ── Looks for a mix ──
+const mostUsed = (counts) => Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0];
+
+// What a template looks like: its paper colour, its accent colour and its fonts.
+function readLook(Template, make) {
+  const papers = {}, accents = {}, headings = {}, bodies = {};
+  const count = (into, key, by = 1) => { into[key] = (into[key] || 0) + by; };
+  (Template.PAGES || []).forEach((els, page) => {
+    const nodes = els.filter(isPageBackground).map((el) => make(el.className, { background: el.style.background || "", backgroundColor: el.style.backgroundColor || "" }));
+    if (!nodes.length && Template.PAPER) nodes.push(make("", { background: Template.PAPER }));
+    nodes.forEach((node) => {
+      const rgb = parseColor(getComputedStyle(node).backgroundColor);
+      if (!rgb) return;
+      const [h, s, l] = rgbToHsl(rgb);
+      if (s > 8 && l > 4 && l < 98) count(papers, `${h},${Math.max(18, Math.min(75, s))}`);
+    });
+    if (page === NFC_PAGE) return;
+    els.filter((el) => el.type === "text").forEach((el) => {
+      const cs = getComputedStyle(make(el.className, designedStyle(el), "x"));
+      const size = parseFloat(cs.fontSize);
+      if (!/caveat|cursive/i.test(cs.fontFamily)) count(size >= 26 ? headings : bodies, cs.fontFamily, size >= 26 ? size : 1);
+      const rgb = parseColor(cs.color);
+      if (rgb && saturation(rgb) > 0.28 && luminance(rgb) > 0.03) { const [h, s] = rgbToHsl(rgb); count(accents, `${h},${Math.min(85, s)}`); }
+    });
+  });
+  const colour = (key) => key?.split(",").map(Number);
+  return { paper: colour(mostUsed(papers)), accent: colour(mostUsed(accents)), heading: mostUsed(headings), body: mostUsed(bodies) };
+}
+
+// Looks for a magazine made from several templates: the paper of one with the
+// accent of another, in fonts they already use.
+export async function mixLooks(Templates) {
+  try { await document.fonts.ready; } catch { /* reading styles works without the fonts */ }
+  const read = withProbe((make) => Templates.map((T) => readLook(T, make)));
+  const looks = [];
+  read.forEach((a, i) => read.forEach((b, j) => {
+    if (i === j) return;
+    const paper = a.paper || a.accent || b.paper || [40, 25];
+    const accent = b.accent || a.accent || [paper[0], 35];
+    [[a, b], [b, a]].forEach(([head, text]) => looks.push({
+      paper, accent, fonts: [head.heading || text.heading || SERIF, text.body || head.body || SANS],
+    }));
+  }));
+  const seen = new Set();
+  return looks.filter((l) => { const id = JSON.stringify(l); return !seen.has(id) && seen.add(id); });
 }
 
 // Templates give some text its own size, colour or alignment next to its
@@ -149,7 +206,10 @@ function backdropOf(make, els, el, page, colors, Template, layout) {
   if (top && !(top.s.left <= box.left && top.s.left + top.s.width >= box.right && top.s.height >= 40)) return null;
   const paper = colors[top ? top.e.key : `page-${page}`];
   if (paper) return parseColor(getComputedStyle(make("", { background: paper })).backgroundColor);
-  if (!top) return Template.PAPER ? parseColor(getComputedStyle(make("", { background: Template.PAPER })).backgroundColor) : null;
+  if (!top) {
+    const own = paperOf(Template, page);
+    return own ? parseColor(getComputedStyle(make("", { background: own })).backgroundColor) : null;
+  }
   const cs = getComputedStyle(make(top.e.className, { background: top.s.background || "", backgroundColor: top.s.backgroundColor || "" }));
   return cs.backgroundImage === "none" && Number(top.s.opacity ?? 1) > 0.9 ? parseColor(cs.backgroundColor) : null;
 }

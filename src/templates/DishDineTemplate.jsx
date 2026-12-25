@@ -191,10 +191,10 @@ function QRSlot({ slotKey, textValues, onLinkClick, editable, style, shape = "sq
         onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onClick={openEditor}>
         <div className="dd-slot-empty" style={{ gap:4, background:"transparent" }}>
           <span style={{ fontFamily:"Arial, sans-serif", fontWeight:900, fontSize:20, color:"#b08050", letterSpacing:"0.04em" }}>))) NFC</span>
-          {isLinked && <span style={{ fontFamily:"'DM Sans', sans-serif", fontSize:10, letterSpacing:"0.1em", textTransform:"uppercase", color:"#b08050", marginTop:4, fontWeight:700 }}>✓ Link connected</span>}
-          {isMediaPending && <span style={{ fontFamily:"'DM Sans', sans-serif", fontSize:10, letterSpacing:"0.1em", textTransform:"uppercase", color:"#b08050", marginTop:4, fontWeight:700 }}>{nfcValue.mediaType} uploaded</span>}
-          {isMediaReady && <span style={{ fontFamily:"'DM Sans', sans-serif", fontSize:10, letterSpacing:"0.1em", textTransform:"uppercase", color:"#b08050", marginTop:4, fontWeight:700 }}>✓ NFC ready</span>}
-          {!connected && <span style={{ fontFamily:"'DM Sans', sans-serif", fontSize:10, letterSpacing:"0.1em", textTransform:"uppercase", color:"#b08050", marginTop:4, fontWeight:700 }}>Tap to add media</span>}
+          {editable && isLinked && <span style={{ fontFamily:"'DM Sans', sans-serif", fontSize:10, letterSpacing:"0.1em", textTransform:"uppercase", color:"#b08050", marginTop:4, fontWeight:700 }}>✓ Link connected</span>}
+          {editable && isMediaPending && <span style={{ fontFamily:"'DM Sans', sans-serif", fontSize:10, letterSpacing:"0.1em", textTransform:"uppercase", color:"#b08050", marginTop:4, fontWeight:700 }}>{nfcValue.mediaType} uploaded</span>}
+          {editable && isMediaReady && <span style={{ fontFamily:"'DM Sans', sans-serif", fontSize:10, letterSpacing:"0.1em", textTransform:"uppercase", color:"#b08050", marginTop:4, fontWeight:700 }}>✓ NFC ready</span>}
+          {editable && !connected && <span style={{ fontFamily:"'DM Sans', sans-serif", fontSize:10, letterSpacing:"0.1em", textTransform:"uppercase", color:"#b08050", marginTop:4, fontWeight:700 }}>Tap to add media</span>}
         </div>
       </div>
     );

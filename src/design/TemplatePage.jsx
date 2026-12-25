@@ -1,18 +1,12 @@
-import { getTemplateComponent } from "../templates";
-import { MagazineDesignProvider, getDesign } from "../magazine/design";
+import MagazineTemplate from "../components/MagazineTemplate";
 
 const none = {};
 
 export default function TemplatePage({ templateId, page, data }) {
-  const id = /^\d+$/.test(String(templateId)) ? Number(templateId) : templateId;
-  const Template = getTemplateComponent(id);
-  const styles = data.textStyles || none;
   return (
-    <MagazineDesignProvider value={getDesign(styles)}>
-      <Template
-        templateId={id} photos={data.photos || none} textValues={data.textValues || none} textStyles={styles}
-        editable={false} printMode initialPage={page} onPageChange={() => {}} bgOpacityOverride={0.15} showNfcPage={data.nfc !== false}
-      />
-    </MagazineDesignProvider>
+    <MagazineTemplate
+      templateId={templateId} page={page} photos={data.photos || none} textValues={data.textValues || none} textStyles={data.textStyles || none}
+      nfc={data.nfc !== false} bgOpacityOverride={0.15}
+    />
   );
 }

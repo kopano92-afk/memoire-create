@@ -320,10 +320,10 @@ function QRSlot({ slotKey, textValues, onLinkClick, editable, style, shapeClass 
         onClick={() => editable && onLinkClick && onLinkClick(slotKey, label, raw, true)}>
         <div style={{ textAlign: "center", display:"flex", flexDirection:"column", alignItems:"center", gap:4 }}>
           <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 400, fontSize: 36, color: "#0b132b" }}>Tap</div>
-          {isLinked && <div style={{ fontSize: 10, color: "#0b132b", textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "'Montserrat', sans-serif", fontWeight:600 }}>✓ Link connected</div>}
-          {isMediaPending && <div style={{ fontSize: 10, color: "#0b132b", textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "'Montserrat', sans-serif", fontWeight:600 }}>{nfcValue.mediaType} uploaded</div>}
-          {isMediaReady && <div style={{ fontSize: 10, color: "#0b132b", textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "'Montserrat', sans-serif", fontWeight:600 }}>✓ NFC ready</div>}
-          {!connected && <div style={{ fontSize: 10, color: "#0b132b", textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "'Montserrat', sans-serif", fontWeight:600 }}>{label}</div>}
+          {editable && isLinked && <div style={{ fontSize: 10, color: "#0b132b", textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "'Montserrat', sans-serif", fontWeight:600 }}>✓ Link connected</div>}
+          {editable && isMediaPending && <div style={{ fontSize: 10, color: "#0b132b", textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "'Montserrat', sans-serif", fontWeight:600 }}>{nfcValue.mediaType} uploaded</div>}
+          {editable && isMediaReady && <div style={{ fontSize: 10, color: "#0b132b", textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "'Montserrat', sans-serif", fontWeight:600 }}>✓ NFC ready</div>}
+          {editable && !connected && <div style={{ fontSize: 10, color: "#0b132b", textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "'Montserrat', sans-serif", fontWeight:600 }}>{label}</div>}
         </div>
       </div>
     );

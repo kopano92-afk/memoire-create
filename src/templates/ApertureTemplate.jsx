@@ -204,10 +204,10 @@ function renderElement(el, ctx) {
           onClick={() => editable && onLinkClick && onLinkClick(el.key, el.label, raw, true)}>
           <div style={{ textAlign: "center", padding: "0 24px" }}>
             <div style={{ fontFamily: "'Playfair Display',serif", fontSize: 18, color: connected ? "#fff" : "#111", letterSpacing: "0.08em", marginBottom: 4 }}>))) NFC</div>
-            {isLinked && <div style={{ fontSize: 10, color: connected ? "rgba(255,255,255,0.7)" : "#111", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ Link connected</div>}
-            {isMediaPending && <div style={{ fontSize: 10, color: connected ? "rgba(255,255,255,0.7)" : "#666", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>{nfcValue.mediaType} uploaded</div>}
-            {isMediaReady && <div style={{ fontSize: 10, color: connected ? "rgba(255,255,255,0.7)" : "#111", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ NFC ready</div>}
-            {!connected && <div style={{ fontSize: 10, color: "#999", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>Tap to add media</div>}
+            {editable && isLinked && <div style={{ fontSize: 10, color: connected ? "rgba(255,255,255,0.7)" : "#111", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ Link connected</div>}
+            {editable && isMediaPending && <div style={{ fontSize: 10, color: connected ? "rgba(255,255,255,0.7)" : "#666", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>{nfcValue.mediaType} uploaded</div>}
+            {editable && isMediaReady && <div style={{ fontSize: 10, color: connected ? "rgba(255,255,255,0.7)" : "#111", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ NFC ready</div>}
+            {editable && !connected && <div style={{ fontSize: 10, color: "#999", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>Tap to add media</div>}
           </div>
         </div>
       );

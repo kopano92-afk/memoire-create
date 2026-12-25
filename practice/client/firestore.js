@@ -59,7 +59,7 @@ export const getDoc = async (ref) => snapOf(ref, await read(ref));
 export const getDocs = async (q) => snapOf(q, await read(q));
 
 const change = (writes) => send({ op: "write", writes });
-const setOp = (ref, data, o) => ({ op: "set", path: ref.path, data: pack(data), merge: !!o?.merge });
+const setOp = (ref, data, o) => ({ op: "set", path: ref.path, data: pack(data), merge: !!o?.merge, replaceFields: !!o?.mergeFields });
 const updateOp = (ref, data) => ({ op: "update", path: ref.path, data: pack(data) });
 const deleteOp = (ref) => ({ op: "delete", path: ref.path });
 export const setDoc = async (ref, data, o) => { await change([setOp(ref, data, o)]); };

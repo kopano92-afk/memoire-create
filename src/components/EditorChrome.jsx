@@ -127,13 +127,16 @@ function Check({ checked, onChange, title, detail }) {
   );
 }
 
-export function EditorMore({ nfc, setNfc, barcodeFront, setBarcodeFront, barcodeBack, setBarcodeBack, barcodeColor, setBarcodeColor, onSaveDraft, onStartOver, onClose, children }) {
+export function EditorMore({ scanOn, onScan, barcodeFront, setBarcodeFront, barcodeBack, setBarcodeBack, barcodeColor, setBarcodeColor, onSaveDraft, onStartOver, onClose, children }) {
   return (
     <Dialog className="ed-dialog" onClose={onClose} aria-label="Magazine settings">
       <div>
         <div className="ed-dhead"><h2 className="mc-h mc-h3">Magazine settings</h2><CloseButton onClick={onClose} /></div>
         <div className="ed-set">
-          <Check checked={nfc} onChange={setNfc} title="Video chip and QR page" detail="A page people scan or tap to watch your video. Free." />
+          <div className="ed-scan">
+            <span><b>Tag and QR codes</b><small>{scanOn ? "One page opens a video, playlist or album on a phone. Free." : "Off. That page is for photos."}</small></span>
+            <button type="button" className="mc-btn small" onClick={onScan}>{scanOn ? "Change" : "Add"}</button>
+          </div>
           {children}
           <Check checked={barcodeFront} onChange={setBarcodeFront} title="Barcode on the front" />
           <Check checked={barcodeBack} onChange={setBarcodeBack} title="Barcode on the back" />

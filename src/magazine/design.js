@@ -44,7 +44,34 @@ export function applyDesign(elements, page, design) {
     }
   }
 
+  if (page === NFC_PAGE && design.scan) return arrangeScanPage(out, design.scan);
   return flips[page] ? mirrorPage(out) : out;
+}
+
+// Leaves out the tag or codes a customer does not want and moves the rest into
+// the space, so the page still looks finished.
+const scanPart = (el) => {
+  if (!/^(qr|nfc|text)/.test(el.type)) return null;
+  return /nfc/i.test(el.key) ? "tag" : /qr-?1/i.test(el.key) ? "qr1" : /qr-?2/i.test(el.key) ? "qr2" : null;
+};
+
+// `skip` lists codes that have no link, which the printed page leaves out.
+function arrangeScanPage(elements, { tag, codes, skip = [] }) {
+  const find = (part) => elements.find((el) => el.type !== "text" && scanPart(el) === part)?.style;
+  const code = find("qr1"), circle = find("tag");
+  if (!code || !circle) return elements;
+  const wanted = { tag, qr1: codes > 0 && !skip.includes("qr1"), qr2: codes > 1 && !skip.includes("qr2") };
+  const shown = ["qr1", "qr2"].filter((part) => wanted[part]);
+  const gap = circle.top - code.top;
+  const only = shown.length === 1 && find(shown[0]);
+  const across = only ? Math.round(PAGE_WIDTH / 2 - only.left - only.width / 2) : 0;
+  return elements.filter((el) => wanted[scanPart(el)] !== false).map((el) => {
+    const part = scanPart(el);
+    if (!part) return el;
+    const down = part === "tag" ? (shown.length ? 0 : -Math.round(gap * 0.7)) : tag ? 0 : Math.round(gap * 0.4);
+    const right = part === "tag" ? 0 : across;
+    return down || right ? { ...el, style: { ...el.style, top: el.style.top + down, left: el.style.left + right } } : el;
+  });
 }
 
 // Mirrors a page left to right. Text keeps its place inside the panel it sits

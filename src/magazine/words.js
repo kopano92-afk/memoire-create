@@ -39,7 +39,7 @@ const sentence = (text) => {
 };
 const isUpper = (s) => /[A-Z]/.test(s) && s === s.toUpperCase();
 const isLower = (s) => /[a-z]/.test(s) && s === s.toLowerCase();
-const matchCase = (text, like) => (isUpper(like) ? text.toUpperCase() : isLower(like) ? text.toLowerCase() : text);
+export const matchCase = (text, like) => (isUpper(like) ? text.toUpperCase() : isLower(like) ? text.toLowerCase() : text);
 
 function takeSentences(list, limit) {
   let out = "";
