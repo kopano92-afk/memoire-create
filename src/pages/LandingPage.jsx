@@ -1,895 +1,527 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { auth, db } from "../firebase/config";
-import { collection, getDocs, doc, getDoc, query, where } from "firebase/firestore";
-import { onAuthStateChanged, signOut } from "firebase/auth";
-import { fetchAllTemplates } from "../data/templates";
-import { fetchPricing, applyDiscountToPrice, DEFAULT_PAGE_OPTIONS } from "../data/pricing";
-import { fetchAllAvailability, isTemplateFullyUnavailable } from "../data/availability";
-import { Menu, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { collection, doc, getDoc, getDocs, query, where } from "firebase/firestore";
+import { db } from "../firebase/config";
+import { formatGiftDate, earliestGiftDate } from "../data/gift";
+import { faqs } from "../data/faqs";
+import { pickFile } from "../utils/pickFile";
+import SiteNav, { SiteFooter } from "../design/SiteNav";
+import Newsstand from "../design/Newsstand";
+import Barcode from "../design/Barcode";
+import Questions from "../design/Questions";
+import useShop from "../design/useShop";
+import { addShots, setIssue, useIssue } from "../design/issue";
+import { COVERS, LOOKS, occOf } from "../design/looks";
+import { drawCover, fontsReady, pagesFor } from "../design/cover";
+import "./landing.css";
 
-const css = `
-  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Montserrat:wght@400;500;600;700&family=Caveat:wght@400;500;600;700&display=swap');
+const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SPREADS = 5;
 
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+const SAY = [
+  ["Open it", "Twelve full-colour pages, already designed. You bring the photos and the words."],
+  ["Change anything", "Every photo, heading and caption is yours to edit, right on your phone."],
+  ["Take your time", "It saves while you work. Stop tonight, finish on Sunday."],
+  ["See it first", "Look through the whole magazine before you pay for it."],
+  ["The page that plays", "One page holds a QR code and a chip. Both open your video."],
+];
 
-  :root {
-    --bg:      #faf8f5;
-    --ink:     #1a1714;
-    --gold:    #c9a96e;
-    --gold-lt: #e8d5b0;
-    --muted:   #8a8178;
-    --border:  #d6cfc7;
-    --surface: #f2ede7;
-    --white:   #ffffff;
-  }
+const displayName = (issue) => issue.name.trim() || COVERS[occOf(issue.category)].name;
 
-  html { scroll-behavior: smooth; background: #faf8f5; }
-  body { background: #faf8f5 !important; color: #1a1714; font-family: 'DM Sans', sans-serif; -webkit-font-smoothing: antialiased; }
-  #root, [data-reactroot], .memoire-app { background: #faf8f5 !important; color: #1a1714; }
+// Runs once when the element first comes into view.
+function useSeen(amount = 0.35) {
+  const ref = useRef(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const watch = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); watch.disconnect(); } }, { threshold: amount });
+    watch.observe(ref.current);
+    return () => watch.disconnect();
+  }, [amount]);
+  return [ref, seen];
+}
 
-  /* ── NAV ── */
-  .nav {
-    position: sticky; top: 0; z-index: 200;
-    background: rgba(250,248,245,0.94);
-    backdrop-filter: blur(14px);
-    border-bottom: 1px solid var(--border);
-    height: 68px;
-  }
-  .nav-inner {
-    max-width: 1200px; margin: 0 auto;
-    padding: 0 48px;
-    height: 100%;
-    display: flex; align-items: center; justify-content: space-between;
-  }
-  .nav-logo {
-    font-family: 'Playfair Display', serif;
-    font-size: 22px; font-weight: 500; letter-spacing: 0.02em; color: var(--ink);
-  }
-  .nav-logo em { font-style: italic; color: var(--gold); }
-  .nav-links {
-    display: flex; gap: 40px; align-items: center;
-  }
-  .nav-links a {
-    font-size: 13.5px; font-weight: 500; color: var(--muted);
-    text-decoration: none; letter-spacing: 0.02em; transition: color 0.18s;
-  }
-  .nav-links a:hover { color: var(--ink); }
-  .nav-btn {
-    background: var(--ink); color: var(--white);
-    border: none; padding: 11px 26px; border-radius: 2px;
-    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
-    cursor: pointer; letter-spacing: 0.05em; transition: opacity 0.18s;
-  }
-  .nav-btn:hover { opacity: 0.82; }
-
-  .nav-profile {
-    width: 36px; height: 36px; border-radius: 50%;
-    background: var(--surface); border: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: center;
-    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 700;
-    color: var(--ink); cursor: pointer; transition: border-color 0.2s;
-  }
-  .nav-profile:hover { border-color: var(--gold); }
-
-  /* ── MINIMALIST MOBILE MENU ── */
-  .hamburger { display: none; background: none; border: none; cursor: pointer; color: var(--ink); padding: 4px; }
-  
-  .mobile-menu {
-    position: fixed; inset: 0; background: var(--bg); z-index: 99999;
-    display: flex; flex-direction: column; padding: 24px 32px;
-    transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .mobile-menu.open { transform: translateX(0); }
-  .mobile-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
-  .mobile-nav-links { display: flex; flex-direction: column; gap: 24px; }
-  .mobile-nav-links a { 
-    font-family: 'DM Sans', sans-serif; 
-    font-size: 17px; 
-    color: var(--ink); 
-    text-decoration: none; 
-    font-weight: 400; 
-    letter-spacing: 0.02em;
-  }
-  .mobile-nav-bottom { 
-    margin-top: auto; 
-    padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 16px); 
-  }
-  .mobile-profile-avatar { 
-    width: 44px; height: 44px; border-radius: 50%; 
-    background: var(--surface); border: 1px solid var(--border); 
-    display: flex; align-items: center; justify-content: center; 
-    font-size: 14px; font-weight: 600; color: var(--ink); 
-  }
-
-  /* ── HERO ── */
-  .hero-section { background: #faf8f5; }
-  .hero {
-    max-width: 1200px; margin: 0 auto;
-    padding: 96px 48px 80px;
-    display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center;
-  }
-  .hero-eyebrow {
-    font-size: 11px; font-weight: 500; letter-spacing: 0.2em;
-    text-transform: uppercase; color: #c9a96e; margin-bottom: 22px;
-  }
-  .hero-h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(38px, 4.5vw, 60px); font-weight: 400; line-height: 1.1;
-    color: #1a1714; margin-bottom: 24px;
-  }
-  .hero-h1 em { font-style: italic; color: #c9a96e; }
-  .hero-p {
-    font-size: 15.5px; line-height: 1.8; color: #8a8178;
-    margin-bottom: 40px; max-width: 430px;
-  }
-  .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
-  .btn-primary {
-    background: var(--ink); color: var(--white);
-    padding: 14px 32px; border-radius: 2px; border: none;
-    font-family: 'DM Sans', sans-serif; font-size: 13.5px; font-weight: 500;
-    cursor: pointer; letter-spacing: 0.04em; transition: opacity 0.18s;
-  }
-  .btn-primary:hover { opacity: 0.82; }
-  .btn-ghost {
-    background: transparent; color: var(--ink);
-    padding: 14px 28px; border-radius: 2px;
-    border: 1px solid var(--border);
-    font-family: 'DM Sans', sans-serif; font-size: 13.5px; font-weight: 600;
-    cursor: pointer; letter-spacing: 0.04em; transition: border-color 0.18s;
-  }
-  .btn-ghost:hover { border-color: var(--ink); }
-
-  /* hero mock covers */
-  .hero-covers {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: end;
-  }
-  .hero-cover {
-    border-radius: 4px; overflow: hidden;
-    box-shadow: 0 16px 48px rgba(26,23,20,0.12);
-    aspect-ratio: 3/4;
-    display: flex; flex-direction: column; justify-content: flex-end;
-    padding: 20px; position: relative;
-  }
-  .hero-cover:first-child { margin-bottom: 32px; }
-  .hc-meta {
-    font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
-    color: rgba(255,255,255,0.55); margin-bottom: 6px;
-  }
-  .hc-tag {
-    display: inline-block;
-    border: 1px solid rgba(201,169,110,0.7);
-    color: var(--gold); font-size: 9px; letter-spacing: 0.16em;
-    text-transform: uppercase; padding: 3px 8px; border-radius: 1px;
-    margin-bottom: 10px;
-  }
-  .hc-title {
-    font-family: 'Playfair Display', serif;
-    font-size: 20px; color: white; font-weight: 400; line-height: 1.2;
-  }
-  .hc-title em { font-style: italic; }
-  .hc-sub {
-    font-size: 10px; color: rgba(255,255,255,0.5);
-    letter-spacing: 0.1em; margin-top: 4px;
-  }
-
-  /* ── SECTION SHELL ── */
-  .section { padding: 96px 48px; background: #faf8f5; }
-  .section-inner { max-width: 1200px; margin: 0 auto; }
-  .section-alt { background: #f2ede7 !important; }
-  .sh { margin-bottom: 56px; }
-  .eyebrow {
-    display: block; font-size: 11px; font-weight: 500;
-    letter-spacing: 0.2em; text-transform: uppercase;
-    color: #c9a96e; margin-bottom: 14px;
-  }
-  .s-title {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(26px, 3vw, 40px); font-weight: 400;
-    line-height: 1.15; color: #1a1714; margin-bottom: 14px;
-  }
-  .s-sub {
-    font-size: 15px; color: #8a8178; line-height: 1.75;
-    max-width: 500px;
-  }
-
-  /* ── TEMPLATE CARDS ── */
-  .lp-filter-row {
-    display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 52px;
-  }
-  .lp-f-tab {
-    padding: 8px 20px; border-radius: 100px;
-    border: 1px solid var(--border); background: transparent;
-    font-family: 'DM Sans', sans-serif; font-size: 12.5px;
-    color: var(--muted); cursor: pointer; transition: all 0.18s;
-    letter-spacing: 0.02em;
-  }
-  .lp-f-tab:hover { border-color: var(--ink); color: var(--ink); }
-  .lp-f-tab.active { background: var(--ink); color: var(--white); border-color: var(--ink); }
-
-  .lp-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 28px;
-  }
-  .lp-card {
-    background: var(--white);
-    border: 1px solid var(--border); border-radius: 4px;
-    overflow: hidden; cursor: pointer;
-    transition: transform 0.22s, box-shadow 0.22s;
-  }
-  .lp-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 20px 48px rgba(26,23,20,0.09);
-  }
-
-  .lp-cover {
-    position: relative; aspect-ratio: 3/4;
-    display: flex; flex-direction: column; justify-content: space-between;
-    padding: 20px;
-  }
-  .lp-cover-top { display: flex; justify-content: flex-end; }
-  .lp-vol {
-    font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase;
-    color: rgba(255,255,255,0.5);
-  }
-  .lp-cover-mid { flex: 1; }
-  .lp-cat-tag {
-    display: inline-block;
-    border: 1px solid rgba(201,169,110,0.65);
-    color: var(--gold); font-size: 9px; letter-spacing: 0.16em;
-    text-transform: uppercase; padding: 3px 9px; border-radius: 1px;
-    margin-bottom: 10px;
-  }
-  .lp-name {
-    font-family: 'Playfair Display', serif;
-    font-size: 26px; font-weight: 700; color: white; line-height: 1.1;
-  }
-  .lp-edition {
-    font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
-    color: rgba(255,255,255,0.5); margin-top: 6px;
-  }
-  .lp-quote-bar {
-    margin-top: 14px; border-left: 2px solid rgba(201,169,110,0.5);
-    padding: 6px 10px;
-    font-size: 11.5px; color: rgba(255,255,255,0.7);
-    font-style: italic; line-height: 1.5;
-    background: rgba(0,0,0,0.15); border-radius: 0 2px 2px 0;
-  }
-  .lp-sections {
-    margin-top: 8px; font-size: 10.5px;
-    color: rgba(255,255,255,0.45); letter-spacing: 0.04em;
-  }
-  .lp-footer {
-    padding: 16px 20px;
-    display: flex; justify-content: space-between; align-items: flex-start;
-    border-top: 1px solid var(--border);
-  }
-  .lp-footer-name {
-    font-size: 14px; font-weight: 500; color: var(--ink); margin-bottom: 3px;
-  }
-  .lp-footer-desc { font-size: 12px; color: var(--muted); }
-  .lp-footer-price { text-align: right; }
-  .lp-price-amt { font-size: 15px; font-weight: 500; color: var(--gold); }
-  .lp-price-label { font-size: 11px; color: var(--muted); margin-top: 1px; }
-  .lp-preview-btn {
-    display: block; width: calc(100% - 40px); margin: 0 20px 16px;
-    padding: 11px; border-radius: 2px;
-    border: 1px solid var(--border); background: transparent;
-    font-family: 'DM Sans', sans-serif; font-size: 12.5px;
-    color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase;
-    cursor: pointer; transition: all 0.18s;
-  }
-  .lp-preview-btn:hover { border-color: var(--ink); color: var(--ink); }
-
-  /* ── PRICING ── */
-  .pricing-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
-  }
-  .p-card {
-    background: var(--white); border: 1px solid var(--border);
-    border-radius: 4px; padding: 40px 32px; position: relative;
-    transition: border-color 0.2s, box-shadow 0.2s; cursor: pointer;
-  }
-  .p-card:hover { border-color: var(--gold); box-shadow: 0 8px 32px rgba(201,169,110,0.12); }
-  .p-card.pop { border-color: var(--gold); }
-  .p-badge {
-    position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
-    background: var(--gold); color: var(--white);
-    font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
-    padding: 4px 14px; border-radius: 100px; white-space: nowrap;
-  }
-  .p-pages {
-    font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
-    color: #8a8178; margin-bottom: 16px;
-  }
-  .p-price {
-    font-family: 'Playfair Display', serif;
-    font-size: 48px; font-weight: 400; color: #1a1714; line-height: 1;
-  }
-  .p-price sup { font-size: 22px; vertical-align: super; }
-  .p-tagline { font-size: 13px; color: #8a8178; margin-top: 12px; line-height: 1.6; }
-  .p-divider { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
-  .p-features { display: flex; flex-direction: column; gap: 10px; }
-  .p-feat {
-    font-size: 13px; color: var(--muted);
-    display: flex; align-items: center; gap: 10px;
-  }
-  .p-feat-dot {
-    width: 5px; height: 5px; border-radius: 50%;
-    background: var(--gold); flex-shrink: 0;
-  }
-  .p-cta {
-    display: block; width: 100%; margin-top: 28px;
-    padding: 13px; border-radius: 2px; text-align: center;
-    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
-    letter-spacing: 0.05em; cursor: pointer; transition: all 0.18s;
-    border: 1px solid var(--border); background: transparent; color: var(--ink);
-  }
-  .p-card.pop .p-cta { background: var(--ink); color: white; border-color: var(--ink); }
-  .p-cta:hover { opacity: 0.75; }
-
-  /* ── HOW IT WORKS ── */
-  .how-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px;
-  }
-  .how-num {
-    font-family: 'Playfair Display', serif;
-    font-size: 48px; font-style: italic; color: var(--gold-lt);
-    line-height: 1; margin-bottom: 20px;
-  }
-  .how-line { width: 32px; height: 1px; background: var(--gold); margin-bottom: 20px; }
-  .how-t {
-    font-family: 'Playfair Display', serif;
-    font-size: 20px; font-weight: 400; color: var(--ink); margin-bottom: 10px;
-  }
-  .how-d { font-size: 14px; color: var(--muted); line-height: 1.75; }
-
-  /* ── NFC SECTION ── */
-  .nfc-wrap {
-    background: var(--surface);
-    border: 1px solid var(--border); border-radius: 4px;
-    padding: 64px; display: grid;
-    grid-template-columns: 1fr auto; gap: 64px; align-items: center;
-  }
-  .nfc-eyebrow {
-    font-size: 11px; font-weight: 500; letter-spacing: 0.2em;
-    text-transform: uppercase; color: var(--gold); margin-bottom: 14px; display: block;
-  }
-  .nfc-title {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(24px, 2.8vw, 36px); font-weight: 400;
-    color: var(--ink); line-height: 1.2; margin-bottom: 16px;
-  }
-  .nfc-title em { font-style: italic; color: var(--gold); }
-  .nfc-body { font-size: 14.5px; color: var(--muted); line-height: 1.8; margin-bottom: 28px; max-width: 500px; }
-  .nfc-pill {
-    display: inline-flex; align-items: center; gap: 16px;
-    border: 1px solid var(--border); border-radius: 2px; padding: 14px 24px;
-    background: var(--white);
-  }
-  .nfc-pill-label { font-size: 13px; color: var(--muted); }
-  .nfc-pill-price {
-    font-family: 'Playfair Display', serif;
-    font-size: 26px; color: var(--gold);
-  }
-  .nfc-chip {
-    width: 160px; height: 160px; border-radius: 50%;
-    border: 1px solid var(--border); background: var(--white);
-    display: flex; flex-direction: column; align-items: center;
-    justify-content: center; gap: 10px;
-    box-shadow: 0 4px 24px rgba(26,23,20,0.07);
-    position: relative;
-  }
-  .nfc-chip-icon { font-size: 36px; }
-  .nfc-chip-text {
-    font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
-    color: var(--muted);
-  }
-  .nfc-ring {
-    position: absolute; border-radius: 50%;
-    border: 1px solid var(--border);
-    animation: pulse 2.8s ease-out infinite;
-  }
-  .nfc-ring:nth-child(1) { inset: -20px; animation-delay: 0s; }
-  .nfc-ring:nth-child(2) { inset: -40px; animation-delay: 0.7s; }
-  @keyframes pulse { 0%{opacity:.5} 100%{opacity:0;transform:scale(1.06)} }
-
-  /* ── SEAMLESS REVIEWS MARQUEE ── */
-  .marquee-wrap { overflow: hidden; width: 100%; position: relative; padding: 20px 0; }
-  .marquee-track { display: flex; width: max-content; animation: scroll 35s linear infinite; }
-  .marquee-track:hover { animation-play-state: paused; }
-  @keyframes scroll { to { transform: translateX(-50%); } }
-  .review-card { width: 340px; background: var(--white); border: 1px solid var(--border); padding: 32px; border-radius: 4px; display: flex; flex-direction: column; gap: 16px; margin-right: 24px; flex-shrink: 0; box-shadow: 0 10px 30px rgba(0,0,0,0.02); white-space: normal; }
-  .review-stars { color: var(--gold); font-size: 16px; letter-spacing: 2px; }
-  .review-text { font-size: 14.5px; color: var(--muted); line-height: 1.7; font-style: italic; flex: 1; }
-  .review-name { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--ink); font-weight: 500; border-top: 1px solid var(--border); padding-top: 16px; display: flex; justify-content: space-between; align-items: center; }
-
-  /* ── FOOTER ── */
-  .footer {
-    background: var(--white); border-top: 1px solid var(--border);
-    padding: 72px 48px 36px;
-  }
-  .footer-inner { max-width: 1200px; margin: 0 auto; }
-  .footer-grid {
-    display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 48px;
-    margin-bottom: 56px;
-  }
-  .f-logo {
-    font-family: 'Playfair Display', serif;
-    font-size: 20px; color: var(--ink); margin-bottom: 12px;
-  }
-  .f-logo em { font-style: italic; color: var(--gold); }
-  .f-tagline { font-size: 13px; color: var(--muted); line-height: 1.7; max-width: 220px; }
-  .f-col-head {
-    font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
-    color: var(--ink); font-weight: 500; margin-bottom: 18px;
-  }
-  .f-col a {
-    display: block; font-size: 13px; color: var(--muted);
-    text-decoration: none; margin-bottom: 11px; transition: color 0.18s;
-  }
-  .f-col a:hover { color: var(--ink); }
-  .footer-bottom {
-    border-top: 1px solid var(--border); padding-top: 24px;
-    display: flex; justify-content: space-between; align-items: center;
-  }
-  .f-copy { font-size: 12px; color: var(--muted); }
-  .f-sa { font-size: 12px; color: var(--muted); }
-  .f-sa em { color: var(--gold); font-style: normal; }
-
-  /* ── RESPONSIVE ── */
-  @media (max-width: 960px) {
-    .nav-inner { padding: 0 24px; }
-    .hero { grid-template-columns: 1fr; gap: 48px; padding: 64px 24px 56px; }
-    .hero-covers { max-width: 360px; margin: 0 auto; }
-    .section { padding: 72px 24px; }
-    .pricing-grid { grid-template-columns: 1fr; gap: 20px; }
-    .how-grid { grid-template-columns: 1fr; gap: 36px; }
-    .nfc-wrap { grid-template-columns: 1fr; padding: 40px; gap: 40px; }
-    .footer { padding: 56px 24px 28px; }
-    .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
-    .lp-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-  }
-  @media (max-width: 860px) {
-    .nav-links { display: none; }
-    .hamburger { display: block; }
-  }
-  @media (max-width: 560px) {
-    .footer-grid { grid-template-columns: 1fr; }
-    .hero-covers { grid-template-columns: 1fr 1fr; }
-  }
-`;
-
-export default function MemoireLanding() {
-  const [cat, setCat] = useState("All");
-  const [user, setUser] = useState(null);
-  const [templates, setTemplates] = useState([]);
-  const [pageOptions, setPageOptions] = useState(DEFAULT_PAGE_OPTIONS);
-  const [discounts, setDiscounts] = useState({});
-  const navigate = useNavigate();
-
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [availability, setAvailability] = useState({});
-  
-  // Reviews state
-  const [reviews, setReviews] = useState([]);
-  const [showReviews, setShowReviews] = useState(false);
+function Stage({ issue, coverRef, onDrawn, onMake, making }) {
+  const stage = useRef(null);
+  const pin = useRef(null);
+  const slot = useRef(null);
+  const gl = useRef(null);
+  const book = useRef(null);
+  const progress = useRef(0);
+  const [mode, setMode] = useState("wait"); // wait, live (3D) or plain
+  const [line, setLine] = useState(-1);
+  const [adding, setAdding] = useState(false);
+  const [note, setNote] = useState("");
+  const { category, name, shots } = issue;
 
   useEffect(() => {
-    fetchAllTemplates().then(setTemplates);
-    fetchPricing().then(({ pageOptions, discounts }) => { setPageOptions(pageOptions); setDiscounts(discounts || {}); });
-    fetchAllAvailability().then(setAvailability);
-    
-    // Fetch ONLY Featured Reviews for the Marquee
-    const fetchReviews = async () => {
+    let on = true;
+    let raf = 0;
+    let visible = true;
+    const watch = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
+    watch.observe(stage.current);
+    const sizes = new ResizeObserver(() => book.current?.size());
+    import("../design/magazine3d").then(({ createMagazine }) => {
+      if (!on) return;
       try {
-        const configSnap = await getDoc(doc(db, "settings", "reviews_config"));
-        if (configSnap.exists() && configSnap.data().showReviews !== false) {
-          setShowReviews(true);
-          const q = query(collection(db, "reviews"), where("featured", "==", true));
-          const snap = await getDocs(q);
-          const revs = [];
-          snap.forEach(d => revs.push({ id: d.id, ...d.data() }));
-          revs.sort((a, b) => b.createdAt?.toMillis() - a.createdAt?.toMillis());
-          setReviews(revs);
-        }
+        const m = createMagazine({ canvas: gl.current, pin: pin.current, slot: slot.current, cover: coverRef.current, calm });
+        m.size();
+        book.current = m;
+        sizes.observe(pin.current);
+        sizes.observe(slot.current);
+        setMode("live");
+        const loop = (t) => { if (visible) m.frame(t, progress.current); raf = requestAnimationFrame(loop); };
+        raf = requestAnimationFrame(loop);
+      } catch {
+        setMode("plain"); // no WebGL: the flat cover stays
+      }
+    }).catch(() => on && setMode("plain"));
+    return () => {
+      on = false;
+      cancelAnimationFrame(raf);
+      watch.disconnect();
+      sizes.disconnect();
+      book.current?.dispose();
+      book.current = null;
+    };
+  }, [coverRef]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const r = stage.current.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, -r.top / (r.height - window.innerHeight)));
+      progress.current = p;
+      setLine(p < 0.012 ? -1 : Math.min(SPREADS - 1, Math.floor(p * SPREADS + 0.12)));
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Cover: redrawn as the visitor types.
+  useEffect(() => {
+    let on = true;
+    fontsReady().then(() => on && drawCover(coverRef.current, { category, name, shots })).then(() => {
+      if (!on) return;
+      book.current?.coverChanged();
+      onDrawn();
+    }).catch(() => {});
+    return () => { on = false; };
+  }, [category, name, shots, coverRef, onDrawn, mode]);
+
+  // Inside pages: the visitor's photos, or samples for the occasion.
+  useEffect(() => {
+    if (mode !== "live") return;
+    let on = true;
+    pagesFor({ category, shots }).then((pages) => on && book.current?.setPages(pages)).catch(() => {});
+    return () => { on = false; };
+  }, [category, shots, mode]);
+
+  const pick = (next) => { if (next !== category) { setIssue({ category: next }); book.current?.spin(); } };
+  const add = () => pickFile({
+    multiple: true,
+    onFiles: async (list) => {
+      if (!list.length) return;
+      setAdding(true);
+      const count = await addShots(Array.from(list).slice(0, 150));
+      setAdding(false);
+      setNote(count ? "" : "Those photos wouldn't open here. Try a JPG or PNG.");
+      if (count) book.current?.spin();
+    },
+  });
+
+  // Drag to turn it around, tap to open it.
+  const drag = useRef(null);
+  const down = (e) => { drag.current = { x: e.clientX, y: e.clientY, moved: 0 }; e.currentTarget.setPointerCapture(e.pointerId); };
+  const move = (e) => {
+    const d = drag.current;
+    if (!d) return;
+    d.moved += Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y);
+    book.current?.drag(e.clientX - d.x, e.clientY - d.y);
+    d.x = e.clientX;
+    d.y = e.clientY;
+  };
+  const openIt = () => {
+    const step = (stage.current.offsetHeight - window.innerHeight) / SPREADS;
+    window.scrollTo({ top: stage.current.offsetTop + step * 0.75, behavior: calm ? "auto" : "smooth" });
+  };
+  const up = (e) => {
+    if (drag.current?.moved < 8 && e.type === "pointerup" && mode === "live") openIt();
+    drag.current = null;
+    book.current?.rest();
+  };
+
+  return (
+    <section ref={stage} className={`lp-stage ${mode} ${mode === "live" && line >= 0 ? "read" : ""}`} data-nav="g">
+      <div className="lp-pin" ref={pin}>
+        <h1 className="mc-h"><span>You’re on</span><span>the cover</span></h1>
+        <button type="button" ref={slot} className="lp-slot" aria-label="Open the magazine" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={(e) => { if (e.key === "Enter") openIt(); }}>
+          <canvas ref={coverRef} width="1000" height="1414" />
+        </button>
+        <canvas ref={gl} aria-hidden="true" />
+        <div className="lp-ctl">
+          <p>Your photos, printed as a real magazine and delivered anywhere in South Africa.</p>
+          <div className="lp-occ" role="group" aria-label="What is it for?">
+            {Object.entries(LOOKS).map(([key, l]) => (
+              <button key={key} type="button" className="mc-chip" aria-pressed={key === category} onClick={() => pick(key)}>{l.label}</button>
+            ))}
+          </div>
+          <div className="lp-row">
+            <label className="lp-name"><span>Name</span>
+              <input value={name} maxLength={24} autoComplete="off" spellCheck="false" enterKeyHint="done" placeholder={COVERS[occOf(category)].name}
+                onChange={(e) => setIssue({ name: e.target.value })} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
+            </label>
+            <button type="button" className="mc-btn line" onClick={add} disabled={adding}>{adding ? "Opening…" : shots.length ? "Change photos" : "Add photos"}</button>
+            <button type="button" className="mc-btn go" onClick={onMake} disabled={!making}>Make this magazine</button>
+          </div>
+          {note && <p role="alert">{note}</p>}
+        </div>
+        <div className="lp-say">
+          {SAY.map(([h, p], i) => <div key={h} className={i === line ? "on" : ""}><h2 className="mc-h">{h}</h2><p>{p}</p></div>)}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// Three ways to lay out the same photos: [photo, x, y, w, h] in % of the page.
+const LAYOUTS = [
+  [[0, 0, 0, 100, 58], [4, 0, 59, 49.5, 41], [8, 50.5, 59, 49.5, 41]],
+  [[9, 5, 4, 90, 52], [1, 5, 58, 28.6, 38], [5, 35.7, 58, 28.6, 38], [7, 66.4, 58, 28.6, 38]],
+  [[2, 0, 0, 49.5, 49.6], [6, 50.5, 0, 49.5, 49.6], [10, 0, 50.4, 49.5, 49.6], [7, 50.5, 50.4, 49.5, 49.6]],
+];
+const PILE = [[4, 6, -9], [66, 3, 7], [36, 20, -4], [70, 40, 11], [8, 38, 6], [30, 52, -12], [58, 60, 5], [2, 68, -5], [44, 2, 9], [20, 26, -2], [62, 24, -10], [18, 66, 12]];
+const OUT = { 3: ["Double", 0, 73, -8], 11: ["Blurry", 78, 8, 8] };
+// Where the rest wait once a page is laid out.
+const WAIT = [[1, 4, -7], [2, 20, 6], [0, 37, -4], [1, 54, 8], [81, 26, -6], [80, 43, 5], [82, 60, -8], [80, 76, 6], [2, 88, -3]];
+
+function Sorting({ onMake }) {
+  const [ref, seen] = useSeen();
+  const [layout, setLayout] = useState(0);
+  const used = LAYOUTS[layout];
+  let spare = 0;
+  return (
+    <section className="lp-sec rev mc-paper" data-nav="white">
+      <div className="words">
+        <h2 className="mc-h mc-h2">A pile of photos in, a magazine out</h2>
+        <p className="mc-lead">Drop in every photo from the day. We put the blurry ones and the doubles to one side, choose the best, and lay out every page with headlines that fit. It takes about a minute.</p>
+        <p className="mc-lead">Don’t like a page? Shuffle it. Your photos are sorted on your own phone, not on ours.</p>
+        <div className="mc-chips">
+          <button type="button" className="mc-btn" onClick={onMake}>Try it with my photos</button>
+          <button type="button" className="mc-btn line" onClick={() => setLayout((n) => (n + 1) % LAYOUTS.length)}>Shuffle this page</button>
+        </div>
+      </div>
+      <div ref={ref} className={`lp-table ${seen ? "on" : ""}`} aria-hidden="true">
+        <div className="lp-sheet" />
+        {PILE.map(([px, py, pr], i) => {
+          const spot = used.find(([k]) => k === i);
+          let box = { "--x": `${px}%`, "--y": `${py}%`, "--w": "28%", "--h": "33%", "--r": `${pr}deg` };
+          let kind = "";
+          if (seen && spot) {
+            const [, x, y, w, h] = spot;
+            box = { "--x": `${21 + x * 0.58}%`, "--y": `${2 + y * 0.7736}%`, "--w": `${w * 0.58}%`, "--h": `${h * 0.7736}%`, "--r": "0deg" };
+            kind = "placed";
+          } else if (seen && OUT[i]) {
+            const [, x, y, r] = OUT[i];
+            box = { "--x": `${x}%`, "--y": `${y}%`, "--w": "20%", "--h": "24%", "--r": `${r}deg` };
+            kind = "out";
+          } else if (seen) {
+            const [x, y, r] = WAIT[spare++];
+            box = { "--x": `${x}%`, "--y": `${y}%`, "--w": "15%", "--h": "17%", "--r": `${r}deg` };
+          }
+          return (
+            <span key={i} className={`lp-photo ${kind}`} style={{ ...box, "--n": i, zIndex: spot ? 1 : 2 }}>
+              <img src={`/site/sort/${String(i).padStart(2, "0")}.webp`} alt="" loading="lazy" />
+              {OUT[i] && <em>{OUT[i][0]}</em>}
+            </span>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+const GIVEN = [
+  { img: 0, x: 15.5, y: 6, w: 59, h: 36, f: ["-120%", "-60%", "-20deg"], tag: ["Sipho added a photo", 2, 0] },
+  { img: 2, x: 15.5, y: 43.5, w: 28, h: 21, f: ["-160%", "60%", "14deg"], tag: ["Auntie Nomsa added a photo", 0, 61] },
+  { text: "I’ve never seen your father dance like that. Not once in forty years.", by: "Gogo", x: 46, y: 44, w: 29, h: 21, f: ["190%", "20%", "8deg"], tag: ["Gogo wrote you something", 47, 36] },
+  { img: 1, x: 15.5, y: 66, w: 59, h: 17.5, f: ["120%", "160%", "-12deg"], tag: ["Lindiwe added a photo", 52, 82] },
+];
+
+function Together() {
+  const [ref, seen] = useSeen();
+  return (
+    <section className="lp-sec lp-friends" data-nav="i">
+      <div className="words">
+        <h2 className="mc-h mc-h2">Everyone who was there gets a page</h2>
+        <p className="mc-lead">Send one link to the family group. They add photos and messages from their own phones, without an account, and it all lands with you. You choose what goes in.</p>
+        <p className="mc-lead">Make it a surprise: pick the day it should arrive, add a note, and we keep the price out of the parcel.</p>
+        <Link className="mc-btn flip" to="/templates">Start one together</Link>
+      </div>
+      <div ref={ref} className={`lp-spread ${seen ? "on" : ""}`} aria-hidden="true">
+        <div />
+        {GIVEN.map((g, n) => (
+          <span key={n}>
+            <span className="lp-give" style={{ "--x": `${g.x}%`, "--y": `${g.y}%`, "--w": `${g.w}%`, "--h": `${g.h}%`, "--fx": g.f[0], "--fy": g.f[1], "--fr": g.f[2], "--n": n }}>
+              {g.text ? <><q>{g.text}</q><small>{g.by}</small></> : <img src={`/site/friends/${g.img}.webp`} alt="" loading="lazy" />}
+            </span>
+            <span className="lp-tag" style={{ "--x": `${g.tag[1]}%`, "--y": `${g.tag[2]}%`, "--n": n }}>{g.tag[0]}</span>
+          </span>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Tap({ coverRef, drawn }) {
+  const desk = useRef(null);
+  const phone = useRef(null);
+  const video = useRef(null);
+  const mini = useRef(null);
+  const drag = useRef(null);
+  const moved = useRef(0);
+  const [playing, setPlaying] = useState(false);
+  const [ping, setPing] = useState(false);
+
+  useEffect(() => {
+    if (drawn) mini.current.getContext("2d").drawImage(coverRef.current, 0, 0, 600, 848);
+  }, [drawn, coverRef]);
+
+  const play = () => {
+    if (playing) return;
+    setPlaying(true);
+    setPing(true);
+    setTimeout(() => setPing(false), 1300);
+    video.current.play().catch(() => {});
+    navigator.vibrate?.(30);
+  };
+  const mag = () => desk.current.querySelector(".mag");
+  const touching = () => {
+    const a = phone.current.getBoundingClientRect();
+    const b = mag().getBoundingClientRect();
+    return a.left + a.width * 0.35 < b.right && a.bottom - a.height * 0.3 > b.top;
+  };
+  const place = (t) => { phone.current.style.transform = t; };
+  const home = () => { drag.current = null; phone.current.style.transition = ""; place(""); };
+  const click = () => {
+    if (moved.current > 12) return;
+    if (playing) { setPlaying(false); video.current.pause(); video.current.currentTime = 0; return; }
+    place(`translate(${-(phone.current.offsetLeft - mag().offsetWidth * 0.42)}px, ${desk.current.clientHeight - phone.current.offsetHeight - 10}px) rotate(-7deg)`);
+    setTimeout(() => { play(); setTimeout(home, 650); }, calm ? 0 : 480);
+  };
+
+  return (
+    <section className="lp-sec lp-tap" data-nav="g">
+      <div className="words">
+        <h2 className="mc-h mc-h2">Tap it and it plays</h2>
+        <p className="mc-lead">A chip in your magazine holds a video: the speech, the first dance, a message from Gogo. Touch a phone to it and it starts. No app needed, and it’s free with every order.</p>
+      </div>
+      <div ref={desk} className={`lp-desk ${playing ? "play" : ""} ${ping ? "ping" : ""}`}>
+        <div className="mag"><canvas ref={mini} width="600" height="848" /><i /><i /></div>
+        <button
+          type="button" ref={phone} className="lp-phone" aria-label="Touch the phone to the magazine to play the video" onClick={click}
+          onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY }; moved.current = 0; phone.current.style.transition = "none"; phone.current.setPointerCapture(e.pointerId); }}
+          onPointerMove={(e) => {
+            if (!drag.current) return;
+            const x = e.clientX - drag.current.x;
+            const y = e.clientY - drag.current.y;
+            moved.current = Math.max(moved.current, Math.hypot(x, y));
+            place(`translate(${x}px, ${y}px)`);
+            if (moved.current > 12 && touching()) play();
+          }}
+          onPointerUp={home} onPointerCancel={home}
+        >
+          <video ref={video} src="/site/tap.mp4" muted loop playsInline preload="none" />
+          <b>Drag me onto the magazine</b>
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function Price({ shop }) {
+  const delivery = shop.deliveryOptions.filter((d) => !d.disabled);
+  const [pages, setPages] = useState(12);
+  const [way, setWay] = useState("door_to_door_economy");
+  const size = shop.pageOptions.find((p) => p.pages === pages) || shop.pageOptions[0];
+  const ship = delivery.find((d) => d.id === way) || delivery[0];
+  return (
+    <section className="lp-sec lp-price" id="pricing" data-nav="g">
+      <div className="words">
+        <h2 className="mc-h mc-h2">What it costs, when it lands</h2>
+        <p className="mc-lead">One price for the magazine, plus delivery. The design and the video chip are included.</p>
+        <fieldset>
+          <legend className="mc-label">How many pages?</legend>
+          {shop.pageOptions.map((p) => (
+            <label className="mc-opt" key={p.pages}>
+              <input type="radio" name="lp-pages" checked={pages === p.pages} onChange={() => setPages(p.pages)} />
+              <span><b>{p.pages} pages</b>{p.pages === 24 && <small>On some designs, more coming</small>}</span>
+              <b>R{p.price}</b>
+            </label>
+          ))}
+        </fieldset>
+        <fieldset>
+          <legend className="mc-label">How should it get to you?</legend>
+          {delivery.map((d) => (
+            <label className="mc-opt" key={d.id}>
+              <input type="radio" name="lp-ship" checked={ship.id === d.id} onChange={() => setWay(d.id)} />
+              <span><b>{d.label.replace(" — ", ", ")}</b><small>{d.eta.replace("–", " to ")}</small></span>
+              <b>R{d.price}</b>
+            </label>
+          ))}
+        </fieldset>
+      </div>
+      <div className="mc-slipwrap"><div className="mc-slip" aria-live="polite">
+        <p>Your total</p>
+        <p className="mc-total" style={{ margin: "14px 0 10px" }}>R{size.price + ship.price}</p>
+        <p className="lp-when">Order today and it should be with you by {formatGiftDate(earliestGiftDate(ship.id))}.</p>
+        <p className="mc-small" style={{ margin: "8px 0 22px" }}>Counts printing and the slowest courier time, and skips weekends and public holidays.</p>
+        <dl>
+          <dt>Magazine, {size.pages} pages</dt><dd>R{size.price}</dd>
+          <dt>Design and editing</dt><dd>Included</dd>
+          <dt>Video chip and QR page</dt><dd>Free</dd>
+          <dt>{ship.label.replace(" — ", ", ")}</dt><dd>R{ship.price}</dd>
+        </dl>
+        <div style={{ height: 24 }} />
+        <Barcode />
+      </div></div>
+    </section>
+  );
+}
+
+function useReviews() {
+  const [reviews, setReviews] = useState([]);
+  useEffect(() => {
+    (async () => {
+      try {
+        const config = await getDoc(doc(db, "settings", "reviews_config"));
+        if (!config.exists() || config.data().showReviews === false) return;
+        const snap = await getDocs(query(collection(db, "reviews"), where("featured", "==", true)));
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        setReviews(list.sort((a, b) => (b.createdAt?.toMillis() || 0) - (a.createdAt?.toMillis() || 0)).slice(0, 6));
       } catch (err) {
         console.error("Failed to load reviews:", err);
       }
+    })();
+  }, []);
+  return reviews;
+}
+
+// The visitor's name across the full width, like a masthead.
+function Masthead({ text }) {
+  const svg = useRef(null);
+  const word = useRef(null);
+  useEffect(() => {
+    const fit = () => {
+      const box = svg.current.getBoundingClientRect();
+      const want = (box.width / box.height) * 150;
+      let best = [Infinity, 100];
+      for (const s of [50, 62, 75, 88, 100, 112, 125, 150]) {
+        word.current.style.fontStretch = `${s}%`;
+        const off = Math.abs(Math.log(want / (word.current.getComputedTextLength() || 1)));
+        if (off < best[0]) best = [off, s];
+      }
+      word.current.style.fontStretch = `${best[1]}%`;
+      svg.current.setAttribute("viewBox", `0 0 ${word.current.getComputedTextLength() || 600} 150`);
     };
-    fetchReviews();
-  }, []);
+    fontsReady().then(() => svg.current && fit());
+    const watch = new ResizeObserver(fit);
+    watch.observe(svg.current);
+    return () => watch.disconnect();
+  }, [text]);
+  return <div className="mast" aria-hidden="true"><svg ref={svg} preserveAspectRatio="none"><text ref={word} y="146">{text}</text></svg></div>;
+}
 
+function End({ issue, onMake }) {
+  const own = issue.shots.length > 0;
+  const src = useMemo(() => (own ? issue.shots[0].toDataURL("image/jpeg", 0.85) : `/site/issues/${occOf(issue.category)}/cut.webp`), [own, issue.shots, issue.category]);
+  return (
+    <section className={`lp-end ${own ? "own" : ""}`} data-nav="g">
+      <Masthead text={displayName(issue).toLocaleUpperCase()} />
+      <img className="who" alt="" src={src} loading="lazy" />
+      <div className="fade" />
+      <div className="txt">
+        <h2 className="mc-h">{issue.name.trim() ? `Your turn, ${issue.name.trim()}` : "Your turn"}</h2>
+        <button type="button" className="mc-btn white" onClick={onMake}>Make this magazine</button>
+      </div>
+    </section>
+  );
+}
+
+export default function LandingPage() {
+  const issue = useIssue();
+  const navigate = useNavigate();
+  const { templates, shop, use, surprise } = useShop();
+  const reviews = useReviews();
+  const cover = useRef(null);
+  const [drawn, setDrawn] = useState(0);
+  const [nav, setNav] = useState({});
+  const onDrawn = useCallback(() => setDrawn((n) => n + 1), []);
+  const make = () => surprise({ category: issue.category, mood: "bold" });
+
+  // The bar on top takes the colour of whatever is under it.
   useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "auto";
-    }
-    return () => { document.body.style.overflow = "auto"; };
-  }, [mobileMenuOpen]);
-
-  const getPriceForPages = (basePriceOverride, pages) => {
-    if (basePriceOverride) return applyDiscountToPrice(basePriceOverride, pages, discounts);
-    const opt = pageOptions.find(p => p.pages === pages);
-    return opt ? { price: opt.price, originalPrice: opt.originalPrice } : { price: 259, originalPrice: null };
-  };
-
-  const PRICING = pageOptions.map(p => ({
-    pages: `${p.pages} pages`,
-    price: p.price,
-    originalPrice: p.originalPrice,
-    pop: !!p.popular,
-    tagline: p.pages === 12
-      ? "Perfect for a focused, intimate story."
-      : "The complete collector's edition, room for every memory.",
-    features: [`${p.pages} full colour pages`, "1 template design", "QR code page included", "NFC video tap to play included"],
-  }));
-
-  const cats = ["All", ...Array.from(new Set(templates.map(t => t.category))).sort()];
-
-  useEffect(() => {
-    const unsubscribeAuth = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-    });
-    return () => unsubscribeAuth();
+    let was = "";
+    const onScroll = () => {
+      let tone = "g";
+      let bar = {};
+      for (const el of document.querySelectorAll("[data-nav], .ns-shelf")) {
+        const r = el.getBoundingClientRect();
+        if (r.top <= 32 && r.bottom > 32) {
+          tone = el.dataset.nav || el.dataset.g;
+          bar = { g: ["var(--g)", "var(--i)"], i: ["var(--i)", "var(--g)"], white: ["#fff", "#000"] }[tone] || [el.dataset.g, el.dataset.i];
+          bar = { "--navbg": bar[0], "--navc": bar[1] };
+        }
+      }
+      document.documentElement.classList.toggle("hero", window.scrollY < window.innerHeight * 0.5);
+      const solid = window.scrollY > window.innerHeight * 5;
+      if (tone + solid === was) return;
+      was = tone + solid;
+      setNav({ solid, style: bar });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => { window.removeEventListener("scroll", onScroll); document.documentElement.classList.remove("hero"); };
   }, []);
-
-  const filtered = cat === "All"
-  ? [...templates].sort((a, b) => a.name.localeCompare(b.name))
-  : templates.filter(t => t.category === cat);
-
-  const handleStartCreating = (templateId) => {
-    setMobileMenuOpen(false); 
-    if (user) {
-      navigate('/templates', templateId ? { state: { templateId } } : undefined);
-    } else {
-      navigate('/auth', { state: { from: { pathname: '/templates', state: templateId ? { templateId } : undefined } } });
-    }
-  };
-
-  const handleAccountRoute = (e, path) => {
-    e.preventDefault();
-    setMobileMenuOpen(false);
-    navigate(path);
-  }
-
-  const handleLogout = async () => {
-    setMobileMenuOpen(false);
-    await signOut(auth);
-    navigate('/');
-  };
-
-  const handleMobileScroll = (id) => {
-    setMobileMenuOpen(false);
-    setTimeout(() => {
-      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-    }, 200);
-  };
-
-  // Duplicate reviews for seamless infinite scrolling
-  const doubleReviews = [...reviews, ...reviews];
 
   return (
-    <>
-      <style>{css}</style>
-
-      {/* REFINED MINIMALIST MOBILE MENU OVERLAY */}
-      <div className={`mobile-menu ${mobileMenuOpen ? 'open' : ''}`}>
-        <div className="mobile-header">
-          <div className="nav-logo">Mém<em>oire Create</em></div>
-          <button className="hamburger" onClick={() => setMobileMenuOpen(false)}>
-            <X size={26} strokeWidth={1.5} />
-          </button>
-        </div>
-        
-        <div className="mobile-nav-links">
-          <a href="#templates" onClick={(e) => { e.preventDefault(); handleMobileScroll('templates'); }}>Templates</a>
-          <a href="/gallery" onClick={(e) => { e.preventDefault(); setMobileMenuOpen(false); navigate('/gallery'); }}>Gallery</a>
-          <a href="#pricing" onClick={(e) => { e.preventDefault(); handleMobileScroll('pricing'); }}>Pricing</a>
-          <a href="#reviews" onClick={(e) => { e.preventDefault(); handleMobileScroll('reviews'); }}>Reviews</a>
-          <a href="#how" onClick={(e) => { e.preventDefault(); handleMobileScroll('how'); }}>How it works</a>
-          <a href="#nfc" onClick={(e) => { e.preventDefault(); handleMobileScroll('nfc'); }}>NFC add on</a>
-          <a href="/faq" onClick={(e) => { e.preventDefault(); setMobileMenuOpen(false); navigate('/faq'); }}>FAQ</a>
-        </div>
-
-        <div className="mobile-nav-bottom">
-          {user ? (
-            <div style={{ paddingTop: '24px', borderTop: '1px solid var(--border)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 24 }}>
-                <div className="mobile-profile-avatar">{user.email ? user.email.substring(0, 2).toUpperCase() : 'ME'}</div>
-                <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  <span style={{ fontSize: 10, color: 'var(--muted)', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: 2 }}>Signed In</span>
-                  <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '200px' }}>{user.email}</span>
-                </div>
-              </div>
-              <button className="btn-ghost" style={{ width: '100%', marginBottom: 12, padding: '14px' }} onClick={() => { setMobileMenuOpen(false); navigate('/dashboard'); }}>My Orders</button>
-              <button className="btn-ghost" style={{ width: '100%', marginBottom: 12, padding: '14px' }} onClick={() => { setMobileMenuOpen(false); navigate('/drafts'); }}>My Drafts</button>
-              <button style={{ width: '100%', padding: '14px', background: 'transparent', border: 'none', color: 'var(--muted)', fontSize: 13, cursor: 'pointer', textDecoration: 'underline' }} onClick={handleLogout}>Log out</button>
-            </div>
-          ) : (
-            <div style={{ paddingTop: '24px', borderTop: '1px solid var(--border)' }}>
-              <button className="btn-ghost" style={{ width: '100%', marginBottom: 12, padding: '14px' }} onClick={() => { setMobileMenuOpen(false); navigate('/auth'); }}>Sign in</button>
-              <button className="btn-primary" style={{ width: '100%', padding: '14px' }} onClick={() => handleStartCreating()}>Sign up & create</button>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* NAV */}
-      <nav className="nav">
-        <div className="nav-inner">
-          <div className="nav-logo" onClick={() => navigate("/")} style={{ cursor: 'pointer' }}>
-            Mém<em>oire Create</em>
+    <div className="mc">
+      <SiteNav over solid={nav.solid} style={nav.style} />
+      <main>
+        <Stage issue={issue} coverRef={cover} onDrawn={onDrawn} onMake={make} making={templates.length > 0} />
+        <Sorting onMake={make} />
+        <Together />
+        <Tap coverRef={cover} drawn={drawn} />
+        <section id="templates">
+          <div className="lp-sec head mc-paper" data-nav="white">
+            <h2 className="mc-h mc-h2">{templates.length || 49} covers. Pick yours.</h2>
+            <p className="mc-lead">Every design comes with its pages already laid out. Open one to see it with {issue.shots.length ? "your photos" : "photos"} inside.</p>
           </div>
-          
-          <button className="hamburger" onClick={() => setMobileMenuOpen(true)}>
-            <Menu size={24} strokeWidth={1.5} />
-          </button>
-
-          <div className="nav-links">
-            <a href="#templates">Templates</a>
-            <a href="/gallery" onClick={(e) => { e.preventDefault(); navigate('/gallery'); }}>Gallery</a>
-            <a href="#pricing">Pricing</a>
-            <a href="#reviews">Reviews</a>
-            <a href="#how">How it works</a>
-            <a href="/faq" onClick={(e) => { e.preventDefault(); navigate('/faq'); }}>FAQ</a>
-            {user ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                <a href="/dashboard" onClick={(e) => handleAccountRoute(e, '/dashboard')}>My Orders</a>
-                <a href="/drafts" onClick={(e) => handleAccountRoute(e, '/drafts')}>My Drafts</a>
-                <div 
-                  className="nav-profile" 
-                  onClick={(e) => handleAccountRoute(e, '/dashboard')}
-                  title="My Dashboard"
-                >
-                  {user.email ? user.email.substring(0, 2).toUpperCase() : 'ME'}
-                </div>
-                <button className="nav-btn" onClick={handleLogout}>Log out</button>
-              </div>
-            ) : (
-              <>
-                <a href="/auth" onClick={(e) => handleAccountRoute(e, '/auth')}>Sign in</a>
-                <button className="nav-btn" onClick={() => handleStartCreating()}>Create yours</button>
-              </>
-            )}
-          </div>
-        </div>
-      </nav>
-
-      {/* HERO */}
-      <div className="hero-section">
-        <div className="hero">
-          <div>
-            <div className="hero-eyebrow">Print · Personalise · Cherish</div>
-            <h1 className="hero-h1">Your memories,<br />printed as a<br /><em>magazine.</em></h1>
-            <p className="hero-p">Mémoire Create turns your most meaningful moments into a beautifully designed, print on demand personalised magazine delivered anywhere in South Africa.</p>
-            <div className="hero-actions">
-              <button className="btn-primary" onClick={() => handleStartCreating()}>Choose a template</button>
-              <button className="btn-ghost hide-mobile" onClick={(e) => { e.preventDefault(); document.getElementById('templates').scrollIntoView(); }}>See examples</button>
-            </div>
-          </div>
-          <div className="hero-covers">
-            {templates.slice(0, 2).map(t => (
-              <div key={t.id} className="hero-cover" style={{ backgroundImage: `linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.8) 100%), url(${t.coverImg})`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
-                <div className="hc-meta">{t.vol}</div>
-                <div className="hc-tag">{t.category}</div>
-                <div className="hc-title">{t.name}</div>
-                <div className="hc-sub">{t.edition}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* TEMPLATES */}
-      <section className="section section-alt" id="templates">
-        <div className="section-inner">
-          <div className="sh">
-            <span className="eyebrow">Template Gallery</span>
-            <h2 className="s-title">Find your story's cover</h2>
-            <p className="s-sub">Curated templates for life's most meaningful chapters, each fully personalised with your words.</p>
-          </div>
-          <div className="lp-filter-row">
-            {cats.map(c => (
-              <button key={c} className={`lp-f-tab ${cat === c ? "active" : ""}`} onClick={() => setCat(c)}>{c}</button>
-            ))}
-          </div>
-          <div className="lp-grid">
-            {filtered.map(t => {
-              const baseOpt = pageOptions[0] || { pages: 12, price: 259 };
-              const info = getPriceForPages(t.basePrice, baseOpt.pages);
-
-              return (
-                <div key={t.id} className="lp-card" onClick={() => !isTemplateFullyUnavailable(availability, t.id, pageOptions) && handleStartCreating(t.id)} style={isTemplateFullyUnavailable(availability, t.id, pageOptions) ? { cursor: "default" } : undefined}>
-                  <div className="lp-cover" style={{ backgroundImage: `linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.85) 100%), url(${t.coverImg})`, backgroundSize: 'cover', backgroundPosition: 'center', ...(isTemplateFullyUnavailable(availability, t.id, pageOptions) ? { filter: "grayscale(0.6)" } : {}) }}>
-                    <div className="lp-cover-top">
-                      <span className="lp-vol">{t.vol}</span>
-                      {isTemplateFullyUnavailable(availability, t.id, pageOptions) && (
-                        <span style={{ background: "#c0392b", color: "white", fontSize: 10, padding: "3px 10px", borderRadius: 100, fontWeight: 500 }}>Sold Out</span>
-                      )}
-                    </div>
-                    <div className="lp-cover-mid" />
-                    <div className="lp-cover-bot">
-                      <div className="lp-cat-tag">{t.category}</div>
-                      <div className="lp-name">{t.name}</div>
-                      <div className="lp-edition">{t.edition}</div>
-                      <div className="lp-quote-bar">{t.quote}</div>
-                      <div className="lp-sections">{t.sectionStr}</div>
-                    </div>
-                  </div>
-                  <div className="lp-footer">
-                    <div>
-                      <div className="lp-footer-name">{t.name}</div>
-                      <div className="lp-footer-desc">{t.desc}</div>
-                    </div>
-                    <div className="lp-footer-price">
-                      {info.originalPrice && (
-                        <div style={{ fontSize: 11.5, color: "#b8b0a8", textDecoration: "line-through" }}>R{info.originalPrice}</div>
-                      )}
-                      <div className="lp-price-amt">R{info.price}+</div>
-                      <div className="lp-price-label">from {baseOpt.pages} pages</div>
-                    </div>
-                  </div>
-                  <button className="lp-preview-btn" onClick={(e) => { e.stopPropagation(); handleStartCreating(t.id); }}>Preview template</button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* PRICING */}
-      <section className="section" id="pricing">
-        <div className="section-inner">
-          <div className="sh">
-            <span className="eyebrow">Pricing</span>
-            <h2 className="s-title">Simple, honest pricing</h2>
-            <p className="s-sub">Pay once. Print once. Keep forever. Delivery available anywhere in South Africa.</p>
-          </div>
-          <div className="pricing-grid">
-            {PRICING.map((p, i) => (
-              <div key={i} className={`p-card ${p.pop ? "pop" : ""}`} onClick={() => handleStartCreating()}>
-                {p.pop && <div className="p-badge">Most Popular</div>}
-                <div className="p-pages">{p.pages}</div>
-                {p.originalPrice && (
-                  <div style={{ fontSize: 16, color: "#b8b0a8", textDecoration: "line-through", marginBottom: 2 }}>R{p.originalPrice}</div>
-                )}
-                <div className="p-price"><sup>R</sup>{p.price}</div>
-                <div className="p-tagline">{p.tagline}</div>
-                <hr className="p-divider" />
-                <div className="p-features">
-                  {p.features.map((f, fi) => (
-                    <div key={fi} className="p-feat">
-                      <div className="p-feat-dot" />
-                      {f}
-                    </div>
-                  ))}
-                </div>
-                <button className="p-cta" onClick={(e) => { e.stopPropagation(); handleStartCreating(); }}>Get started</button>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* HOW IT WORKS */}
-      <section className="section section-alt" id="how">
-        <div className="section-inner">
-          <div className="sh">
-            <span className="eyebrow">The Process</span>
-            <h2 className="s-title">Three steps to your magazine</h2>
-            <p className="s-sub">From choosing your template to holding it in your hands, the whole process takes minutes.</p>
-          </div>
-          <div className="how-grid">
-            {[
-              { n: "01", title: "Choose your template", desc: "Browse six curated templates across categories like Graduation, Relationships, Birthdays, and more. Pick the one that fits your story." },
-              { n: "02", title: "Personalise every page", desc: "Add your title, dedication, section text, and a URL that auto generates a QR code. Optionally add an NFC video for free." },
-              { n: "03", title: "We print and deliver", desc: "We print your magazine professionally (1 to 2 business days), then ship it anywhere in South Africa via your choice of courier." },
-            ].map((s, i) => (
-              <div key={i} className="how-step">
-                <div className="how-num">{s.n}</div>
-                <div className="how-line" />
-                <div className="how-t">{s.title}</div>
-                <div className="how-d">{s.desc}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* NFC */}
-      <section className="section" id="nfc">
-        <div className="section-inner">
-          <div className="nfc-wrap">
-            <div>
-              <span className="nfc-eyebrow">NFC Add on</span>
-              <h2 className="nfc-title">Tap to unlock<br />a <em>living memory</em></h2>
-              <p className="nfc-body">
-                Add an NFC chip to your magazine at no extra cost. Upload a video, a speech, a slideshow, a personal message, and anyone with a smartphone can tap the cover to watch it instantly. No app, no link to type.
-              </p>
-              <div className="nfc-pill">
-                <span className="nfc-pill-label">Included with every order</span>
-                <span className="nfc-pill-price">Free</span>
-              </div>
-            </div>
-            <div className="nfc-chip">
-              <div className="nfc-ring" />
-              <div className="nfc-ring" />
-              <div className="nfc-chip-icon">📱</div>
-              <div className="nfc-chip-text">Tap to play</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SEAMLESS REVIEWS MARQUEE */}
-      {showReviews && (
-        <section className="section section-alt" id="reviews" style={{ borderTop: "1px solid #d6cfc7", padding: "80px 0" }}>
-          <div className="sh" style={{ textAlign: "center", marginBottom: 40, padding: "0 48px" }}>
-            <span className="eyebrow" style={{ justifyContent: "center" }}>Real Stories</span>
-            <h2 className="s-title" style={{ marginBottom: 20 }}>Loved by our customers</h2>
-            <button className="btn-ghost" onClick={() => navigate('/review')}>Write a Review</button>
-          </div>
-          {reviews.length > 0 && (
-            <div className="marquee-wrap">
-              <div className="marquee-track">
-                {doubleReviews.map((r, i) => (
-                  <div key={i} className="review-card">
-                    <div className="review-stars">{"★".repeat(r.rating)}</div>
-                    <p className="review-text">"{r.text}"</p>
-                    <div className="review-name">
-                      — {r.name}
-                      {r.userId && <span style={{ fontSize: 10, background: "#f2ede7", padding: "4px 8px", borderRadius: 100, color: "#8a8178", fontWeight: 600 }}>Verified Buyer</span>}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          <Newsstand templates={templates} shop={shop} first={issue.category} onUse={use} />
         </section>
-      )}
-
-      {/* FOOTER */}
-      <footer className="footer">
-        <div className="footer-inner">
-          <div className="footer-grid">
-            <div>
-              <div className="f-logo">Mém<em>oire Create</em></div>
-              <div className="f-tagline">Print on demand personalised magazines for South Africans who cherish their stories.</div>
+        <Price shop={shop} />
+        {reviews.length > 0 && (
+          <section className="lp-sec mc-paper" data-nav="white">
+            <div className="words"><h2 className="mc-h mc-h2">From people who have one</h2></div>
+            <div className="lp-quotes">
+              {reviews.map((r) => (
+                <figure key={r.id}>
+                  <blockquote>{r.text}</blockquote>
+                  <footer>{r.name}, {r.rating} out of 5{r.userId ? ", bought one" : ""}</footer>
+                </figure>
+              ))}
             </div>
-            <div className="f-col">
-              <div className="f-col-head">Product</div>
-              <a href="#templates">Templates</a>
-              <a href="/gallery">Gallery</a>
-              <a href="#pricing">Pricing</a>
-              <a href="#how">How it works</a>
-            </div>
-            <div className="f-col">
-              <div className="f-col-head">Account</div>
-              {!user && <a href="/auth" onClick={(e) => handleAccountRoute(e, '/auth')}>Sign in</a>}
-              {!user && <a href="/auth" onClick={(e) => handleAccountRoute(e, '/auth')}>Register</a>}
-              <a href="/dashboard" onClick={(e) => handleAccountRoute(e, user ? '/dashboard' : '/auth')}>My orders</a>
-              <a href="/drafts" onClick={(e) => handleAccountRoute(e, user ? '/drafts' : '/auth')}>My drafts</a>
-              <a href="/review" onClick={(e) => handleAccountRoute(e, user ? '/review' : '/auth')}>Write a Review</a>
-            </div>
-            <div className="f-col">
-              <div className="f-col-head">Contact</div>
-              <a href="#">support@memoirecreate.co.za</a>
-              <a href="#">WhatsApp support</a>
-              <a href="#">Instagram</a>
-              <a href="/faq" onClick={(e) => { e.preventDefault(); navigate('/faq'); }}>FAQ</a>
-              <a href="/terms" onClick={(e) => { e.preventDefault(); navigate('/terms'); }}>Terms of Service</a>
-              <a href="/privacy" onClick={(e) => { e.preventDefault(); navigate('/privacy'); }}>Privacy Policy</a>
-            </div>
+          </section>
+        )}
+        <section className="lp-sec mc-paper" data-nav="white" style={{ alignItems: "start" }}>
+          <div className="words">
+            <h2 className="mc-h mc-h2">Before you order</h2>
+            <Link className="mc-link" to="/faq" style={{ display: "inline-flex", alignItems: "center" }}>All questions and answers</Link>
           </div>
-          <div className="footer-bottom">
-            <div className="f-copy">© 2025 Mémoire Create. All rights reserved.</div>
-            <div className="f-sa">Made with <em>✦</em> in South Africa</div>
-          </div>
-        </div>
-      </footer>
-    </>
+          <Questions items={faqs(shop.pageOptions).flatMap((g) => g.items).filter((i) => /preview|own photos|as a gift|printing take|made|changes|account|pay\?/.test(i.q)).slice(0, 7)} />
+        </section>
+        <End issue={issue} onMake={templates.length ? make : () => navigate("/templates")} />
+      </main>
+      <SiteFooter />
+    </div>
   );
 }

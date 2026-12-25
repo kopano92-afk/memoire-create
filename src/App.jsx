@@ -1,10 +1,12 @@
 import { Suspense, lazy } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Navigate, Routes, Route, useLocation } from 'react-router-dom';
 import ProtectedRoute from './components/ProtectedRoute';
 import ComingSoon from './components/ComingSoon';
 import useUserRole from './hooks/useUserRole';
 import CustomerChatWidget from './components/CustomerChatWidget';
 import ChunkErrorBoundary from './components/ChunkErrorBoundary';
+import BookLoader from './components/BookLoader';
+import { isPractice } from './utils/practice';
 
 // ---------------------------------------------------------
 // SYNCHRONOUS IMPORTS
@@ -70,12 +72,19 @@ function RoleRoute({ children, allow }) {
   return children;
 }
 
-// Simple fallback UI while a route chunk is downloading.
+// Shown while a page is downloading.
 const RouteLoader = () => (
-  <div style={{ padding: '100px 20px', textAlign: 'center', color: '#666' }}>
-    Loading page...
+  <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}>
+    <BookLoader text="Opening" />
   </div>
 );
+
+// `npm run practice` has no login page: you are already signed in, so go
+// straight on. The live site always shows the real sign-in page.
+function SkipSignIn() {
+  const from = useLocation().state?.from;
+  return <Navigate to={from?.pathname || '/templates'} state={from?.state} replace />;
+}
 
 export default function App() {
   // 1. MASTER SWITCH: Check if the site is set to LIVE in the .env file
@@ -98,7 +107,7 @@ export default function App() {
           <Routes>
             {/* Public Routes */}
             <Route path="/" element={<LandingPage />} />
-            <Route path="/auth" element={<Auth />} />
+            <Route path="/auth" element={isPractice ? <SkipSignIn /> : <Auth />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/privacy" element={<PrivacyPolicy />} /> {/* ── ADDED PRIVACY POLICY ── */}

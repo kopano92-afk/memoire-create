@@ -1,0 +1,1052 @@
+{
+"template_defaults/1": {
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F1-1783995260006.jpg?alt=media&token=7928de0a-0294-40af-87b0-648c6a2b100e",
+"photoBoxOverrides": {},
+"textStyles": {},
+"textValues": {},
+"photos": {}
+},
+"template_defaults/17": {
+"textValues": {},
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F17-1783995241345.jpg?alt=media&token=88b90d2e-cedf-4b74-9358-a14142570dda",
+"textStyles": {},
+"photos": {
+"p1-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F17%2Fp1-hero-1783604721051.jpg?alt=media&token=96bf3c6b-3959-4184-8565-72cb6b4de51d"
+},
+"photoBoxOverrides": {},
+"coverExtrasColor": "#000000"
+},
+"template_defaults/18": {
+"textValues": {},
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F18-1783995388240.jpg?alt=media&token=ad8b0013-6078-49d7-b4e6-35904c1503cb",
+"photos": {},
+"photoBoxOverrides": {},
+"textStyles": {}
+},
+"template_defaults/19": {
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F19-1783996288265.jpg?alt=media&token=b0cad95d-263e-457a-83f3-6bd45b87f65b",
+"textValues": {},
+"textStyles": {},
+"photos": {
+"ie1-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F19%2Fie1-hero-1783996293468.jpg?alt=media&token=23d9ebe3-0bd5-4fc8-8408-270dbe9251f8"
+},
+"photoBoxOverrides": {}
+},
+"template_defaults/20": {
+"photoBoxOverrides": {},
+"textStyles": {},
+"textValues": {},
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F20-1783995670134.jpg?alt=media&token=861ed17e-8041-44fb-8a70-24f1b169eb5c",
+"photos": {
+"fm1-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F20%2Ffm1-hero-1783995663252.jpg?alt=media&token=7dc450ea-fcac-43f7-afa2-ad5a25ad2162"
+}
+},
+"template_defaults/21": {
+"textValues": {},
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F21-1783995716159.jpg?alt=media&token=e94b3316-5519-4ba0-a5ec-0a9fd003dbac",
+"textStyles": {},
+"photoBoxOverrides": {},
+"photos": {
+"be1-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F21%2Fbe1-hero-1783995699129.jpg?alt=media&token=6ae88f1c-7aba-4bc2-81bf-03035ed42b87"
+}
+},
+"template_defaults/22": {
+"textStyles": {},
+"photoBoxOverrides": {},
+"textValues": {},
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F22-1783992884284.jpg?alt=media&token=728e6078-945e-48d4-b05c-84898f41ea89",
+"photos": {
+"bc1-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F22%2Fbc1-hero-1783992842296.jpg?alt=media&token=05da1874-0c88-410a-813a-11b32668d50a"
+}
+},
+"template_defaults/23": {
+"photoBoxOverrides": {},
+"textStyles": {},
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F23-1783995763341.jpg?alt=media&token=deca55c6-ec50-47a0-8a01-d7cb4666a9bb",
+"textValues": {},
+"photos": {
+"mf1-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F23%2Fmf1-hero-1783995758372.jpg?alt=media&token=7b62c2d6-eb07-4179-bb0f-bfed8c3cda76"
+}
+},
+"template_defaults/24": {
+"photos": {
+"sl1-cover-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F24%2Fsl1-cover-photo-1783996262045.jpg?alt=media&token=e1bacd91-1605-4c44-9985-03a75e49244f"
+},
+"photoBoxOverrides": {},
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F24-1783996255243.jpg?alt=media&token=40662fba-d599-4747-8d53-99316d6d0a64",
+"textStyles": {},
+"textValues": {}
+},
+"template_defaults/25": {
+"photos": {
+"fm2-1-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F25%2Ffm2-1-photo-1783995974297.jpg?alt=media&token=ed8223e7-275b-4ab2-bd1e-fa4a50a6b2a6"
+},
+"textValues": {},
+"photoBoxOverrides": {},
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F25-1783995913303.jpg?alt=media&token=6905d6a2-0f70-4b3c-b58b-c6edfd818d58",
+"textStyles": {}
+},
+"template_defaults/26": {
+"textStyles": {},
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F26-1783995936771.jpg?alt=media&token=cacb52b7-5da7-4267-adc2-7a9d128f667d",
+"textValues": {},
+"photoBoxOverrides": {},
+"photos": {
+"dd1-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F26%2Fdd1-photo-1783995947537.jpg?alt=media&token=cbe56703-01e1-44de-b16b-d62ab06dda88",
+"fm2-1-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F25%2Ffm2-1-photo-1783995926210.jpg?alt=media&token=d2c971b4-4690-42df-a33c-4f8df88fd96a"
+}
+},
+"template_defaults/27": {
+"photos": {
+"w-p3-photo2": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F27%2Fw-p3-photo2-1783802021674.jpg?alt=media&token=e5b53a9b-8cd5-4394-9a89-a18a902c097d",
+"w-p1-photoA": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F27%2Fw-p1-photoA-1783801946630.jpg?alt=media&token=ae5c2c38-190e-4a2f-b0d6-c9e703c8899e",
+"w-p2-photo3": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F27%2Fw-p2-photo3-1783801989064.jpg?alt=media&token=6a352aa8-58c4-4c06-8c97-510b42f1175a",
+"w-p3-photo6": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F27%2Fw-p3-photo6-1783802075015.jpg?alt=media&token=75969f79-45c5-438f-8f57-04de52d6dd29",
+"w-p2-photo1": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F27%2Fw-p2-photo1-1783801972376.jpg?alt=media&token=339a630e-06db-451e-bb40-21ff23c5146e",
+"w-p3-photo5": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F27%2Fw-p3-photo5-1783802044829.jpg?alt=media&token=a6ff4639-a98f-4959-adac-7f2ef2204f08",
+"w-p3-photo7": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F27%2Fw-p3-photo7-1783802060978.jpg?alt=media&token=61355e67-9a56-4d92-b3d8-a758ffb43e22",
+"w-p3-photo3": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F27%2Fw-p3-photo3-1783802034091.jpg?alt=media&token=45bf25ee-af76-4676-b59f-f464d9d7d9ed",
+"w-p1-photoB": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F27%2Fw-p1-photoB-1783801936379.jpg?alt=media&token=7c6245f1-8ec9-4a4e-9f84-6be97d7789bc",
+"w-p3-photo1": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F27%2Fw-p3-photo1-1783802084072.jpg?alt=media&token=ec93c150-2417-4fa3-b4a6-e68784b7027b",
+"w-p2-photo2": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F27%2Fw-p2-photo2-1783801982300.jpg?alt=media&token=c9d937a4-d3e1-4c27-8498-cee249e5b2f7",
+"w-p2-photo4": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F27%2Fw-p2-photo4-1783801994435.jpg?alt=media&token=21420377-6e69-4733-8bf8-2fb5c5da0b95"
+},
+"textValues": {},
+"photoBoxOverrides": {},
+"textStyles": {},
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F27-1783995171175.jpg?alt=media&token=86dae15e-c1df-4163-92cd-73daa6961cb5"
+},
+"template_defaults/28": {
+"photos": {
+"ap4-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F28%2Fap4-photo-1783990928478.jpg?alt=media&token=b5f76bf3-1e86-4c82-ba4a-f34c3217563a",
+"ap1-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F28%2Fap1-hero-1783990745502.jpg?alt=media&token=f1575747-685b-468e-9d69-93f1ce30ea21",
+"ap2-p1": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F28%2Fap2-p1-1786927195538.jpg?alt=media&token=d9999407-834e-4b58-bac2-dc5a99f62602",
+"ap3-left": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F28%2Fap3-left-1783990838850.jpg?alt=media&token=82c88b73-a89e-40e8-807c-c86ab5ca21c2",
+"ap7-bottom": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F28%2Fap7-bottom-1783991121362.jpg?alt=media&token=49aacc64-f788-4d03-a6a8-28444dcae068",
+"ap5-p1": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F28%2Fap5-p1-1783991017659.jpg?alt=media&token=351e32f0-29c1-4765-aa6e-4a6f7c15b201",
+"ap3-right": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F28%2Fap3-right-1783990882402.jpg?alt=media&token=81d52b02-8207-4d42-88ea-1e4fa76352a7",
+"ap2-p4": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F28%2Fap2-p4-1786927178560.jpg?alt=media&token=c66310b3-9ba1-42d9-be13-76b42ebefa2b",
+"ap6-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F28%2Fap6-photo-1783991090676.jpg?alt=media&token=06947a75-7b41-4775-a43f-1d16f16cb721",
+"ap7-top": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F28%2Fap7-top-1783991127357.jpg?alt=media&token=96f39b08-2503-4e28-a093-bf6097dccad4",
+"ap5-p4": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F28%2Fap5-p4-1783990967801.jpg?alt=media&token=57951dec-b540-4892-81b5-8f680d7fd999",
+"ap5-p3": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F28%2Fap5-p3-1783990977727.jpg?alt=media&token=f9797362-d2a6-4821-8f9f-82fa8d0c6bc7",
+"ap2-p3": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F28%2Fap2-p3-1786927210921.jpg?alt=media&token=065f5970-871b-43b5-874d-2fe250a8a335",
+"ap2-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F28%2Fap2-photo-1783990819250.jpg?alt=media&token=b7702482-9f7f-49ac-b9fc-107312d94a5f",
+"ap2-p2": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F28%2Fap2-p2-1786927521961.jpg?alt=media&token=a104a3fc-8b19-497e-8c63-a3a3ba1ebf8b",
+"ap5-p2": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F28%2Fap5-p2-1783991045191.jpg?alt=media&token=8bdb7210-f6d5-4800-802e-ba4606151c1f"
+},
+"textStyles": {},
+"textValues": {},
+"photoBoxOverrides": {},
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F28-1783995797135.jpg?alt=media&token=0e425bba-3f3f-432e-9a36-bf6880d59fe9"
+},
+"template_defaults/29": {
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F29-1783996230880.jpg?alt=media&token=ab3b70ce-dc2e-425c-9904-724e9e1c1545",
+"textStyles": {},
+"textValues": {},
+"photos": {
+"wl1-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F29%2Fwl1-hero-1783996224000.jpg?alt=media&token=6db5bc3e-a278-4673-9d3b-27f49de9af99"
+},
+"photoBoxOverrides": {}
+},
+"template_defaults/30": {
+"textValues": {
+"pc6-age": "22"
+},
+"photos": {
+"pc12-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F30%2Fpc12-photo-1787077978380.jpg?alt=media&token=7b730978-b4b3-46a2-9b1f-1dad4d40a714",
+"pc11-bg-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F30%2Fpc11-bg-photo-1787080050471.jpg?alt=media&token=cd7631a2-38ba-4ad6-b680-3e7cda2a4e1d",
+"pc9-p2": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F30%2Fpc9-p2-1787079936894.jpg?alt=media&token=13b67def-ff41-4b9b-9e6f-36f48a461c14",
+"pc9-p1": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F30%2Fpc9-p1-1787079933278.jpg?alt=media&token=71e9ccd3-1cd4-4cea-ad02-7345adee712f",
+"pc5-left": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F30%2Fpc5-left-1787080290281.jpg?alt=media&token=d1ba740e-a2cf-4ea7-b630-171ebbb93cee",
+"pc10-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F30%2Fpc10-photo-1787080019127.jpg?alt=media&token=63985112-c953-469d-a6de-d64384c7c97f",
+"pc3-p4": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F30%2Fpc3-p4-1787080090044.jpg?alt=media&token=0de9b3a7-23b4-405d-8a5f-c09739f8d327",
+"pc3-p2": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F30%2Fpc3-p2-1787080100472.jpg?alt=media&token=2be291ad-df9a-45f5-ab4e-2e69fe56b650",
+"pc9-p3": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F30%2Fpc9-p3-1787079996809.jpg?alt=media&token=922cc9f1-918e-4cdb-929a-f64d18e427bd",
+"pc5-right": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F30%2Fpc5-right-1787080297665.jpg?alt=media&token=131c699c-af31-45e9-8fc8-493502173d2b",
+"pc3-p3": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F30%2Fpc3-p3-1787080091764.jpg?alt=media&token=31bc7ee7-4efd-46e1-8bd4-3cc6e5df21c1",
+"pc6-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F30%2Fpc6-photo-1787078015751.jpg?alt=media&token=d008e5ff-8c96-4877-92f5-a09a0cd1c070",
+"pc3-p1": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F30%2Fpc3-p1-1787080087131.jpg?alt=media&token=70a4d4e0-1cc3-4876-81c7-d499b0be9fb9",
+"pc2-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F30%2Fpc2-photo-1787077612403.jpg?alt=media&token=5c413acb-3638-4f28-97cc-e1d44456ccf0",
+"pc7-d": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F30%2Fpc7-d-1787080311845.jpg?alt=media&token=752d2f79-0b9e-4c75-a952-92f964baa284",
+"pc1-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F30%2Fpc1-hero-1784134664107.jpg?alt=media&token=26a69938-ab6a-454c-8451-ac1e3d7f296f",
+"pc7-a": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F30%2Fpc7-a-1787080321934.jpg?alt=media&token=a4a14527-09a6-498c-b860-b26cd114ba01",
+"pc7-b": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F30%2Fpc7-b-1787080320380.jpg?alt=media&token=5f1fb1e1-fc25-4d27-ae76-964cdfd7617a",
+"pc4-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F30%2Fpc4-photo-1787077828192.jpg?alt=media&token=1bc58440-0027-40ef-ae73-c62f1bfb0221",
+"pc8-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F30%2Fpc8-photo-1787079923060.jpg?alt=media&token=379a8548-50f2-40c2-a3d1-571e8973ffb5",
+"pc7-c": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F30%2Fpc7-c-1787080315938.jpg?alt=media&token=94e1d838-97b8-429f-bdce-66e1fbea4eb6"
+},
+"textStyles": {},
+"coverExtrasColor": "#ffffff",
+"photoBoxOverrides": {},
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F30-1784134630438.jpg?alt=media&token=643c415e-a203-45e0-998d-2087815398b5"
+},
+"template_defaults/31": {
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F31-1784136651777.jpg?alt=media&token=e78dfc43-8627-4114-a494-a67a1d6a9dd8",
+"photos": {
+"ex1-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F31%2Fex1-hero-1784136665261.jpg?alt=media&token=19df6bf6-0b83-49eb-b575-2e16a7db8295"
+},
+"textStyles": {},
+"photoBoxOverrides": {},
+"textValues": {}
+},
+"template_defaults/32": {
+"textValues": {},
+"photoBoxOverrides": {},
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F32-1785006162959.jpg?alt=media&token=9bbcb77a-6a14-454e-ad72-0e3f5d16624b",
+"textStyles": {},
+"photos": {
+"sg2-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F32%2Fsg2-photo-1785006186708.jpg?alt=media&token=f7e38c5d-7d7d-475c-b39c-231237a612f5",
+"sg11-bg": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F32%2Fsg11-bg-1785007486070.jpg?alt=media&token=ea48876c-0311-4f5c-a242-3764b01eeedb",
+"sg10-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F32%2Fsg10-photo-1785007473096.jpg?alt=media&token=0ab00677-1cde-40a4-acaf-e5409c58dddb",
+"sg1-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F32%2Fsg1-hero-1785006167435.jpg?alt=media&token=28e5699b-d01a-41a0-b098-d9332a69ccea",
+"sg3-right": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F32%2Fsg3-right-1785006248004.jpg?alt=media&token=e6fa9c30-dbeb-4e5d-b1ad-020bec662e64",
+"sg9-p1": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F32%2Fsg9-p1-1785007149901.jpg?alt=media&token=141cf4ac-e3b4-4b24-8fea-70a35c44f46e",
+"sg7-p2": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F32%2Fsg7-p2-1785006858552.jpg?alt=media&token=d1838966-97b2-4072-b18a-45d2dd7b6227",
+"sg7-p4": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F32%2Fsg7-p4-1785007013514.jpg?alt=media&token=8daa479a-159e-4c10-879a-f0cfb80ac639",
+"sg9-p3": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F32%2Fsg9-p3-1785007250149.jpg?alt=media&token=e4d4004f-75f2-4183-976f-916e7f035eab",
+"sg12-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F32%2Fsg12-photo-1785006550275.jpg?alt=media&token=01c155f4-48f5-4207-a936-6ec3cdff6d5b",
+"sg6-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F32%2Fsg6-photo-1785006834467.jpg?alt=media&token=db2e12e6-ec2e-4305-868f-9f057fedd396",
+"sg9-p2": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F32%2Fsg9-p2-1785007180185.jpg?alt=media&token=d73cf345-df3a-4704-9afb-43403bcf6fe8",
+"sg4-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F32%2Fsg4-photo-1785006320652.jpg?alt=media&token=4dbd045f-fdf0-4656-a86c-69ef6dfb50fb",
+"sg5-p3": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F32%2Fsg5-p3-1785006514736.jpg?alt=media&token=9d4b3e76-c1f5-4ea1-bb71-28f4ec3c5db9",
+"sg5-p1": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F32%2Fsg5-p1-1785006505393.jpg?alt=media&token=9ca85581-1859-49b0-9e00-59ad4dff66d9",
+"sg5-p2": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F32%2Fsg5-p2-1785006534059.jpg?alt=media&token=2eaef2fd-baf8-4cc8-9eb0-85e444570cef",
+"sg7-p3": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F32%2Fsg7-p3-1785007008715.jpg?alt=media&token=4cb16e8e-030f-4386-8ecd-e2d10a82acf7",
+"sg8-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F32%2Fsg8-photo-1785007114142.jpg?alt=media&token=ea31c43c-9309-4c1b-8bf7-e61b0e842b55",
+"sg7-p1": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F32%2Fsg7-p1-1785006853469.jpg?alt=media&token=ed3ac851-3d55-47c4-88f6-e0ed85a2953b",
+"sg3-left": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F32%2Fsg3-left-1785006234129.jpg?alt=media&token=65ee7263-f7e5-4f50-88ad-05af738faec2"
+}
+},
+"template_defaults/35": {
+"photos": {
+"en1-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F35%2Fen1-hero-1785009829128.jpg?alt=media&token=f75924d6-3c23-46ee-a49d-705df97de84f"
+},
+"textStyles": {},
+"textValues": {},
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F35-1785009819696.jpg?alt=media&token=72bc0fac-36c7-422d-999f-76fb8474393f",
+"photoBoxOverrides": {}
+},
+"template_defaults/36": {
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F36-1785009716346.jpg?alt=media&token=5aca4c90-b295-4ea7-8436-73a3dac4ca87",
+"photoBoxOverrides": {},
+"textValues": {},
+"textStyles": {},
+"photos": {
+"fw1-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F36%2Ffw1-hero-1785009721552.jpg?alt=media&token=7cc7386e-e8d7-4c6c-ab79-7298ad176337"
+}
+},
+"template_defaults/37": {
+"photoBoxOverrides": {},
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F37-1785009647481.jpg?alt=media&token=dd497ed8-7668-4e55-b1ab-8bd6520039b3",
+"textValues": {},
+"photos": {
+"tg1-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F37%2Ftg1-hero-1785009652214.jpg?alt=media&token=099ac5d2-475d-4acb-a5a8-2f187b288ac1"
+},
+"textStyles": {}
+},
+"template_defaults/41": {
+"textStyles": {},
+"textValues": {
+"bm2-text": "MOMENTS",
+"bm7-center": "CHAPTER 27"
+},
+"photos": {
+"bm3-p4": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm3-p4-1787004525319.jpg?alt=media&token=fc326db0-74fc-4d55-936f-0ea127e2032b",
+"bm3-p2": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm3-p2-1787004631846.jpg?alt=media&token=8c8266dc-e128-4aeb-b794-8de2e3ee3165",
+"bm5-p1": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm5-p1-1787005010964.jpg?alt=media&token=f8beefd2-6d25-4930-98fe-583e7b722cb8",
+"bm7-top": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm7-top-1787005249550.jpg?alt=media&token=40942075-873a-4c30-8f59-7bca8d6b0aa5",
+"bm5-p2": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm5-p2-1787005040979.jpg?alt=media&token=4e25acf5-cf90-45a8-8adc-4c058ce38341",
+"bm8-r2c0": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm8-r2c0-1787005524303.jpg?alt=media&token=d0b1e9a6-c3a5-4aa5-815b-507b7b8aa11a",
+"bm5-p3": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm5-p3-1787004948773.jpg?alt=media&token=fdd94390-99c2-4403-9b19-d27e0d0bfcaa",
+"bm8-r1c0": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm8-r1c0-1787005544090.jpg?alt=media&token=f3a26d45-2399-4017-b40b-77582c31bc4d",
+"bm12-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm12-hero-1787004162494.jpg?alt=media&token=a1bb229b-7da0-4620-82cf-9fc4e6723480",
+"bm1-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm1-hero-1787004121719.jpg?alt=media&token=9449d8ef-caad-45c1-bbc2-c4569ba5a414",
+"bm3-p3": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm3-p3-1787004638487.jpg?alt=media&token=d3b0487e-51af-4885-8f47-8d753669a975",
+"bm10-side1": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm10-side1-1787005969994.jpg?alt=media&token=f4228bd8-04c6-4ffd-9f40-847f93759e6d",
+"bm8-r0c1": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm8-r0c1-1787005664041.jpg?alt=media&token=2d89159f-e6e1-41e5-85ad-5b4b7527ed71",
+"bm4-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm4-hero-1787004669598.jpg?alt=media&token=7628e52d-3a61-4afc-a6ee-4157d9c13664",
+"bm8-r2c1": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm8-r2c1-1787005534787.jpg?alt=media&token=68490074-ad8c-4dcb-88cd-7f59a30be3a7",
+"bm10-side2": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm10-side2-1787005919700.jpg?alt=media&token=9d980cc8-bc16-493b-b5a6-7158b457cba4",
+"bm2-p3": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm2-p3-1787004330550.jpg?alt=media&token=57bb946a-e01d-44ac-bf56-5ee05ce48938",
+"bm8-r0c0": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm8-r0c0-1787005406102.jpg?alt=media&token=bea59ead-7a1a-4664-8e27-f78ff7e54459",
+"bm11-bg-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm11-bg-photo-1787006013611.jpg?alt=media&token=c187def3-b5c2-45aa-8dc6-6e3b28d708b2",
+"bm6-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm6-hero-1787005150244.jpg?alt=media&token=7d756603-fdfa-4eb2-8b86-362a236cb079",
+"bm9-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm9-photo-1787005695273.jpg?alt=media&token=b6e91bf3-7d8b-4a09-8cea-2fcc1a16b91b",
+"bm7-bot": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm7-bot-1787005370638.jpg?alt=media&token=d398b364-14b4-4246-9470-2028cdd8f561",
+"bm10-main": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm10-main-1787005910121.jpg?alt=media&token=d29ef831-9c4f-4786-9cc9-742a1c6de0c9",
+"bm2-p2": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm2-p2-1787004213618.jpg?alt=media&token=c1653ab8-0efb-4265-9d0e-a0eec54a19b3",
+"bm2-p1": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm2-p1-1787004278007.jpg?alt=media&token=60cfcdab-d8ae-4a79-8748-fca4fd3d42a7",
+"bm8-r1c1": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm8-r1c1-1787005421626.jpg?alt=media&token=49dd1f9e-45d5-4dcd-8ffc-4bac1bc86a28",
+"bm3-p1": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F41%2Fbm3-p1-1787004462704.jpg?alt=media&token=78e4e2c2-d34c-4cbc-b69e-1bf7ddfe40a0"
+},
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F41-1787004180138.jpg?alt=media&token=025514cd-4dd2-4fc8-9594-7d46f486c079",
+"photoBoxOverrides": {}
+},
+"template_defaults/42": {
+"textValues": {},
+"textStyles": {},
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F42-1785009608065.jpg?alt=media&token=70badf1c-f59e-4a1a-adf3-258bb2fe9433",
+"photos": {
+"vg1-hero-top": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F42%2Fvg1-hero-top-1785009514556.jpg?alt=media&token=dab595eb-9452-447f-ba1c-2fa37131a1b5",
+"vg1-hero-bot": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F42%2Fvg1-hero-bot-1785009569063.jpg?alt=media&token=6c12416e-fe82-480c-ac80-8f50db074b31"
+},
+"photoBoxOverrides": {}
+},
+"template_defaults/43": {
+"photos": {
+"so5-detail": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F43%2Fso5-detail-1787092104212.jpg?alt=media&token=ef0d564d-b3ef-4c5f-b4da-78c45c0520ae",
+"vg9-p2": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F43%2Fvg9-p2-1787092467740.jpg?alt=media&token=c4ccb6f4-0d5d-4604-8e91-18e4ca285d07",
+"so6-d2": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F43%2Fso6-d2-1787092396093.jpg?alt=media&token=26138a03-797d-4ba1-8b85-ee9415e5d850",
+"so4-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F43%2Fso4-hero-1787092067568.jpg?alt=media&token=181ac6fd-08a2-4950-a30b-d4e39b10b7ba",
+"so6-d1": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F43%2Fso6-d1-1787092312669.jpg?alt=media&token=2e7378c4-b9b5-4029-9366-9de3c31af247",
+"so9-p4": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F43%2Fso9-p4-1787092465558.jpg?alt=media&token=5e22f263-8e7d-4bff-ad8d-0d0e24b35c33",
+"so1-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F43%2Fso1-hero-1787091917695.jpg?alt=media&token=55727a4f-fef1-4223-84ac-6a45cff18c84",
+"so3-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F43%2Fso3-hero-1787092045350.jpg?alt=media&token=1ce16f70-2c12-4f72-b90e-93b0005c4e9b",
+"so7-p1": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F43%2Fso7-p1-1787092424576.jpg?alt=media&token=f3aeb054-c76a-460d-bb43-023771121fe1",
+"so10-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F43%2Fso10-photo-1787092270965.jpg?alt=media&token=a1133adf-e18f-4feb-ad5f-ee83bc258cda",
+"so2-top": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F43%2Fso2-top-1787091976137.jpg?alt=media&token=fd0e26e5-2c9c-43f0-b4a8-3c46de9de20c",
+"so7-p2": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F43%2Fso7-p2-1787092429854.jpg?alt=media&token=9593f2fe-7c1e-4903-b093-94e688f8d66d",
+"so11-bg-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F43%2Fso11-bg-photo-1787092566651.jpg?alt=media&token=d9752eb6-aca3-4f68-9f41-4c7e540cbbe7",
+"so9-p3": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F43%2Fso9-p3-1787092470503.jpg?alt=media&token=94e3fed7-8a56-46a1-852f-ba658a39ee23",
+"so7-p3": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F43%2Fso7-p3-1787092413091.jpg?alt=media&token=e6b83a5c-3e92-47e6-a838-dfa00ced0c69",
+"so8-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F43%2Fso8-hero-1787092132608.jpg?alt=media&token=549b959a-bb41-4f26-8d88-24c7399cfc20",
+"so5-bot": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F43%2Fso5-bot-1787092294621.jpg?alt=media&token=5a42d3ee-f974-4e09-8b1f-abf06898d62d",
+"so2-detail": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F43%2Fso2-detail-1787092010282.jpg?alt=media&token=3bd0618f-73f5-4d87-85a5-f136f513b518",
+"so9-p5": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F43%2Fso9-p5-1787092548802.jpg?alt=media&token=b9f26579-0f5e-4e3c-8956-f4091b666e1a",
+"so9-p1": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F43%2Fso9-p1-1787092463679.jpg?alt=media&token=e0902d80-3e41-42cd-a682-a2c8bf099b45",
+"so12-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F43%2Fso12-photo-1787092328185.jpg?alt=media&token=e4dad48b-dc9a-48ca-b8c5-1b381ac51378",
+"so6-d3": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F43%2Fso6-d3-1787092388407.jpg?alt=media&token=89dfccb9-f491-4473-b55e-59e40d1eb67d"
+},
+"textValues": {},
+"coverExtrasColor": "#000000",
+"photoBoxOverrides": {},
+"textStyles": {},
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F43-1787091940089.jpg?alt=media&token=2dc3568e-9f79-4074-ba76-afe83e8d63c2"
+},
+"template_defaults/45": {
+"textStyles": {},
+"textValues": {},
+"photos": {
+"tgr9-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F45%2Ftgr9-hero-1787093930272.jpg?alt=media&token=679091c2-02a7-4cbf-880b-6c21810fa472",
+"tgr4-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F45%2Ftgr4-hero-1787093752150.jpg?alt=media&token=f8bb899e-7c15-4e83-b263-bad145848195",
+"tgr6-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F45%2Ftgr6-hero-1787093811592.jpg?alt=media&token=2142a7b9-b880-49af-84c2-45643e0f05dc",
+"tgr1-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F45%2Ftgr1-hero-1787093676281.jpg?alt=media&token=a40f1289-63fa-4fc6-a49f-ca865cd95889",
+"tgr3-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F45%2Ftgr3-hero-1787093727380.jpg?alt=media&token=4d331bd2-2a84-448b-8412-09592e2fda9c",
+"tgr12-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F45%2Ftgr12-hero-1787093987415.jpg?alt=media&token=dd89ac5b-19ee-42f1-b55a-436f399c6cdf",
+"tgr2-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F45%2Ftgr2-hero-1787093695789.jpg?alt=media&token=9c4e379c-94e1-4801-8303-f3c4e7cb0a58",
+"tgr7-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F45%2Ftgr7-hero-1787093837106.jpg?alt=media&token=96dc4461-fcd2-46ee-8e04-d2a9a7a9d091",
+"tgr5-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F45%2Ftgr5-hero-1787093774164.jpg?alt=media&token=74b01704-dfbe-4dcb-9eb6-d5144c96eda4",
+"tgr11-bg-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F45%2Ftgr11-bg-photo-1787094154335.jpg?alt=media&token=3e202429-481c-4bde-95fe-f09569215e7c",
+"tgr8-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F45%2Ftgr8-hero-1787093880284.jpg?alt=media&token=8e9380e5-a9d2-4558-be81-37c5eebe781a"
+},
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F45-1787094427233.jpg?alt=media&token=1ad19c43-a0f4-45f1-9edb-8f85eb00cfcd",
+"photoBoxOverrides": {},
+"coverExtrasColor": "#ffffff"
+},
+"template_defaults/46": {
+"photoBoxOverrides": {},
+"photos": {
+"gz7-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F46%2Fgz7-hero-1788467677460.jpg?alt=media&token=cb1ed16d-9626-428a-a159-5626ac194415",
+"gz2-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F46%2Fgz2-hero-1788480895711.jpg?alt=media&token=06e84788-c914-430d-864e-4c0bedb7409d",
+"gz9-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F46%2Fgz9-hero-1788480883899.jpg?alt=media&token=531c36f0-8c4f-4f9f-86d7-c24e049689aa",
+"gz10-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F46%2Fgz10-hero-1788474327988.jpg?alt=media&token=4e982360-4482-4e14-8c7b-a4d161a57889",
+"gz11-bg-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F46%2Fgz11-bg-photo-1788474343226.jpg?alt=media&token=846f1b77-7248-4b48-ac4e-727500c113c9",
+"gz3-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F46%2Fgz3-hero-1788474287129.jpg?alt=media&token=6a014a77-784d-4a9a-9230-e455a544bde8",
+"gz5-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F46%2Fgz5-hero-1788480657637.jpg?alt=media&token=57ebfd43-8932-4b2d-86e9-3b34c57d2095",
+"gz6-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F46%2Fgz6-hero-1788480684369.jpg?alt=media&token=80399e33-d5bb-4ec7-bc2c-e2712c88e1f0",
+"gz12-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F46%2Fgz12-hero-1788474337576.jpg?alt=media&token=ce2f2226-6224-4c75-9915-1d09f16babae",
+"gz4-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F46%2Fgz4-hero-1788474253028.jpg?alt=media&token=4cedd548-eac1-45e1-8b25-6aff21b02e76",
+"gz8-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F46%2Fgz8-hero-1788480729996.jpg?alt=media&token=3089b63a-fb8e-4473-8346-ba3f5da7c640",
+"gz1-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F46%2Fgz1-hero-1788474226889.jpg?alt=media&token=f0774a14-d886-4ed1-96f1-80b2749658f9"
+},
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F46-1788481221877.jpg?alt=media&token=e44128f6-c3e9-4d67-8fe3-b54cdec06785",
+"textStyles": {},
+"coverExtrasColor": "#000000",
+"textValues": {}
+},
+"template_defaults/52": {
+"textValues": {
+"tv11-qr1-label": "",
+"tv11-qr2-label": ""
+},
+"coverExtrasColor": "#000000",
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F52-1788462479461.jpg?alt=media&token=16cb0cd6-69cd-4b52-9b6c-c5ea4f7e2467",
+"textStyles": {},
+"photos": {
+"tv3-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F52%2Ftv3-hero-1788461725701.jpg?alt=media&token=5ea73673-44cd-4ffb-9912-d1e63ba78248",
+"tv5-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F52%2Ftv5-hero-1788461799702.jpg?alt=media&token=7197e4ea-ead3-49bc-bc7b-3c41a65fcedc",
+"tv9-p2": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F52%2Ftv9-p2-1788461967477.jpg?alt=media&token=aef783cd-9deb-4d8c-99ab-89ef9a6bc322",
+"tv9-p1": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F52%2Ftv9-p1-1788461958929.jpg?alt=media&token=c30af42f-4b42-4f88-a308-31cd0a2e6672",
+"tv8-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F52%2Ftv8-hero-1788461938623.jpg?alt=media&token=2d3ad8de-8a5e-41c9-8d84-8f6beaa2b045",
+"tv10-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F52%2Ftv10-hero-1788462016759.jpg?alt=media&token=b6e5b608-37d0-4332-b4d6-048ea3f36cd6",
+"tv7-p4": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F52%2Ftv7-p4-1788461875180.jpg?alt=media&token=7c58bb76-858b-490e-a20a-d8656468685f",
+"tv2-p2": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F52%2Ftv2-p2-1788461696632.jpg?alt=media&token=7e3e8bbd-708b-41c2-90f5-7ea934afb4da",
+"tv9-p3": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F52%2Ftv9-p3-1788461976577.jpg?alt=media&token=b1bb86d8-fd0b-4759-9bac-6c3132738061",
+"tv6-circle": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F52%2Ftv6-circle-1788461844831.jpg?alt=media&token=6712ad1b-4b93-4eff-8285-c165e73be3d2",
+"tv1-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F52%2Ftv1-hero-1788461549321.jpg?alt=media&token=2eb793a1-4bb5-453c-bcaa-026238f6beea",
+"tv12-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F52%2Ftv12-hero-1788461610724.jpg?alt=media&token=efe978be-846d-4d52-9f8a-2e2c587158f5",
+"tv7-p2": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F52%2Ftv7-p2-1788461887842.jpg?alt=media&token=a4b60f83-5132-43a7-a4d5-57428a8cd325",
+"tv7-p1": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F52%2Ftv7-p1-1788461865207.jpg?alt=media&token=c6e7e0ac-105f-4bd2-b9d0-3c31616e959d",
+"tv11-bg-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F52%2Ftv11-bg-photo-1788462074429.jpg?alt=media&token=3857fb18-0bb3-4f34-a5bc-250316d68d80",
+"tv7-p3": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F52%2Ftv7-p3-1788461880611.jpg?alt=media&token=50705aa7-6852-43b3-9bc1-f713d972055f",
+"tv4-left": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F52%2Ftv4-left-1788461756692.jpg?alt=media&token=a1d700d1-635c-45b3-ba62-f0640e8b3e63",
+"tv2-p1": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F52%2Ftv2-p1-1788461671791.jpg?alt=media&token=f30892c2-4c10-407e-a3ff-7dfa6ffd9693",
+"tv4-right": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F52%2Ftv4-right-1788461762453.jpg?alt=media&token=8098c9a3-8f2b-4771-9f4c-8ab48fb70925"
+},
+"photoBoxOverrides": {}
+},
+"template_defaults/58": {
+"textValues": {},
+"textStyles": {},
+"photos": {
+"tcc5-p2": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F58%2Ftcc5-p2-1787027999609.jpg?alt=media&token=8e65e184-e4b8-4843-86ea-278ee107e300",
+"tcc7-bot": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F58%2Ftcc7-bot-1787028218108.jpg?alt=media&token=fd5d0d8e-e552-4f45-9c00-63b5c4baf03b",
+"tcc9-s2": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F58%2Ftcc9-s2-1787028319428.jpg?alt=media&token=10bfdf37-2ce9-42df-9813-fa69abe5048f",
+"tcc3-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F58%2Ftcc3-hero-1787027855939.jpg?alt=media&token=7147fec5-6b31-4992-acc7-6731736ab3c6",
+"tcc2-g4": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F58%2Ftcc2-g4-1787027501932.jpg?alt=media&token=a4c4bf0c-81a5-4c96-b628-6984236504a8",
+"tcc1-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F58%2Ftcc1-hero-1787027346265.jpg?alt=media&token=4f6905cc-09f9-4ee9-a968-ac766592fbb0",
+"tcc12-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F58%2Ftcc12-hero-1787028583106.jpg?alt=media&token=0d957c4a-2381-4ea9-9333-b05da7f5f02f",
+"tcc2-g1": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F58%2Ftcc2-g1-1787027793216.jpg?alt=media&token=ab5e2157-7281-40b2-ae18-d2e63bfebf5c",
+"tcc9-s1": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F58%2Ftcc9-s1-1787028306719.jpg?alt=media&token=4f4ee958-6fab-4259-8f6e-a828ca736824",
+"tcc2-g2": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F58%2Ftcc2-g2-1787027803687.jpg?alt=media&token=6cd1c20f-1a1b-4333-852f-8cb6e5c5a1a2",
+"tcc10-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F58%2Ftcc10-hero-1787028454222.jpg?alt=media&token=6e7f7e61-046a-4993-b126-116f874e3741",
+"tcc9-s3": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F58%2Ftcc9-s3-1787028297865.jpg?alt=media&token=779c992e-705b-4d4a-8933-f52c0108f17e",
+"tcc11-bg-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F58%2Ftcc11-bg-photo-1787028522392.jpg?alt=media&token=63dcd53c-d6e0-4c6a-aec1-a0f8816a7ca9",
+"tcc2-g3": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F58%2Ftcc2-g3-1787027491546.jpg?alt=media&token=638f4a60-3909-4e51-b93b-6a5e92faf0bd",
+"tcc4-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F58%2Ftcc4-hero-1787027967254.jpg?alt=media&token=a93e6eff-3cd6-41c6-bff4-a5fe40a636c8",
+"tcc7-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F58%2Ftcc7-hero-1787028143569.jpg?alt=media&token=3db0cae9-3ea6-43e8-9ffc-f57f5143a1d7",
+"tcc5-p1": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F58%2Ftcc5-p1-1787028017673.jpg?alt=media&token=246b6eba-0524-4b40-b290-6833e96f6469",
+"tcc6-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F58%2Ftcc6-hero-1787028095636.jpg?alt=media&token=4568afa4-564e-4172-9a2e-93615479ec21",
+"tcc8-left": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F58%2Ftcc8-left-1787028256231.jpg?alt=media&token=401faa31-26e0-4074-8033-87042b834709"
+},
+"coverExtrasColor": "#000000",
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F58-1787027467322.jpg?alt=media&token=03951a03-1f42-49be-bf63-29c906d5ae05",
+"photoBoxOverrides": {}
+},
+"template_defaults/60": {
+"textStyles": {},
+"coverExtrasColor": "#000000",
+"textValues": {
+"tf2-caption": "",
+"tf9-caption": "Wouldn't trade this for anything."
+},
+"coverImageUrl": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-covers%2F60-1787025462419.jpg?alt=media&token=9b96193d-1abc-4f56-8929-433e97918dff",
+"photoBoxOverrides": {},
+"photos": {
+"tf5-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F60%2Ftf5-hero-1787025735881.jpg?alt=media&token=28c7696d-25d9-47cd-9ec9-32c0de09667f",
+"tf8-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F60%2Ftf8-hero-1787025700091.jpg?alt=media&token=4791252c-01f1-43d4-bec8-205d6dad1d83",
+"tf10-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F60%2Ftf10-hero-1787026014459.jpg?alt=media&token=fa8dce8e-45bf-4ecd-be09-c3578fd5216b",
+"tf11-bg-photo": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F60%2Ftf11-bg-photo-1787026024764.jpg?alt=media&token=2e22c9d0-4c9c-437f-8a55-8be44ee08acc",
+"tf12-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F60%2Ftf12-hero-1787026076651.jpg?alt=media&token=c8fafb87-3d93-4ab0-9a08-6e4fa88f4a9b",
+"tf1-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F60%2Ftf1-hero-1787025370389.jpg?alt=media&token=a6176b66-4bfb-4ef3-966b-e4d28b676cc3",
+"tf6-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F60%2Ftf6-hero-1787025874933.jpg?alt=media&token=5fd6a874-3454-4ee7-9bee-c84a04f914c6",
+"tf9-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F60%2Ftf9-hero-1787025989339.jpg?alt=media&token=49d406f7-4137-48f3-8107-171e13c5a31c",
+"tf4-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F60%2Ftf4-hero-1787025665781.jpg?alt=media&token=5e274930-1ab9-417d-b778-4ef4c14ff127",
+"tf2-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F60%2Ftf2-hero-1787025394762.jpg?alt=media&token=8803835f-33bf-449e-aa32-0da0c64c0395",
+"tf3-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F60%2Ftf3-hero-1787025580444.jpg?alt=media&token=4d36dc13-4cb7-4dde-93a6-ad388a45601b",
+"tf7-hero": "https://firebasestorage.googleapis.com/v0/b/memoire-de221.firebasestorage.app/o/template-defaults%2F60%2Ftf7-hero-1787025688883.jpg?alt=media&token=ef8c6e5d-f1a8-4691-82cc-c11b55a55737"
+}
+},
+"settings/pricing": {
+"deliveryPrices": {
+"door_to_door_economy": 120,
+"courier_guy_locker": 60,
+"pargo": 60,
+"paxi": 60,
+"door_to_door_express": 200
+},
+"standardPrices": {
+"12": 299,
+"24": 489
+}
+},
+"settings/discounts": {
+"24": {
+"active": false,
+"type": "percentage",
+"value": 0
+},
+"12": {
+"value": 0,
+"active": true,
+"type": "flat"
+}
+},
+"template_availability/1": {
+"pageCounts": {
+"24": {
+"reason": "Coming soon",
+"available": false
+},
+"12": {
+"reason": "",
+"available": true
+}
+}
+},
+"template_availability/17": {
+"pageCounts": {
+"12": {
+"available": true,
+"reason": ""
+},
+"24": {
+"available": false,
+"reason": "Coming soon"
+}
+}
+},
+"template_availability/18": {
+"pageCounts": {
+"24": {
+"reason": "Coming soon",
+"available": false
+},
+"12": {
+"available": true,
+"reason": ""
+}
+}
+},
+"template_availability/19": {
+"pageCounts": {
+"24": {
+"available": false,
+"reason": "Coming soon"
+},
+"12": {
+"reason": "",
+"available": true
+}
+}
+},
+"template_availability/20": {
+"pageCounts": {
+"12": {
+"reason": "",
+"available": true
+},
+"24": {
+"reason": "Coming soon",
+"available": false
+}
+}
+},
+"template_availability/21": {
+"pageCounts": {
+"24": {
+"available": false,
+"reason": "Coming soon"
+},
+"12": {
+"available": true,
+"reason": ""
+}
+}
+},
+"template_availability/22": {
+"pageCounts": {
+"12": {
+"available": true,
+"reason": ""
+},
+"24": {
+"reason": "Coming soon",
+"available": false
+}
+}
+},
+"template_availability/23": {
+"pageCounts": {
+"12": {
+"available": true,
+"reason": ""
+},
+"24": {
+"available": false,
+"reason": "Coming soon"
+}
+}
+},
+"template_availability/24": {
+"pageCounts": {
+"12": {
+"reason": "",
+"available": true
+},
+"24": {
+"available": false,
+"reason": "Coming soon"
+}
+}
+},
+"template_availability/25": {
+"pageCounts": {
+"24": {
+"reason": "Coming soon",
+"available": false
+},
+"12": {
+"reason": "",
+"available": true
+}
+}
+},
+"template_availability/26": {
+"pageCounts": {
+"12": {
+"available": true,
+"reason": ""
+},
+"24": {
+"available": false,
+"reason": "Coming soon"
+}
+}
+},
+"template_availability/27": {
+"pageCounts": {
+"24": {
+"available": false,
+"reason": "Coming soon"
+},
+"12": {
+"available": true,
+"reason": ""
+}
+}
+},
+"template_availability/28": {
+"pageCounts": {
+"24": {
+"reason": "Coming soon",
+"available": false
+},
+"12": {
+"reason": "",
+"available": true
+}
+}
+},
+"template_availability/29": {
+"pageCounts": {
+"24": {
+"available": false,
+"reason": "Coming soon"
+},
+"12": {
+"reason": "",
+"available": true
+}
+}
+},
+"template_availability/30": {
+"pageCounts": {
+"24": {
+"reason": "Coming soon",
+"available": false
+},
+"12": {
+"reason": "",
+"available": true
+}
+}
+},
+"template_availability/31": {
+"pageCounts": {
+"24": {
+"available": false,
+"reason": "Coming soon"
+},
+"12": {
+"available": true,
+"reason": ""
+}
+}
+},
+"template_availability/32": {
+"pageCounts": {
+"24": {
+"reason": "Coming soon",
+"available": false
+},
+"12": {
+"reason": "",
+"available": true
+}
+}
+},
+"template_availability/33": {
+"pageCounts": {
+"24": {
+"available": false,
+"reason": "Coming soon"
+},
+"12": {
+"reason": "",
+"available": true
+}
+}
+},
+"template_availability/34": {
+"pageCounts": {
+"12": {
+"available": true,
+"reason": ""
+},
+"24": {
+"available": false,
+"reason": "Coming soon"
+}
+}
+},
+"template_availability/35": {
+"pageCounts": {
+"24": {
+"available": false,
+"reason": "Coming soon"
+},
+"12": {
+"reason": "",
+"available": true
+}
+}
+},
+"template_availability/36": {
+"pageCounts": {
+"12": {
+"reason": "",
+"available": true
+},
+"24": {
+"reason": "Coming soon",
+"available": false
+}
+}
+},
+"template_availability/37": {
+"pageCounts": {
+"24": {
+"reason": "Coming soon",
+"available": false
+},
+"12": {
+"reason": "",
+"available": true
+}
+}
+},
+"template_availability/38": {
+"pageCounts": {
+"12": {
+"reason": "",
+"available": true
+},
+"24": {
+"available": false,
+"reason": "Coming soon"
+}
+}
+},
+"template_availability/39": {
+"pageCounts": {
+"12": {
+"available": true,
+"reason": ""
+},
+"24": {
+"reason": "Coming soon",
+"available": false
+}
+}
+},
+"template_availability/40": {
+"pageCounts": {
+"24": {
+"reason": "Coming soon",
+"available": false
+},
+"12": {
+"reason": "",
+"available": true
+}
+}
+},
+"template_availability/41": {
+"pageCounts": {
+"12": {
+"available": true,
+"reason": ""
+},
+"24": {
+"available": false,
+"reason": "Coming soon"
+}
+}
+},
+"template_availability/42": {
+"pageCounts": {
+"24": {
+"reason": "Coming soon",
+"available": false
+},
+"12": {
+"reason": "",
+"available": true
+}
+}
+},
+"template_availability/43": {
+"pageCounts": {
+"12": {
+"available": true,
+"reason": ""
+},
+"24": {
+"available": false,
+"reason": "Coming soon"
+}
+}
+},
+"template_availability/44": {
+"pageCounts": {
+"12": {
+"available": true,
+"reason": ""
+},
+"24": {
+"available": false,
+"reason": "Coming soon"
+}
+}
+},
+"template_availability/45": {
+"pageCounts": {
+"24": {
+"reason": "Coming soon",
+"available": false
+},
+"12": {
+"available": true,
+"reason": ""
+}
+}
+},
+"template_availability/46": {
+"pageCounts": {
+"24": {
+"available": false,
+"reason": "Coming soon"
+},
+"12": {
+"reason": "",
+"available": true
+}
+}
+},
+"template_availability/47": {
+"pageCounts": {
+"12": {
+"reason": "",
+"available": true
+},
+"24": {
+"available": false,
+"reason": "Coming soon"
+}
+}
+},
+"template_availability/48": {
+"pageCounts": {
+"24": {
+"reason": "Coming soon",
+"available": false
+},
+"12": {
+"reason": "",
+"available": true
+}
+}
+},
+"template_availability/49": {
+"pageCounts": {
+"12": {
+"reason": "",
+"available": true
+},
+"24": {
+"available": false,
+"reason": "Coming soon"
+}
+}
+},
+"template_availability/50": {
+"pageCounts": {
+"12": {
+"available": true,
+"reason": ""
+},
+"24": {
+"available": false,
+"reason": "Coming soon"
+}
+}
+},
+"template_availability/51": {
+"pageCounts": {
+"12": {
+"available": true,
+"reason": ""
+},
+"24": {
+"available": false,
+"reason": "Coming soon"
+}
+}
+},
+"template_availability/52": {
+"pageCounts": {
+"12": {
+"reason": "",
+"available": true
+},
+"24": {
+"available": false,
+"reason": "Coming soon"
+}
+}
+},
+"template_availability/53": {
+"pageCounts": {
+"24": {
+"reason": "Coming soon",
+"available": false
+},
+"12": {
+"reason": "",
+"available": true
+}
+}
+},
+"template_availability/54": {
+"pageCounts": {
+"24": {
+"reason": "Coming soon",
+"available": false
+},
+"12": {
+"available": true,
+"reason": ""
+}
+}
+},
+"template_availability/55": {
+"pageCounts": {
+"12": {
+"reason": "",
+"available": true
+},
+"24": {
+"available": false,
+"reason": "Coming soon"
+}
+}
+},
+"template_availability/56": {
+"pageCounts": {
+"24": {
+"available": false,
+"reason": "Coming soon"
+},
+"12": {
+"available": true,
+"reason": ""
+}
+}
+},
+"template_availability/57": {
+"pageCounts": {
+"24": {
+"reason": "Coming soon",
+"available": false
+},
+"12": {
+"available": true,
+"reason": ""
+}
+}
+},
+"template_availability/58": {
+"pageCounts": {
+"24": {
+"available": false,
+"reason": "Coming soon"
+},
+"12": {
+"available": true,
+"reason": ""
+}
+}
+},
+"template_availability/59": {
+"pageCounts": {
+"12": {
+"reason": "",
+"available": true
+},
+"24": {
+"reason": "Coming soon",
+"available": false
+}
+}
+},
+"template_availability/60": {
+"pageCounts": {
+"24": {
+"reason": "Coming soon",
+"available": false
+},
+"12": {
+"reason": "",
+"available": true
+}
+}
+},
+"template_availability/61": {
+"pageCounts": {
+"12": {
+"reason": "",
+"available": true
+},
+"24": {
+"reason": "Coming soon",
+"available": false
+}
+}
+},
+"template_availability/62": {
+"pageCounts": {
+"24": {
+"reason": "Coming soon",
+"available": false
+},
+"12": {
+"available": true,
+"reason": ""
+}
+}
+},
+"template_availability/63": {
+"pageCounts": {
+"12": {
+"available": true,
+"reason": ""
+},
+"24": {
+"reason": "Coming soon",
+"available": false
+}
+}
+}
+}

@@ -108,6 +108,7 @@ export default defineConfig({
     alias: ["app", "auth", "firestore", "functions", "storage"].map((m) => ({ find: `firebase/${m}`, replacement: here(`./client/${m}.js`) })),
   },
   define: {
+    "import.meta.env.VITE_PRACTICE": '"true"', // no login page
     "import.meta.env.VITE_IS_LIVE": '"true"',
     "import.meta.env.VITE_FIREBASE_API_KEY": '"practice"',
     "import.meta.env.VITE_FIREBASE_PROJECT_ID": '"practice"',

@@ -9,9 +9,11 @@ const DB_FILE = path.join(DIR, "data.json");
 const FILES = path.join(DIR, "files");
 fs.mkdirSync(FILES, { recursive: true });
 
+// The shop's public template photos, prices and stock, copied on 24 December 2026.
+const SHOP = require("./shop.json");
 const START = { "users/demo": { email: "you@practice.local", fullName: "Practice Customer", roles: ["owner"] } };
 let docs;
-try { docs = JSON.parse(fs.readFileSync(DB_FILE, "utf8")); } catch { docs = { ...START }; }
+try { docs = { ...SHOP, ...JSON.parse(fs.readFileSync(DB_FILE, "utf8")) }; } catch { docs = { ...SHOP, ...START }; }
 
 let timer = null;
 const save = () => {
