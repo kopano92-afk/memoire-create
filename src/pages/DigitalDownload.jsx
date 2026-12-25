@@ -11,7 +11,6 @@ import { useMixOverrides } from "../hooks/useTemplateSetups";
 import { getDesign } from "../magazine/design";
 import { showsScanPage } from "../magazine/scan";
 import SiteNav from "../design/SiteNav";
-import { lookVars } from "../design/looks";
 import { BookLoaderOverlay } from "../components/BookLoader";
 import "./simple.css";
 
@@ -277,7 +276,7 @@ export default function DigitalDownload() {
     <div className="digital-root">
       <style>{css}</style>
       
-      <div className="mc sp no-print" style={lookVars(data.category)}>
+      <div className="mc sp no-print">
         <SiteNav />
         <header className="sp-head">
           <h1 className="mc-h mc-h1">Your magazine, to keep</h1>

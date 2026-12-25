@@ -11,7 +11,7 @@ const SAVED = { idle: "Saved", saving: "Saving…", saved: "Saved", error: "Not 
 export function EditorBar({ name, status, canPreview, onPreview, onOrder, ordering }) {
   return (
     <header className="ed-bar">
-      <Link className="mc-round" to="/templates" aria-label="Back to designs"><ArrowLeft size={22} strokeWidth={3} /></Link>
+      <Link className="mc-round" to="/templates" aria-label="Back to designs"><ArrowLeft size={22} strokeWidth={1.75} /></Link>
       <div className="ed-name">
         <b className="mc-h">{name}</b>
         <span className={status === "error" ? "mc-bad" : ""} role="status">{SAVED[status]}</span>
@@ -34,7 +34,7 @@ export function EditorTools({ onMaker, trayOpen, onTray, trayCount, onFriends, f
     <nav className="ed-tools" aria-label="Tools">
       {tools.map(([label, Icon, run, count, pressed]) => (
         <button key={label} type="button" aria-pressed={pressed} onClick={run}>
-          <Icon size={24} strokeWidth={2.2} />
+          <Icon size={24} strokeWidth={1.75} />
           <span>{label}</span>
           {count > 0 && <i aria-label={`${count} waiting`}>{count}</i>}
         </button>
@@ -60,7 +60,7 @@ export function PageStrip({ page, total, onChange, view, renderPage, width, heig
   }, [page]);
   return (
     <div className="ed-strip">
-      <button type="button" className="mc-round" disabled={page <= 0} onClick={() => onChange(page - 1)} aria-label="Previous page"><ChevronLeft size={22} strokeWidth={3} /></button>
+      <button type="button" className="mc-round" disabled={page <= 0} onClick={() => onChange(page - 1)} aria-label="Previous page"><ChevronLeft size={22} strokeWidth={1.75} /></button>
       <ol ref={strip}>
         {Array.from({ length: total }).map((_, i) => (
           <li key={i}>
@@ -70,7 +70,7 @@ export function PageStrip({ page, total, onChange, view, renderPage, width, heig
           </li>
         ))}
       </ol>
-      <button type="button" className="mc-round" disabled={page >= total - 1} onClick={() => onChange(page + 1)} aria-label="Next page"><ChevronRight size={22} strokeWidth={3} /></button>
+      <button type="button" className="mc-round" disabled={page >= total - 1} onClick={() => onChange(page + 1)} aria-label="Next page"><ChevronRight size={22} strokeWidth={1.75} /></button>
     </div>
   );
 }
@@ -97,21 +97,21 @@ export function PhotoTray({ photos, adding, onAdd, onRemove, onClear, onShuffle,
     <section className="ed-tray" aria-label="Your photos">
       <div className="ed-trayhead">
         <b>{photos.length ? "Tap a photo space on the page to place one" : "Keep your photos here"}</b>
-        <button type="button" className="mc-round" onClick={onClose} aria-label="Close photos"><X size={20} strokeWidth={3} /></button>
+        <button type="button" className="mc-round" onClick={onClose} aria-label="Close photos"><X size={20} strokeWidth={1.75} /></button>
       </div>
       {!photos.length && !adding && <p>Add a few at once, then tap any space on the page to drop one in.</p>}
       <div className="ed-photos">
         {photos.map((p) => (
           <div key={p.id}>
             <img src={p.dataUrl} alt={p.name} />
-            <button type="button" onClick={() => onRemove(p.id)} aria-label={`Remove ${p.name}`}><X size={14} strokeWidth={3.5} /></button>
+            <button type="button" onClick={() => onRemove(p.id)} aria-label={`Remove ${p.name}`}><X size={14} strokeWidth={1.75} /></button>
           </div>
         ))}
         {Array.from({ length: adding }).map((_, i) => <div key={i} className="ed-wait" />)}
       </div>
       <div className="mc-chips">
         <button type="button" className="mc-btn small" disabled={adding > 0} onClick={onAdd}>{adding ? `Adding ${adding}…` : photos.length ? "Add more" : "Add photos"}</button>
-        {photos.length > 0 && <button type="button" className="mc-btn line small" onClick={onShuffle}><Shuffle size={18} strokeWidth={2.6} />Fill the empty spaces</button>}
+        {photos.length > 0 && <button type="button" className="mc-btn line small" onClick={onShuffle}><Shuffle size={18} strokeWidth={1.75} />Fill the empty spaces</button>}
         {photos.length > 0 && <button type="button" className="mc-link" onClick={onClear}>Clear</button>}
       </div>
     </section>

@@ -85,7 +85,7 @@ export default function FriendsPanel({ draftId, friends, saveDraft, usedUrls, tr
       <div className="fr-shade" onClick={onClose} />
       <aside className="mc fr-panel" role="dialog" aria-modal="true" aria-label="Make it together">
         <div className="fr-head">
-          <h2 className="mc-h mc-h2">Make it together</h2>
+          <h2 className="mc-h mc-h2">Make it <em>together</em></h2>
           <CloseButton onClick={onClose} />
         </div>
 

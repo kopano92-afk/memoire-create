@@ -13,7 +13,6 @@ import Barcode from "../design/Barcode";
 import Parcel from "../design/Parcel";
 import { coverOf } from "../design/covers";
 import { setIssue } from "../design/issue";
-import { applyLook } from "../design/looks";
 import "./checkout.css";
 
 const SA_PROVINCES = [
@@ -56,7 +55,6 @@ function OrderSummaryForm({ template, state, navigate }) {
 
   useEffect(() => {
     setIssue({ category: template.category });
-    applyLook(template.category);
     window.scrollTo(0, 0);
     document.documentElement.classList.add("no-chat");
     return () => document.documentElement.classList.remove("no-chat");
@@ -295,7 +293,7 @@ function OrderSummaryForm({ template, state, navigate }) {
       <main>
         <div className="ck-main">
           <header>
-            <h1 className="mc-h mc-h1">{sendToRecipient ? "Send it to them" : "Bring it home"}</h1>
+            <h1 className="mc-h mc-h1">{sendToRecipient ? <>Send it to <em>them</em></> : <>Bring it <em>home</em></>}</h1>
             <p className="mc-lead">{title}, {pageCount} pages. <button type="button" className="mc-link" onClick={() => navigate(-1)}>Keep editing</button></p>
           </header>
 

@@ -12,7 +12,7 @@ export default function Rack({ templates, onPick }) {
   const drum = useRef(null);
   const spin = useRef({ angle: 0, speed: 0.12, held: false, x: 0, moved: 0, on: false });
 
-  // Neighbours come from different occasions, so the rack looks full of colour.
+  // Neighbours come from different occasions, so no two alike sit together.
   const cards = useMemo(() => {
     const by = {};
     templates.forEach((t) => (by[t.category] ||= []).push(t));

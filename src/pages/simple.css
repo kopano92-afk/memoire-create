@@ -1,22 +1,22 @@
 .mc.sp { background: var(--g); }
 .sp-head, .sp-end { display: grid; justify-items: start; align-content: end; gap: 20px; padding: clamp(40px, 7vw, 110px) var(--pad); background: var(--g); color: var(--i); }
-.sp-head { min-height: 38vh; }
+.sp-head { min-height: 30vh; border-bottom: 1px solid var(--line); }
 .sp-body { display: grid; gap: clamp(50px, 7vw, 110px); padding: clamp(50px, 7vw, 110px) var(--pad); }
 .sp-split { display: grid; gap: 22px 6vw; align-content: start; }
-.sp-legal { display: block; font-size: 17px; line-height: 1.65; }
+.sp-legal { display: block; font-size: 16px; line-height: 1.75; }
 .sp-legal > * { max-width: 44em; margin: 0 0 1.1em; }
 .sp-legal > p { white-space: pre-wrap; }
-.sp-legal h2 { margin: 2.2em 0 .7em; font: 800 26px/1.15 var(--display); }
-.sp-legal h3 { margin: 1.6em 0 .5em; font-weight: 700; }
+.sp-legal h2 { margin: 2.2em 0 .7em; font: 400 27px/1.25 var(--display); }
+.sp-legal h3 { margin: 1.6em 0 .5em; font-weight: 500; }
 .sp-legal ul { padding-left: 1.2em; list-style: disc; }
 .sp-legal li { margin-bottom: .5em; }
 .sp-gallery { columns: 2; column-gap: clamp(14px, 2.4vw, 34px); padding: clamp(50px, 6vw, 90px) var(--pad); perspective: 1400px; }
 .sp-gallery figure { break-inside: avoid; margin: 0 0 34px; }
-.sp-gallery img { display: block; width: 100%; box-shadow: 12px 18px 34px -14px #0006; transition: transform .6s cubic-bezier(.2, .9, .2, 1); }
+.sp-gallery img { display: block; width: 100%; box-shadow: 12px 18px 34px -14px #1a171447; transition: transform .6s cubic-bezier(.2, .9, .2, 1); }
 .sp-gallery figure:hover img { transform: rotateY(-9deg) rotateX(3deg) scale(1.02); }
 .sp-gallery figcaption { padding-top: 14px; }
 .sp-gallery b, .sp-gallery span { display: block; }
-.mc.sp-crash { min-height: 100svh; display: grid; align-content: center; justify-items: start; gap: 22px; padding: var(--pad); background: #ff9fbc; }
+.mc.sp-crash { min-height: 100svh; display: grid; align-content: center; justify-items: start; gap: 22px; padding: var(--pad); background: var(--g); }
 @media (min-width: 900px) {
   .sp-split { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
   .sp-gallery { columns: 3; }

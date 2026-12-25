@@ -14,7 +14,7 @@ export default function TemplateSelection() {
   const issue = useIssue();
   const asked = useLocation().state?.templateId;
   const { templates, shop, use, surprise, mix } = useShop();
-  const [mood, setMood] = useState("bold");
+  const [mood, setMood] = useState("classic");
   const [only, setOnly] = useState(null);
   const [adding, setAdding] = useState(false);
 
@@ -35,7 +35,7 @@ export default function TemplateSelection() {
           <CoverPreview className="dp-cover" />
           <div className="dp-form">
             <div>
-              <h1 className="mc-h">Tell us who it’s for</h1>
+              <h1 className="mc-h">Tell us who it’s <em>for</em></h1>
               <p className="mc-lead" style={{ marginTop: 14 }}>Add your photos, answer a few quick questions, and page through a finished magazine in about a minute.</p>
             </div>
             <label className="mc-field" style={{ maxWidth: 440 }}>
@@ -69,7 +69,7 @@ export default function TemplateSelection() {
 
         <section className="mc-paper" id="templates">
           <div className="dp-head">
-            <h2 className="mc-h mc-h2">Or pick your own cover</h2>
+            <h2 className="mc-h mc-h2">Or choose your <em>template</em></h2>
             <p className="mc-lead">Open a design to look through every page{issue.files.length ? " with your photos in it" : ""}. Like two or more and we mix them into a new one.</p>
           </div>
           <div className="dp-tabs" role="group" aria-label="Show designs for">

@@ -56,7 +56,7 @@ export function Field({ label, error, hint, ...input }) {
       <b>{label}</b>
       <span className="au-in">
         <input className="mc-input" {...input} type={secret && shown ? "text" : input.type || "text"} aria-invalid={!!error} />
-        {secret && <button type="button" className="mc-round" onClick={() => setShown(!shown)} aria-label={shown ? "Hide the password" : "Show the password"}>{shown ? <EyeOff size={20} strokeWidth={2.4} /> : <Eye size={20} strokeWidth={2.4} />}</button>}
+        {secret && <button type="button" className="mc-round" onClick={() => setShown(!shown)} aria-label={shown ? "Hide the password" : "Show the password"}>{shown ? <EyeOff size={20} strokeWidth={1.75} /> : <Eye size={20} strokeWidth={1.75} />}</button>}
       </span>
       {hint && !error && <small>{hint}</small>}
       {error && <em role="alert">{error}</em>}
@@ -64,7 +64,7 @@ export function Field({ label, error, hint, ...input }) {
   );
 }
 
-export const Problem = ({ children }) => (children ? <p className="au-problem" role="alert"><AlertTriangle size={20} strokeWidth={2.6} />{children}</p> : null);
+export const Problem = ({ children }) => (children ? <p className="au-problem" role="alert"><AlertTriangle size={20} strokeWidth={1.75} />{children}</p> : null);
 
 function Agree({ agreed, setAgreed }) {
   return (
@@ -151,7 +151,7 @@ function GoogleConsentGate({ user, onDone }) {
   };
 
   return (
-    <AuthPage title={`Welcome, ${(user.displayName || "").split(" ")[0] || "friend"}`} lead="One last thing before your account opens." onSubmit={(e) => { e.preventDefault(); confirm(); }}>
+    <AuthPage title={<>Welcome, <em>{(user.displayName || "").split(" ")[0] || "friend"}</em></>} lead="One last thing before your account opens." onSubmit={(e) => { e.preventDefault(); confirm(); }}>
       <Agree agreed={agreed} setAgreed={setAgreed} />
       <Problem>{error}</Problem>
       <button className="mc-btn wide" disabled={loading}>{loading ? "Opening it..." : "Open my account"}</button>
@@ -211,7 +211,7 @@ function RegisterPage({ switchTo, onGoogleSuccess, fallbackRedirect }) {
   };
 
   return (
-    <AuthPage title="Make an account" lead="Your magazines are saved here, so you can start on your phone and finish on a computer." onSubmit={submit}>
+    <AuthPage title={<>Start your <em>story</em></>} lead="Your magazines are saved here, so you can start on your phone and finish on a computer." onSubmit={submit}>
       <GoogleButton onSuccess={onGoogleSuccess} fallbackRedirect={fallbackRedirect} label="Sign up with Google" />
       <p className="au-or">or use your email</p>
       <div className="au-two">
@@ -269,7 +269,7 @@ function LoginPage({ switchTo, onGoogleSuccess, fallbackRedirect }) {
   };
 
   return (
-    <AuthPage title="Sign in" lead="Your magazines are where you left them." onSubmit={submit}>
+    <AuthPage title={<>Sign <em>in</em></>} lead="Your magazines are where you left them." onSubmit={submit}>
       <GoogleButton onSuccess={onGoogleSuccess} fallbackRedirect={fallbackRedirect} />
       <p className="au-or">or use your email</p>
       <Field label="Email" type="email" autoComplete="email" value={form.email} onChange={(e) => set("email", e.target.value)} />
@@ -340,7 +340,7 @@ function ForgotPage({ switchTo }) {
 
   if (sent) {
     return (
-      <AuthPage title="Check your email" lead={`If ${email} has an account, the link to set a new password is on its way. Look in your spam folder too.`} onSubmit={(e) => e.preventDefault()}>
+      <AuthPage title={<>Check your <em>email</em></>} lead={`If ${email} has an account, the link to set a new password is on its way. Look in your spam folder too.`} onSubmit={(e) => e.preventDefault()}>
         <button type="button" className="mc-btn wide" onClick={() => switchTo("login")}>Back to sign in</button>
         <button type="button" className="mc-link" onClick={() => { setSent(false); setEmail(""); }}>Try a different email</button>
       </AuthPage>
@@ -348,7 +348,7 @@ function ForgotPage({ switchTo }) {
   }
 
   return (
-    <AuthPage title="Forgot your password?" lead="We will email you a link to set a new one." onSubmit={submit}>
+    <AuthPage title={<>Forgot your <em>password?</em></>} lead="We will email you a link to set a new one." onSubmit={submit}>
       <Field label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
       <Problem>{error}</Problem>
       <button className="mc-btn wide" disabled={loading || cooldown > 0}>{cooldown > 0 ? `You can ask again in ${cooldown} seconds` : loading ? "Sending it..." : "Send the link"}</button>

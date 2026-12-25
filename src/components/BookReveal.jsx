@@ -95,9 +95,9 @@ export default function BookReveal({ pageCount, stageWidth, stageHeight, renderP
 
       <div className="br-bottom">
         <div className="br-turn">
-          <button type="button" className="mc-round" aria-label="Previous pages" disabled={turned === 0} onClick={() => go(-1)}><ChevronLeft size={24} strokeWidth={3} /></button>
+          <button type="button" className="mc-round" aria-label="Previous pages" disabled={turned === 0} onClick={() => go(-1)}><ChevronLeft size={24} strokeWidth={1.75} /></button>
           <span aria-live="polite">{turned === 0 ? "Tap the cover to open it" : label}</span>
-          <button type="button" className="mc-round" aria-label="Next pages" disabled={turned === leaves} onClick={() => go(1)}><ChevronRight size={24} strokeWidth={3} /></button>
+          <button type="button" className="mc-round" aria-label="Next pages" disabled={turned === leaves} onClick={() => go(1)}><ChevronRight size={24} strokeWidth={1.75} /></button>
         </div>
         {onPrimary && <button type="button" className="mc-btn" onClick={onPrimary}>{primaryLabel}</button>}
       </div>

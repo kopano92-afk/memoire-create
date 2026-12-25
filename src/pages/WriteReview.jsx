@@ -89,13 +89,13 @@ export default function WriteReview() {
     );
   }
   return (
-    <AuthPage title="How did it turn out?" onSubmit={handleSubmit}>
+    <AuthPage title={<>How did it turn <em>out?</em></>} onSubmit={handleSubmit}>
       <fieldset className="au-stars">
         <legend>Your rating</legend>
         {[1, 2, 3, 4, 5].map((n) => (
           <label key={n}>
             <input type="radio" name="rating" value={n} checked={Number(rating) === n} onChange={() => setRating(n)} aria-label={`${n} out of 5`} />
-            <Star size={40} strokeWidth={2.2} fill={n <= Number(rating) ? "currentColor" : "none"} />
+            <Star size={40} strokeWidth={1.75} fill={n <= Number(rating) ? "currentColor" : "none"} />
           </label>
         ))}
       </fieldset>

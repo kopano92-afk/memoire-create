@@ -4,7 +4,7 @@ import { applyDiscountToPrice } from "../data/pricing";
 import { getUnavailableReason, isPageAvailable } from "../data/availability";
 import { EMPTY_BRIEF } from "../magazine/brief";
 import { writeWords } from "../magazine/words";
-import { BLURBS, lookVars } from "./looks";
+import { BLURBS } from "./looks";
 import { coverOf } from "./covers";
 import { addShots, useIssue } from "./issue";
 import { pickFile } from "../utils/pickFile";
@@ -74,7 +74,7 @@ export default function DesignSheet({ template, shop, onUse, onClose }) {
   const use = (guided) => onUse({ template, pages, price, guided });
 
   return (
-    <Dialog onClose={onClose} style={lookVars(template.category)} aria-labelledby="ds-name">
+    <Dialog onClose={onClose} aria-labelledby="ds-name">
       <div className="ds">
         <div className="ds-top">
           <h2 className="mc-h" id="ds-name">{template.name}</h2>

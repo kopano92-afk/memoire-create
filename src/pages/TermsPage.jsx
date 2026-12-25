@@ -49,7 +49,7 @@ export default function TermsPage() {
       <SiteNav />
       <main>
         <header className="sp-head">
-          <h1 className="mc-h mc-h1">Terms and conditions</h1>
+          <h1 className="mc-h mc-h1">Terms and <em>conditions</em></h1>
           {updatedLabel && <p>Last updated {updatedLabel}</p>}
         </header>
         <div className="sp-body sp-legal mc-paper">

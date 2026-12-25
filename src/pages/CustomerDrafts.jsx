@@ -69,7 +69,7 @@ export default function CustomerDrafts() {
       <SiteNav />
       <main>
         <header className="ac-head">
-          <h1 className="mc-h mc-h1">{drafts.length || loading ? "Still busy with these" : "No drafts right now"}</h1>
+          <h1 className="mc-h mc-h1">{drafts.length || loading ? <>My <em>drafts</em></> : <>No drafts right <em>now</em></>}</h1>
           {loading ? <BookLoader text="Getting your drafts" /> : drafts.length ? (
             <p className="mc-lead">Drafts are kept for 7 days after your last change.</p>
           ) : (
@@ -94,7 +94,7 @@ export default function CustomerDrafts() {
                       <b>{draft.templateName || "Your magazine"}</b>
                       <span>{timeLeft(draftExpiry(draft))}{draft.friendCount > 0 ? `. ${draft.friendCount} from friends` : ""}</span>
                     </div>
-                    <button type="button" className="mc-round" aria-label={`Delete ${draft.templateName || "this draft"}`} onClick={() => setDeleting(draft)}><Trash2 size={20} strokeWidth={2.4} /></button>
+                    <button type="button" className="mc-round" aria-label={`Delete ${draft.templateName || "this draft"}`} onClick={() => setDeleting(draft)}><Trash2 size={20} strokeWidth={1.75} /></button>
                   </div>
                 </li>
               );

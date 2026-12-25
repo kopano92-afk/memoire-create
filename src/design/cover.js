@@ -1,14 +1,17 @@
 // Draws a magazine cover (and pages made from the visitor's photos) on a canvas.
 import { COVERS, lookOf, occOf } from "./looks";
 
-const FACE = '"Anybody Variable"';
-const TEXT = '"Schibsted Grotesk Variable"';
-const WIDTHS = ["ultra-condensed", "extra-condensed", "condensed", "semi-condensed", "normal", "semi-expanded", "expanded", "extra-expanded"];
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const FACE = '"Playfair Display Variable"';
+const TEXT = '"DM Sans Variable"';
+const INK = "#1a1714";
+const GOLD = "#c9a96e";
+const PALE = "#e8d5b0";
+const CREAM = "#faf8f5";
 
 export const fontsReady = () => Promise.all([
-  ...WIDTHS.map((w) => document.fonts.load(`${w} 900 80px ${FACE}`, "Aé")),
-  document.fonts.load(`600 30px ${TEXT}`),
+  document.fonts.load(`600 80px ${FACE}`, "Aé"),
+  document.fonts.load(`italic 500 80px ${FACE}`, "Aé"),
+  document.fonts.load(`500 30px ${TEXT}`),
 ]).catch(() => {});
 
 const images = new Map();
@@ -24,23 +27,18 @@ export function loadImage(src) {
   return images.get(src);
 }
 
-// The masthead picks the width of the typeface that fills the page, whatever the name.
+// The masthead fills the page from edge to edge, whatever the name.
 export function masthead(c, text, x, y, w, height) {
-  let best;
-  let off = Infinity;
-  for (const width of WIDTHS) {
-    c.font = `${width} 900 ${height / 0.7}px ${FACE}`;
-    const ratio = w / c.measureText(text).width;
-    if (Math.abs(Math.log(ratio)) < off) { off = Math.abs(Math.log(ratio)); best = [width, ratio]; }
-  }
-  const shrink = Math.min(1, best[1] / 0.74);
-  const stretch = clamp(best[1] / shrink, 0.74, 1.45);
-  const size = height * shrink;
   c.save();
-  c.font = `${best[0]} 900 ${size / 0.7}px ${FACE}`;
-  c.translate(x + (w - c.measureText(text).width * stretch) / 2, y + size);
-  c.scale(stretch, 1);
   c.textBaseline = "alphabetic";
+  c.font = `600 ${height / 0.708}px ${FACE}`;
+  const ratio = w / c.measureText(text).width;
+  const size = height * Math.min(1, ratio / 0.8);
+  c.font = `600 ${size / 0.708}px ${FACE}`;
+  const width = c.measureText(text).width;
+  const squeeze = Math.min(1, w / width);
+  c.translate(x + (w - width * squeeze) / 2, y + size);
+  c.scale(squeeze, 1);
   c.fillText(text, 0, 0);
   c.restore();
 }
@@ -69,7 +67,7 @@ export function barWidths(seed = 7) {
 function barcode(c, x, y, w, h) {
   c.fillStyle = "#fff";
   c.fillRect(x - 12, y - 12, w + 24, h + 24);
-  c.fillStyle = "#000";
+  c.fillStyle = INK;
   const next = barWidths();
   for (let p = 0; p < w;) {
     const [bar, gap] = next();
@@ -91,47 +89,45 @@ export async function drawCover(canvas, { category, name, shots = [] }) {
   fit(c, back, 0, 0, 1000, 1414, own ? 0.15 : 0.35);
   if (!light) shade(c, 880, 1414, "#0000", "#000b");
   if (own) shade(c, 0, 420, "#0007", "#0000");
-  c.fillStyle = own2 ? (own ? "#fff" : own2.g) : own && o.light ? "#fff" : o.m;
+  c.fillStyle = own ? "#fff" : o.m;
   masthead(c, (name.trim() || o.name).toLocaleUpperCase(), 42, 52, 916, own ? 170 : 226);
   if (front) fit(c, front, 0, 0, 1000, 1414);
   if (front && !light) shade(c, 940, 1414, "#0000", "#000a");
   if (light) {
     const g = c.createLinearGradient(0, 980, 0, 1414);
-    const blue = own2 ? look.fade || (look.i === "#ffffff" ? "#000000" : look.i) : look.g;
-    g.addColorStop(0, `${blue}00`);
-    g.addColorStop(0.55, `${blue}e8`);
-    g.addColorStop(1, blue);
+    g.addColorStop(0, `${CREAM}00`);
+    g.addColorStop(0.5, `${CREAM}f0`);
+    g.addColorStop(1, CREAM);
     c.fillStyle = g;
     c.fillRect(0, 980, 1000, 434);
   }
-  c.fillStyle = "#fff";
+  c.fillStyle = light ? INK : "#fff";
   c.textBaseline = "alphabetic";
-  c.font = `condensed 900 84px ${FACE}`;
+  c.font = `italic 500 76px ${FACE}`;
   const lines = own2 ? "Every page\nabout you" : o.lines[1];
-  lines.split("\n").forEach((l, i) => c.fillText(l, 46, 1216 + i * 78));
-  c.font = `600 34px ${TEXT}`;
+  lines.split("\n").forEach((l, i) => c.fillText(l, 46, 1212 + i * 82));
+  c.fillStyle = light ? "#8a6a2f" : PALE;
+  c.font = `500 31px ${TEXT}`;
   c.fillText(own2 ? `The ${look.label.toLowerCase()} issue` : o.lines[0], 48, 1362);
   barcode(c, 790, 1270, 150, 84);
 }
 
 // Pages made from the visitor's own photos. Nothing leaves the device.
-export function drawOwnPage(i, { category, shots }) {
+export function drawOwnPage(i, { shots }) {
   const canvas = document.createElement("canvas");
   canvas.width = 800;
   canvas.height = 1131;
   const c = canvas.getContext("2d");
-  const look = lookOf(category);
-  const whiteInk = look.i === "#ffffff";
-  const dark = look.fade || (whiteInk ? "#000000" : look.i);
-  const pale = whiteInk ? "#ffffff" : category === "Matric Dance" ? look.i : look.g;
+  const dark = INK;
+  const pale = PALE;
   const shot = (k) => shots[k % shots.length];
   const words = (text, x, y, size, color) => {
     c.fillStyle = color;
-    c.font = `condensed 900 ${size}px ${FACE}`;
-    text.split("\n").forEach((l, k) => c.fillText(l, x, y + k * size * 0.9));
+    c.font = `italic 400 ${size}px ${FACE}`;
+    text.split("\n").forEach((l, k) => c.fillText(l, x, y + k * size * 1.1));
   };
   const kind = i % 5;
-  c.fillStyle = kind % 2 ? pale : "#fff";
+  c.fillStyle = kind % 2 ? "#f2ede7" : CREAM;
   c.fillRect(0, 0, 800, 1131);
   if (i === 10) {
     c.fillStyle = dark;
@@ -139,8 +135,8 @@ export function drawOwnPage(i, { category, shots }) {
     words("Tap or scan", 60, 190, 110, pale);
     c.font = `500 32px ${TEXT}`;
     c.fillText("Your video plays here", 62, 300);
-    c.lineWidth = 8;
-    c.strokeStyle = pale;
+    c.lineWidth = 3;
+    c.strokeStyle = GOLD;
     for (const r of [70, 120, 170]) { c.beginPath(); c.arc(400, 720, r, 0, 7); c.stroke(); }
     return canvas;
   }
@@ -162,6 +158,6 @@ export function drawOwnPage(i, { category, shots }) {
 }
 
 export async function pagesFor({ category, shots }) {
-  if (shots.length) return Array.from({ length: 11 }, (_, k) => drawOwnPage(k + 1, { category, shots }));
+  if (shots.length) return Array.from({ length: 11 }, (_, k) => drawOwnPage(k + 1, { shots }));
   return Promise.all(Array.from({ length: 11 }, (_, k) => loadImage(`/site/issues/${occOf(category)}/${String(k + 1).padStart(2, "0")}.webp`)));
 }

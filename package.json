@@ -13,8 +13,8 @@
     "deploy": "vite build && firebase deploy --only hosting"
   },
   "dependencies": {
-    "@fontsource-variable/anybody": "^5.3.1",
-    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/playfair-display": "^5.3.1",
     "@vladmandic/face-api": "^1.7.15",
     "firebase": "^12.15.0",
     "lucide-react": "^1.20.0",

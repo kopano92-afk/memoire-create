@@ -4,7 +4,6 @@ import SiteNav, { SiteFooter } from "../design/SiteNav";
 import Barcode from "../design/Barcode";
 import Parcel from "../design/Parcel";
 import { coverOf } from "../design/covers";
-import { applyLook } from "../design/looks";
 import { TEMPLATES } from "../data/templates";
 import { formatGiftDate } from "../data/gift";
 import "./checkout.css";
@@ -15,7 +14,7 @@ export default function ConfirmationPage() {
   const order = useLocation().state;
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => { if (order?.category) applyLook(order.category); window.scrollTo(0, 0); }, [order]);
+  useEffect(() => { window.scrollTo(0, 0); }, [order]);
 
   if (!order?.templateId) {
     return (
@@ -53,13 +52,13 @@ export default function ConfirmationPage() {
       <main>
         <section className="cf-top">
           <Parcel state="pack" templateId={order.templateId} data={order.cover} poster={coverOf(TEMPLATES.find((t) => t.id === order.templateId))} gift={!!gift} to={name} line={place} />
-          <h1 className="mc-h mc-h1">{toThem ? "They have no idea" : "It’s happening"}</h1>
+          <h1 className="mc-h mc-h1">{toThem ? <>They have no <em>idea</em></> : <>It’s <em>happening</em></>}</h1>
           <p className="mc-lead">{toThem ? `We print it and send it to ${gift.recipientName}. Updates only come to you, at ${shipping.email}.` : `We print it and send it to you. Updates come to ${shipping.email}.`}</p>
           {order.orderId && <button type="button" className="mc-btn line" onClick={copy}>{copied ? "Copied" : `Copy order number ${order.orderId}`}</button>}
         </section>
         <section className="cf-grid mc-paper">
           <div>
-            <h2 className="mc-h mc-h2">What happens now</h2>
+            <h2 className="mc-h mc-h2">What happens <em>now</em></h2>
             <ol className="cf-steps">
               {steps.map(([title, text], i) => <li key={title} className={i === 0 ? "on" : ""}><b>{title}</b>{text}</li>)}
             </ol>

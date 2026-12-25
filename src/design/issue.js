@@ -2,7 +2,7 @@
 // It follows them to the designs page and into the magazine maker. The photos
 // only live in memory, so they are never uploaded before the customer uses them.
 import { useSyncExternalStore } from "react";
-import { FALLBACK, LOOKS, applyLook } from "./looks";
+import { FALLBACK, LOOKS } from "./looks";
 
 const KEY = "memoire-cover";
 const read = () => {
@@ -16,12 +16,10 @@ const read = () => {
 
 let issue = { ...read(), files: [], shots: [], likes: [] };
 const listeners = new Set();
-applyLook(issue.category);
 
 export function setIssue(changes) {
   if (changes.category && !LOOKS[changes.category]) delete changes.category;
   issue = { ...issue, ...changes };
-  if (changes.category) applyLook(changes.category);
   try {
     localStorage.setItem(KEY, JSON.stringify({ name: issue.name, category: issue.category }));
   } catch { /* private browsing */ }

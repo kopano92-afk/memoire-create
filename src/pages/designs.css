@@ -1,12 +1,12 @@
 .dp-start { display: grid; gap: 34px; padding: clamp(28px, 4vw, 56px) var(--pad) clamp(44px, 6vw, 84px); background: var(--g); color: var(--i); }
 .dp-form { display: grid; gap: 24px; align-content: center; }
-.dp-form h1 { font-size: clamp(50px, 8.4vw, 118px); }
-.dp-cover { justify-self: center; width: min(46vw, 210px); transform: rotate(4deg); box-shadow: 0 24px 44px -10px #0006; }
+.dp-form h1 { font-size: clamp(38px, 5vw, 68px); }
+.dp-cover { justify-self: center; width: min(46vw, 210px); transform: rotate(4deg); box-shadow: 0 24px 44px -10px #1a171447; }
 .dp-mood { display: inline-flex; align-items: center; gap: 10px; }
 .dp-mood span { display: flex; width: 22px; height: 22px; border-radius: 50%; overflow: hidden; }
 .dp-mood i { flex: 1; }
 .dp-head { display: grid; gap: 18px; padding: clamp(56px, 7vw, 96px) var(--pad) 24px; }
-.dp-tabs { position: sticky; top: 62px; z-index: 20; display: flex; gap: 8px; overflow-x: auto; padding: 10px var(--pad); background: #fff; scrollbar-width: none; }
+.dp-tabs { position: sticky; top: 62px; z-index: 20; display: flex; gap: 8px; overflow-x: auto; padding: 12px var(--pad); background: var(--surface); scrollbar-width: none; }
 .dp-tabs::-webkit-scrollbar { display: none; }
 .dp-tabs button { flex: none; }
 @media (min-width: 900px) {

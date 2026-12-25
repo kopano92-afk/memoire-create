@@ -61,7 +61,7 @@ export default function MakerExtras({ value, onChange, draftId, onBusy }) {
 
   return (
     <div className="mx">
-      <h2 className="mc-h">Anything to scan or tap?</h2>
+      <h2 className="mc-h">Anything to scan or <em>tap?</em></h2>
       <p className="mm-lead">One page can open a video, a playlist or an album on a phone. Or keep that page for more photos.</p>
 
       <div className="mx-choices" role="radiogroup" aria-label="Scan and tap page">

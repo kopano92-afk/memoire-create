@@ -25,7 +25,7 @@ export default function MixTray({ templates, onMix }) {
       <div className="mt-hand">
         {liked.map((t, i) => (
           <button type="button" key={t.id} onClick={() => toggleLike(t.id, likes)} aria-label={`Remove ${t.name}`} style={{ "--at": i - (liked.length - 1) / 2 }}>
-            <img src={coverOf(t)} alt="" /><X size={22} strokeWidth={3.4} />
+            <img src={coverOf(t)} alt="" /><X size={22} strokeWidth={1.75} />
           </button>
         ))}
       </div>

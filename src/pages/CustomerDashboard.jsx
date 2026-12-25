@@ -9,7 +9,6 @@ import { formatGiftDate } from "../data/gift";
 import SiteNav, { SiteFooter } from "../design/SiteNav";
 import MagPage from "../design/MagPage";
 import { coverOf } from "../design/covers";
-import { lookVars } from "../design/looks";
 import BookLoader from "../components/BookLoader";
 import "./account.css";
 
@@ -51,7 +50,7 @@ function Order({ order }) {
   const street = shipping.address || [shipping.address1, shipping.address2].filter(Boolean).join(", ");
   const template = TEMPLATES.find((t) => t.id === Number(order.templateId));
   return (
-    <article className="ac-order" style={lookVars(order.category)}>
+    <article className="ac-order">
       <div className="ac-cover">
         <MagPage templateId={order.templateId} page={0} data={order} poster={template && coverOf(template)} label={`Cover of ${order.template}`} />
       </div>
@@ -61,7 +60,7 @@ function Order({ order }) {
           <p>Ordered {formatDate(order.createdAt)}. {order.pageCount} pages{gift ? `, a gift for ${gift.recipientName || "someone special"}` : ""}.</p>
         </div>
         <Progress order={order} />
-        <button type="button" className="mc-btn line small" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Hide details" : "Order details"}<ChevronDown size={18} strokeWidth={3} style={{ transform: open ? "rotate(180deg)" : "" }} /></button>
+        <button type="button" className="mc-btn line small" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Hide details" : "Order details"}<ChevronDown size={18} strokeWidth={1.75} style={{ transform: open ? "rotate(180deg)" : "" }} /></button>
         {open && (
           <dl className="ac-more">
             <div><dt>Order number</dt><dd>{order.orderId || order.paystackReference || order.id}</dd></div>
@@ -109,7 +108,7 @@ export default function CustomerDashboard() {
       <SiteNav />
       <main>
         <header className="ac-head">
-          <h1 className="mc-h mc-h1">{orders.length || loading ? "My orders" : "Nothing printed yet"}</h1>
+          <h1 className="mc-h mc-h1">{orders.length || loading ? <>My <em>orders</em></> : <>Nothing printed <em>yet</em></>}</h1>
           {loading && <BookLoader text="Getting your orders" />}
           {!loading && !orders.length && (
             <>

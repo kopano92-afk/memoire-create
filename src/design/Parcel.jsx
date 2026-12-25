@@ -13,7 +13,7 @@ export default function Parcel({ templateId, data, poster, gift = false, state =
         <div className="pc-lid">
           <i className="pc-inside" />
           <div className="pc-top">
-            <b className="mc-h">Mémoire Create</b>
+            <b className="mc-h">Mém<em>oire Create</em></b>
             <span className="pc-label"><b>{to || "You"}</b>{line}</span>
           </div>
         </div>

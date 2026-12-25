@@ -12,7 +12,7 @@ import Barcode from "../design/Barcode";
 import Questions from "../design/Questions";
 import useShop from "../design/useShop";
 import { addShots, setIssue, useIssue } from "../design/issue";
-import { COVERS, LOOKS, lookVars, occOf } from "../design/looks";
+import { COVERS, LOOKS, occOf } from "../design/looks";
 import { drawCover, fontsReady, pagesFor } from "../design/cover";
 import "./landing.css";
 
@@ -42,11 +42,11 @@ function useSeen(amount = 0.35) {
 }
 
 // Each occasion has three seconds in the film, in this order.
-const WORLDS = ["Birthdays", "Matric Dance", "Graduation", "Wedding", "Fashion & Travel"];
+const WORLDS = ["Matric Dance", "Wedding", "Graduation", "Birthdays", "Fashion & Travel"];
 const WORLD_SECONDS = 3;
 
-// The first screen: covers whose people step off the page. The buttons, the
-// headline and the bar on top take the colours of whichever cover is on.
+// The first screen: covers whose people step off the page. The buttons
+// start a magazine for whichever occasion is on.
 function Film({ world, setWorld, onMake, making }) {
   const film = useRef(null);
   const [playing, setPlaying] = useState(!calm);
@@ -84,7 +84,7 @@ function Film({ world, setWorld, onMake, making }) {
   const make = () => { setIssue({ category: WORLDS[world] }); onMake(WORLDS[world]); };
 
   return (
-    <section className="lf" style={lookVars(WORLDS[world])} data-film="">
+    <section className="lf">
       <video ref={film} muted loop playsInline autoPlay={!calm} preload="auto" aria-hidden="true"
         poster={`/site/film/${shape}.webp`}
         onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}>
@@ -92,9 +92,12 @@ function Film({ world, setWorld, onMake, making }) {
         <source src={`/site/film/${shape}.webm`} type="video/webm" />
       </video>
       <div className="lf-in">
-        <h1 className="mc-h"><span>You’re on</span><span>the cover</span></h1>
+        <div>
+          <p className="mc-eyebrow">Print · Personalise · Cherish</p>
+          <h1 className="mc-h">Your memories, printed as a <em>magazine.</em></h1>
+        </div>
         <div className="lf-do">
-          <p className="mc-lead">Your photos, printed as a real magazine and delivered anywhere in South Africa.</p>
+          <p className="mc-lead">We turn your most meaningful moments into a beautifully designed magazine, delivered anywhere in South Africa.</p>
           <div className="mc-chips">
             <button type="button" className="mc-btn" onClick={make} disabled={!making}>Make my magazine</button>
             <a className="mc-btn line" href="#templates">See the designs</a>
@@ -225,9 +228,9 @@ function Stage({ issue, coverRef, onDrawn, onMake, making }) {
   };
 
   return (
-    <section ref={stage} className={`lp-stage ${mode} ${mode === "live" && line >= 0 ? "read" : ""}`} data-nav="g">
+    <section ref={stage} className={`lp-stage ${mode} ${mode === "live" && line >= 0 ? "read" : ""}`}>
       <div className="lp-pin" ref={pin}>
-        <h2 className="mc-h lp-big"><span>Now put</span><span>them on it</span></h2>
+        <h2 className="mc-h lp-big">Now put them on the <em>cover</em></h2>
         <button type="button" ref={slot} className="lp-slot" aria-label="Open the magazine" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={(e) => { if (e.key === "Enter") openIt(); }}>
           <canvas ref={coverRef} width="1000" height="1414" />
         </button>
@@ -274,9 +277,10 @@ function Sorting({ onMake }) {
   const used = LAYOUTS[layout];
   let spare = 0;
   return (
-    <section className="lp-sec rev mc-paper" data-nav="white">
+    <section className="lp-sec rev mc-paper" id="how">
       <div className="words">
-        <h2 className="mc-h mc-h2">A pile of photos in, a magazine out</h2>
+        <p className="mc-eyebrow">How it works</p>
+        <h2 className="mc-h mc-h2">A pile of photos in, a <em>magazine</em> out</h2>
         <p className="mc-lead">Drop in every photo from the day. We put the blurry ones and the doubles to one side, choose the best, and lay out every page with headlines that fit. It takes about a minute.</p>
         <p className="mc-lead">Don’t like a page? Shuffle it. Your photos are sorted on your own phone, not on ours.</p>
         <div className="mc-chips">
@@ -324,12 +328,13 @@ const GIVEN = [
 function Together() {
   const [ref, seen] = useSeen();
   return (
-    <section className="lp-sec lp-friends" data-nav="i">
+    <section className="lp-sec lp-friends">
       <div className="words">
-        <h2 className="mc-h mc-h2">Everyone who was there gets a page</h2>
+        <p className="mc-eyebrow">Make it together</p>
+        <h2 className="mc-h mc-h2">Everyone who was there gets a <em>page</em></h2>
         <p className="mc-lead">Send one link to the family group. They add photos and messages from their own phones, without an account, and it all lands with you. You choose what goes in.</p>
         <p className="mc-lead">Make it a surprise: pick the day it should arrive, add a note, and we keep the price out of the parcel.</p>
-        <Link className="mc-btn flip" to="/templates">Start one together</Link>
+        <Link className="mc-btn" to="/templates">Start one together</Link>
       </div>
       <div ref={ref} className={`lp-spread ${seen ? "on" : ""}`} aria-hidden="true">
         <div />
@@ -385,9 +390,10 @@ function Tap({ coverRef, drawn }) {
   };
 
   return (
-    <section className="lp-sec lp-tap" data-nav="g">
+    <section className="lp-sec lp-tap">
       <div className="words">
-        <h2 className="mc-h mc-h2">Tap it and it plays</h2>
+        <p className="mc-eyebrow">NFC add on, free</p>
+        <h2 className="mc-h mc-h2">Tap to unlock a <em>living memory</em></h2>
         <p className="mc-lead">A chip in your magazine holds a video: the speech, the first dance, a message from Gogo. Touch a phone to it and it starts. No app needed, and it’s free with every order.</p>
       </div>
       <div ref={desk} className={`lp-desk ${playing ? "play" : ""} ${ping ? "ping" : ""}`}>
@@ -420,9 +426,10 @@ function Price({ shop }) {
   const size = shop.pageOptions.find((p) => p.pages === pages) || shop.pageOptions[0];
   const ship = delivery.find((d) => d.id === way) || delivery[0];
   return (
-    <section className="lp-sec lp-price" id="pricing" data-nav="g">
+    <section className="lp-sec lp-price" id="pricing">
       <div className="words">
-        <h2 className="mc-h mc-h2">What it costs, when it lands</h2>
+        <p className="mc-eyebrow">Pricing</p>
+        <h2 className="mc-h mc-h2">Simple, honest <em>pricing</em></h2>
         <p className="mc-lead">One price for the magazine, plus delivery. The design and the video chip are included.</p>
         <fieldset>
           <legend className="mc-label">How many pages?</legend>
@@ -486,37 +493,23 @@ function Masthead({ text }) {
   const svg = useRef(null);
   const word = useRef(null);
   useEffect(() => {
-    const fit = () => {
-      if (!svg.current) return;
-      const box = svg.current.getBoundingClientRect();
-      const want = (box.width / box.height) * 150;
-      let best = [Infinity, 100];
-      for (const s of [50, 62, 75, 88, 100, 112, 125, 150]) {
-        word.current.style.fontStretch = `${s}%`;
-        const off = Math.abs(Math.log(want / (word.current.getComputedTextLength() || 1)));
-        if (off < best[0]) best = [off, s];
-      }
-      word.current.style.fontStretch = `${best[1]}%`;
-      svg.current.setAttribute("viewBox", `0 0 ${word.current.getComputedTextLength() || 600} 150`);
-    };
-    fontsReady().then(() => svg.current && fit());
-    const watch = new ResizeObserver(fit);
-    watch.observe(svg.current);
-    return () => watch.disconnect();
+    let on = true;
+    fontsReady().then(() => on && svg.current.setAttribute("viewBox", `0 0 ${Math.max(620, word.current.getComputedTextLength())} 150`));
+    return () => { on = false; };
   }, [text]);
-  return <div className="mast" aria-hidden="true"><svg ref={svg} preserveAspectRatio="none"><text ref={word} y="146">{text}</text></svg></div>;
+  return <div className="mast" aria-hidden="true"><svg ref={svg} viewBox="0 0 900 150" preserveAspectRatio="xMidYMin meet"><text ref={word} x="50%" y="146" textAnchor="middle">{text}</text></svg></div>;
 }
 
 function End({ issue, onMake }) {
   const own = issue.shots.length > 0;
   const src = useMemo(() => (own ? issue.shots[0].toDataURL("image/jpeg", 0.85) : `/site/issues/${occOf(issue.category)}/cut.webp`), [own, issue.shots, issue.category]);
   return (
-    <section className={`lp-end ${own ? "own" : ""}`} data-nav="g">
+    <section className={`lp-end ${own ? "own" : ""}`}>
       <Masthead text={displayName(issue).toLocaleUpperCase()} />
       <img className="who" alt="" src={src} loading="lazy" />
       <div className="fade" />
       <div className="txt">
-        <h2 className="mc-h">{issue.name.trim() ? `Your turn, ${issue.name.trim()}` : "Your turn"}</h2>
+        <h2 className="mc-h">Your <em>turn</em>{issue.name.trim() ? `, ${issue.name.trim()}` : ""}</h2>
         <button type="button" className="mc-btn white" onClick={onMake}>Make this magazine</button>
       </div>
     </section>
@@ -530,32 +523,13 @@ export default function LandingPage() {
   const reviews = useReviews();
   const cover = useRef(null);
   const [drawn, setDrawn] = useState(0);
-  const [nav, setNav] = useState({});
   const onDrawn = useCallback(() => setDrawn((n) => n + 1), []);
-  const make = (category) => surprise({ category: typeof category === "string" ? category : issue.category, mood: "bold" });
+  const make = (category) => surprise({ category: typeof category === "string" ? category : issue.category, mood: "classic" });
   const [world, setWorld] = useState(0);
 
-  // The bar on top takes the colour of whatever is under it.
+  // The chat button stays out of the way of the film and the 3D magazine.
   useEffect(() => {
-    let was = "";
-    const onScroll = () => {
-      let tone = "g";
-      let bar = {};
-      for (const el of document.querySelectorAll("[data-nav], [data-film], .ns-shelf")) {
-        const r = el.getBoundingClientRect();
-        if (r.top <= 32 && r.bottom > 32) {
-          if (el.dataset.film !== undefined) { tone = "film"; bar = null; continue; }
-          tone = el.dataset.nav || el.dataset.g;
-          bar = { g: ["var(--g)", "var(--i)"], i: ["var(--i)", "var(--g)"], white: ["#fff", "#000"] }[tone] || [el.dataset.g, el.dataset.i];
-          bar = { "--navbg": bar[0], "--navc": bar[1] };
-        }
-      }
-      document.documentElement.classList.toggle("hero", window.scrollY < window.innerHeight * 1.6);
-      const solid = window.scrollY > window.innerHeight * 6;
-      if (tone + solid === was) return;
-      was = tone + solid;
-      setNav({ solid, style: bar });
-    };
+    const onScroll = () => document.documentElement.classList.toggle("hero", window.scrollY < window.innerHeight * 1.6);
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => { window.removeEventListener("scroll", onScroll); document.documentElement.classList.remove("hero"); };
@@ -563,7 +537,7 @@ export default function LandingPage() {
 
   return (
     <div className="mc">
-      <SiteNav over solid={nav.solid} style={nav.style === null ? { "--navbg": "transparent", "--navc": LOOKS[WORLDS[world]].i } : nav.style} />
+      <SiteNav />
       <main>
         <Film world={world} setWorld={setWorld} onMake={make} making={templates.length > 0} />
         <Stage issue={issue} coverRef={cover} onDrawn={onDrawn} onMake={make} making={templates.length > 0} />
@@ -571,29 +545,35 @@ export default function LandingPage() {
         <Together />
         <Tap coverRef={cover} drawn={drawn} />
         <section id="templates">
-          <div className="lp-sec head mc-paper" data-nav="white">
-            <h2 className="mc-h mc-h2">{templates.length || 49} covers. Pick yours.</h2>
-            <p className="mc-lead">Every design comes with its pages already laid out. Spin the rack and open one. Like two or more, and we mix them into a new design for you.</p>
+          <div className="lp-sec head mc-paper">
+            <p className="mc-eyebrow">Template gallery</p>
+            <h2 className="mc-h mc-h2">Find your story’s <em>cover</em></h2>
+            <p className="mc-lead">{templates.length || 49} designs, each with its pages already laid out. Spin the rack and open one. Like two or more, and we mix them into a new design for you.</p>
           </div>
           <Newsstand templates={templates} shop={shop} first={issue.category} rack onUse={use} onMix={mix} />
         </section>
         <Price shop={shop} />
         {reviews.length > 0 && (
-          <section className="lp-sec mc-paper" data-nav="white">
-            <div className="words"><h2 className="mc-h mc-h2">From people who have one</h2></div>
+          <section className="lp-sec mc-paper" id="reviews">
+            <div className="words">
+              <p className="mc-eyebrow">Real stories</p>
+              <h2 className="mc-h mc-h2">Loved by our <em>customers</em></h2>
+              <Link className="mc-btn line" to="/review">Write a review</Link>
+            </div>
             <div className="lp-quotes">
               {reviews.map((r) => (
                 <figure key={r.id}>
                   <blockquote>{r.text}</blockquote>
-                  <footer>{r.name}, {r.rating} out of 5{r.userId ? ", bought one" : ""}</footer>
+                  <footer><span role="img" aria-label={`${r.rating} out of 5`}>{"★".repeat(r.rating)}</span> {r.name}{r.userId ? ", verified buyer" : ""}</footer>
                 </figure>
               ))}
             </div>
           </section>
         )}
-        <section className="lp-sec mc-paper" data-nav="white" style={{ alignItems: "start" }}>
+        <section className="lp-sec" style={{ alignItems: "start" }}>
           <div className="words">
-            <h2 className="mc-h mc-h2">Before you order</h2>
+            <p className="mc-eyebrow">FAQ</p>
+            <h2 className="mc-h mc-h2">Before you <em>order</em></h2>
             <Link className="mc-link" to="/faq" style={{ display: "inline-flex", alignItems: "center" }}>All questions and answers</Link>
           </div>
           <Questions items={faqs(shop.pageOptions).flatMap((g) => g.items).filter((i) => /preview|own photos|as a gift|printing take|made|changes|account|pay\?/.test(i.q)).slice(0, 7)} />

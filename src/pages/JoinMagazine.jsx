@@ -15,7 +15,7 @@ const STARTERS = ["My favourite memory of us is ", "What I love most about you i
 function Shell({ children }) {
   return (
     <div className="mc jm">
-      <header className="mc-nav"><Link to="/" className="mc-logo">Mémoire Create</Link></header>
+      <header className="mc-nav"><Link to="/" className="mc-logo">Mém<em>oire Create</em></Link></header>
       <main>{children}</main>
     </div>
   );

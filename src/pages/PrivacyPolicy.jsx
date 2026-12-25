@@ -9,7 +9,7 @@ export default function PrivacyPolicy() {
       <SiteNav />
       <main>
         <header className="sp-head">
-          <h1 className="mc-h mc-h1">Privacy policy</h1>
+          <h1 className="mc-h mc-h1">Privacy <em>policy</em></h1>
           <p>Last updated 30/08/2026</p>
         </header>
         <div className="sp-body sp-legal mc-paper">

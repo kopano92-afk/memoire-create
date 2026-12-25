@@ -556,7 +556,7 @@ export default function MagazineMaker({
                 <button type="button" className="mm-drop" onClick={addPhotos} aria-label="Choose photos">
                   <i /><i /><i /><span>+</span>
                 </button>
-                <h2 className="mc-h">Now the photos</h2>
+                <h2 className="mc-h">Now the <em>photos</em></h2>
                 <p className="mm-lead">
                   There is room for {plural(roomFor, "photo")}. Add more than that, blurry ones and all. We will find the best.
                 </p>
@@ -620,7 +620,7 @@ export default function MagazineMaker({
 
         {step === "preview" && draft && (
           <div className="mm-wide">
-            <h2 className="mc-h">{mix ? "A design of your own" : "Shuffle until you love it"}</h2>
+            <h2 className="mc-h">{mix ? <>A design of your <em>own</em></> : <>Shuffle until you <em>love</em> it</>}</h2>
             <p className="mm-lead">
               {mix && `Made from the ${likes.length} designs you liked. Shuffle until you love it. `}You can still change every photo and word afterwards.
               {draft.empty > 0 && ` ${plural(draft.empty, "spot")} still ${draft.empty === 1 ? "needs" : "need"} a photo.`}

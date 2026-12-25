@@ -12,7 +12,6 @@ import { BookLoaderOverlay } from "../components/BookLoader";
 import { Ask, EditorBar, EditorMore, EditorTools, LinkDialog, PageStrip, PageTurn, PhotoTray } from "../components/EditorChrome";
 import { collectSlots } from "../magazine/layout";
 import { getIssue, setIssue } from "../design/issue";
-import { applyLook } from "../design/looks";
 import { CloseButton } from "../design/SiteNav";
 import { priceFor } from "../design/DesignSheet";
 import useShop from "../design/useShop";
@@ -196,7 +195,6 @@ export default function PersonalisationPage() {
   // The page takes on the colour of the occasion, and the chat bubble moves out of the way.
   useEffect(() => {
     if (getIssue().category !== TEMPLATE.category) setIssue({ category: TEMPLATE.category });
-    applyLook(TEMPLATE.category);
     document.documentElement.classList.add("no-chat");
     return () => document.documentElement.classList.remove("no-chat");
   }, [TEMPLATE.category]);

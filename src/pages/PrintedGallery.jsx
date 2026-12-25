@@ -22,7 +22,7 @@ export default function PrintedGallery() {
       <SiteNav />
       <main>
         <header className="sp-head">
-          <h1 className="mc-h mc-h1">Fresh off the press</h1>
+          <h1 className="mc-h mc-h1">The <em>printed</em> gallery</h1>
           <p className="mc-lead">{items.length ? "Real magazines, printed for real people around South Africa." : loading ? "" : "Photos of printed magazines go up here soon. Yours could be the first."}</p>
           {loading ? <BookLoader text="Getting the photos" /> : <Link className="mc-btn" to="/templates">Make a magazine</Link>}
         </header>

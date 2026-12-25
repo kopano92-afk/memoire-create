@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Heart } from "lucide-react";
 import { isTemplateFullyUnavailable } from "../data/availability";
 import { coverOf } from "./covers";
-import { LOOKS, lookOf, lookVars } from "./looks";
+import { LOOKS, lookOf } from "./looks";
 import DesignSheet from "./DesignSheet";
 import MixTray, { MAX_LIKES, toggleLike } from "./MixTray";
 import Rack from "./Rack";
@@ -16,13 +16,13 @@ function Shelf({ category, designs, shop, onPick }) {
   const { likes } = useIssue();
   const move = (way) => strip.current.scrollBy({ left: way * window.innerWidth * 0.6, behavior: "smooth" });
   return (
-    <div className="ns-shelf" style={lookVars(category)} data-g={lookOf(category).g} data-i={lookOf(category).i} id={`shelf-${lookOf(category).label.replace(/\W+/g, "-").toLowerCase()}`}>
+    <div className="ns-shelf" id={`shelf-${lookOf(category).label.replace(/\W+/g, "-").toLowerCase()}`}>
       <header>
         <h3 className="mc-h">{NAMES[category] || category.replace("Relationships & Friendships", "Love and friendship").replace(" & ", " and ")}</h3>
         <span>{designs.length} {designs.length === 1 ? "design" : "designs"}</span>
         <div className="ns-arrows">
-          <button type="button" className="mc-round" aria-label="Back" onClick={() => move(-1)}><ChevronLeft strokeWidth={3} /></button>
-          <button type="button" className="mc-round" aria-label="More designs" onClick={() => move(1)}><ChevronRight strokeWidth={3} /></button>
+          <button type="button" className="mc-round" aria-label="Back" onClick={() => move(-1)}><ChevronLeft strokeWidth={1.75} /></button>
+          <button type="button" className="mc-round" aria-label="More designs" onClick={() => move(1)}><ChevronRight strokeWidth={1.75} /></button>
         </div>
       </header>
       <div className="ns-strip" ref={strip}>
@@ -37,7 +37,7 @@ function Shelf({ category, designs, shop, onPick }) {
               </button>
               {!gone && (
                 <button type="button" className="mc-round ns-like" aria-label={`Like ${t.name}`} aria-pressed={likes.includes(t.id)} disabled={likes.length >= MAX_LIKES && !likes.includes(t.id)} onClick={() => toggleLike(t.id, likes)}>
-                  <Heart size={22} strokeWidth={2.6} fill={likes.includes(t.id) ? "currentColor" : "none"} />
+                  <Heart size={22} strokeWidth={1.75} fill={likes.includes(t.id) ? "currentColor" : "none"} />
                 </button>
               )}
             </div>
@@ -48,7 +48,7 @@ function Shelf({ category, designs, shop, onPick }) {
   );
 }
 
-// Every design, on coloured shelves. Picking one opens it with its real pages.
+// Every design, on shelves. Picking one opens it with its real pages.
 export default function Newsstand({ templates, shop, first, only, startWith, rack, onUse, onMix }) {
   const [picked, setPicked] = useState(undefined); // undefined: nothing opened or closed yet
   const shelves = useMemo(() => {
