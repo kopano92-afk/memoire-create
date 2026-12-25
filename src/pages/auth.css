@@ -1,4 +1,4 @@
-.au { min-height: 100svh; background: var(--g); color: var(--i); overflow-x: clip; }
+.mc.au { min-height: 100svh; background: var(--g); color: var(--i); overflow-x: clip; }
 .au-main { display: grid; padding: 40px var(--pad) 80px; }
 .au-form { display: grid; gap: 20px; justify-items: start; width: min(100%, 500px); margin: auto 0; }
 .au-form > .mc-field, .au-form > .mc-btn.wide, .au-two, .au-google, .au-form > fieldset { width: 100%; }

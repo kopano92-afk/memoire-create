@@ -1,4 +1,4 @@
-.sp { background: var(--g); }
+.mc.sp { background: var(--g); }
 .sp-head, .sp-end { display: grid; justify-items: start; align-content: end; gap: 20px; padding: clamp(40px, 7vw, 110px) var(--pad); background: var(--g); color: var(--i); }
 .sp-head { min-height: 38vh; }
 .sp-body { display: grid; gap: clamp(50px, 7vw, 110px); padding: clamp(50px, 7vw, 110px) var(--pad); }
@@ -16,7 +16,7 @@
 .sp-gallery figure:hover img { transform: rotateY(-9deg) rotateX(3deg) scale(1.02); }
 .sp-gallery figcaption { padding-top: 14px; }
 .sp-gallery b, .sp-gallery span { display: block; }
-.sp-crash { min-height: 100svh; display: grid; align-content: center; justify-items: start; gap: 22px; padding: var(--pad); background: #ff9fbc; }
+.mc.sp-crash { min-height: 100svh; display: grid; align-content: center; justify-items: start; gap: 22px; padding: var(--pad); background: #ff9fbc; }
 @media (min-width: 900px) {
   .sp-split { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
   .sp-gallery { columns: 3; }

@@ -1,4 +1,4 @@
-.ac { background: var(--g); }
+.mc.ac { background: var(--g); }
 .ac-head { min-height: 34vh; display: grid; align-content: end; justify-items: start; gap: 20px; padding: clamp(40px, 7vw, 110px) var(--pad) 40px; background: var(--g); color: var(--i); }
 .ac-order { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; align-items: center; padding: clamp(36px, 5vw, 76px) var(--pad); background: var(--g); color: var(--i); }
 .ac-cover { display: block; perspective: 1100px; }

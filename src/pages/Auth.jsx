@@ -6,7 +6,7 @@ import { auth, db } from "../firebase/config";
 import { doc, setDoc, getDoc } from "firebase/firestore";
 import { GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from "firebase/auth";
 import SiteNav from "../design/SiteNav";
-import MagPage from "../design/MagPage";
+import MagPage, { useDefaults } from "../design/MagPage";
 import { useIssue } from "../design/issue";
 import "./auth.css";
 
@@ -33,15 +33,16 @@ export function AuthPage({ children, onSubmit, title, lead }) {
   );
 }
 
-const COVERS = { birthday: 20, matric: 12, graduation: 6, wedding: 3, just_because: 1 };
+const DESIGNS = { "Birthdays": 30, "Matric Dance": 43, "Graduation": 1, "Wedding": 52 };
 function AuthMagazine() {
   const issue = useIssue();
-  const id = COVERS[issue.category] || 20;
+  const id = DESIGNS[issue.category] || 30;
+  const data = useDefaults(id);
   return (
     <div className="au-stage" aria-hidden="true">
       <div className="au-mag">
-        <div className="au-side"><MagPage templateId={id} page={0} /></div>
-        <div className="au-side back"><MagPage templateId={id} page={1} /></div>
+        <div className="au-side"><MagPage templateId={id} page={0} data={data} poster={`/site/covers/${id}.webp`} /></div>
+        <div className="au-side back"><MagPage templateId={id} page={1} data={data} /></div>
       </div>
     </div>
   );

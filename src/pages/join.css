@@ -1,4 +1,4 @@
-.jm { min-height: 100svh; background: var(--g); color: var(--i); overflow-x: clip; }
+.mc.jm { min-height: 100svh; background: var(--g); color: var(--i); overflow-x: clip; }
 .jm-head { display: grid; justify-items: start; gap: 20px; padding: clamp(28px, 5vw, 80px) var(--pad) 34px; }
 .jm-cols { display: grid; gap: 44px; padding: 0 var(--pad) 90px; }
 .jm-form { display: grid; gap: 28px; min-width: 0; margin: 0; padding: 0; border: 0; }

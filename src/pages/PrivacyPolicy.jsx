@@ -3,7 +3,7 @@ import SiteNav, { SiteFooter } from "../design/SiteNav";
 import "./simple.css";
 
 export default function PrivacyPolicy() {
-  useEffect(() => window.scrollTo(0, 0), []);
+  useEffect(() => { window.scrollTo(0, 0); }, []);
   return (
     <div className="mc sp">
       <SiteNav />
