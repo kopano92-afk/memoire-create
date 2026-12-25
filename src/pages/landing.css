@@ -20,7 +20,13 @@
   .lf-bar { max-width: 760px; }
 }
 @media (max-width: 899px) {
-  .lf::before { content: ""; position: absolute; z-index: 1; inset: 48% 0 0; background: linear-gradient(transparent, var(--g) 34%); }
+  .lf video { top: -5%; height: 105%; object-position: 50% 0; }
+  .lf::before { content: ""; position: absolute; z-index: 1; inset: 56% 0 0; background: linear-gradient(transparent, var(--g) 22%); }
+  .lf::after { height: 80px; }
+  .lf-in { gap: 12px; }
+  .lf h1 { font-size: min(20vw, 11svh); }
+  .lf-do .mc-chips { flex-wrap: nowrap; gap: 8px; }
+  .mc .lf-do .mc-btn { flex: auto; padding: 8px 12px; font-size: clamp(14px, 4.1vw, 17px); white-space: nowrap; }
   .lf-do { gap: 12px; }
   .lf-do .mc-lead { font-size: 17px; }
   .lf-bar li span { display: none; }
