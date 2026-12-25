@@ -101,6 +101,8 @@ firebase deploy --only functions
 npm run deploy
 ```
 
+Deploying the website always builds it first (`predeploy` in `firebase.json`).
+
 ## Scripts
 
 | Command           | What it does                              |

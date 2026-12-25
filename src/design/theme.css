@@ -144,3 +144,6 @@
 @media (prefers-reduced-motion: reduce) {
   .mc *, .mc *::before, .mc *::after, .mc-dialog, .mc-toast { animation: none !important; transition: none !important; }
 }
+
+/* Safari puts its own play button on films it holds back to save battery. */
+video:not([controls])::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }

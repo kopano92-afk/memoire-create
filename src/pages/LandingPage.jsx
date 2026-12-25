@@ -5,7 +5,6 @@ import { db } from "../firebase/config";
 import { formatGiftDate, earliestGiftDate } from "../data/gift";
 import { faqs } from "../data/faqs";
 import { pickFile } from "../utils/pickFile";
-import { Pause, Play } from "lucide-react";
 import SiteNav, { SiteFooter } from "../design/SiteNav";
 import Newsstand from "../design/Newsstand";
 import Barcode from "../design/Barcode";
@@ -49,7 +48,7 @@ const WORLD_SECONDS = 3;
 // start a magazine for whichever occasion is on.
 function Film({ world, setWorld, onMake, making }) {
   const film = useRef(null);
-  const [playing, setPlaying] = useState(!calm);
+  const [playing, setPlaying] = useState(true);
   const [shape] = useState(() => (window.innerWidth < window.innerHeight * 0.8 ? "tall" : "wide"));
 
   useEffect(() => {
@@ -62,12 +61,18 @@ function Film({ world, setWorld, onMake, making }) {
       frame = ask(watch);
       setWorld(Math.min(WORLDS.length - 1, Math.floor(((shown?.mediaTime ?? el.currentTime) + 0.01) / WORLD_SECONDS)));
     };
+    let here = false;
+    const start = () => { if (here && el.paused) el.play().catch(() => {}); };
     const seen = new IntersectionObserver(([e]) => {
       stop();
-      if (e.isIntersecting) { watch(); if (!calm && el.dataset.held !== "1") el.play().catch(() => {}); } else el.pause();
+      here = e.isIntersecting;
+      if (here) { watch(); start(); } else el.pause();
     });
     seen.observe(el);
-    return () => { stop(); seen.disconnect(); };
+    // Phones that save battery only let a film start once the visitor touches the page.
+    const touches = ["touchend", "pointerup", "keydown"];
+    touches.forEach((t) => window.addEventListener(t, start, { passive: true }));
+    return () => { stop(); seen.disconnect(); touches.forEach((t) => window.removeEventListener(t, start)); };
   }, [setWorld]);
 
   const goTo = (i) => {
@@ -76,16 +81,11 @@ function Film({ world, setWorld, onMake, making }) {
     setWorld(i);
     setIssue({ category: WORLDS[i] });
   };
-  const toggle = () => {
-    const el = film.current;
-    el.dataset.held = el.paused ? "" : "1";
-    if (el.paused) el.play().catch(() => {}); else el.pause();
-  };
   const make = () => { setIssue({ category: WORLDS[world] }); onMake(WORLDS[world]); };
 
   return (
     <section className="lf">
-      <video ref={film} muted loop playsInline autoPlay={!calm} preload="auto" aria-hidden="true"
+      <video ref={film} muted loop playsInline autoPlay preload="auto" aria-hidden="true"
         poster={`/site/film/${shape}.webp`}
         onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}>
         <source src={`/site/film/${shape}.mp4`} type="video/mp4" />
@@ -109,7 +109,6 @@ function Film({ world, setWorld, onMake, making }) {
               <li key={w}><button type="button" aria-pressed={i === world} onClick={() => goTo(i)}><i><b key={`${i === world}`} style={{ animationPlayState: playing ? "running" : "paused" }} /></i><span>{LOOKS[w].occ === "because" ? "Just because" : LOOKS[w].label}</span></button></li>
             ))}
           </ol>
-          <button type="button" className="mc-round" onClick={toggle} aria-label={playing ? "Pause the film" : "Play the film"}>{playing ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}</button>
         </div>
       </div>
     </section>
@@ -373,6 +372,18 @@ function Tap({ coverRef, drawn }) {
     video.current.play().catch(() => {});
     navigator.vibrate?.(30);
   };
+  // Shows itself once, the first time it scrolls into view.
+  const show = useRef(null);
+  useEffect(() => { show.current = () => { if (!playing && !drag.current) click(); }; });
+  useEffect(() => {
+    const seen = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      seen.disconnect();
+      show.current();
+    }, { threshold: 0.6 });
+    seen.observe(desk.current);
+    return () => seen.disconnect();
+  }, []);
   const mag = () => desk.current.querySelector(".mag");
   const touching = () => {
     if (!phone.current || !mag()) return;
@@ -382,12 +393,12 @@ function Tap({ coverRef, drawn }) {
   };
   const place = (t) => { phone.current.style.transform = t; };
   const home = () => { drag.current = null; phone.current.style.transition = ""; place(""); };
-  const click = () => {
+  function click() {
     if (moved.current > 12) return;
     if (playing) { setPlaying(false); video.current.pause(); video.current.currentTime = 0; return; }
     place(`translate(${-(phone.current.offsetLeft - mag().offsetWidth * 0.42)}px, ${desk.current.clientHeight - phone.current.offsetHeight - 10}px) rotate(-7deg)`);
     setTimeout(() => { play(); setTimeout(home, 650); }, calm ? 0 : 480);
-  };
+  }
 
   return (
     <section className="lp-sec lp-tap">

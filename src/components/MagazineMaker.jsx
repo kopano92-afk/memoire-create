@@ -17,6 +17,7 @@ import { canMix, getMixTemplate, makeMix, MAX_LIKES, mixDefaults, mixOverrides, 
 import { hasBadLink, isScanOn, readScan, scanDesign, scanFields, scanValues, scanWords } from "../magazine/scan";
 import { loadSetups, useTemplateSetups } from "../hooks/useTemplateSetups";
 import { writeWords } from "../magazine/words";
+import { getFriendPhoto } from "../firebase/friends";
 import "./MagazineMaker.css";
 
 const MAX_BATCH = 150;
@@ -27,11 +28,9 @@ const GENERATED_STYLES = ["fontFamily", "color", "fontSize", "textAlign", "fontS
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const sameFile = (a, b) => a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
 
-async function downloadPhoto({ url, name }) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error("Download failed");
-  const blob = await res.blob();
-  return new File([blob], name, { type: blob.type });
+async function downloadPhoto(draftId, { friendId, name }) {
+  const { photo } = await getFriendPhoto({ draftId, id: friendId });
+  return new File([Uint8Array.from(atob(photo), (c) => c.charCodeAt(0))], name, { type: "image/jpeg" });
 }
 
 // A page at full size, scaled to whatever width its box has.
@@ -241,7 +240,7 @@ export default function MagazineMaker({
     // One at a time keeps memory low on older phones.
     for (let i = 0; i < files.length; i++) {
       try {
-        const file = files[i] instanceof File ? files[i] : await downloadPhoto(files[i]);
+        const file = files[i] instanceof File ? files[i] : await downloadPhoto(draftId, files[i]);
         libraryRef.current = [...libraryRef.current, { ...(await analysePhoto(file)), friendId: files[i].friendId }];
       } catch {
         problems.push(files[i].name);
@@ -274,7 +273,7 @@ export default function MagazineMaker({
   const friendsLeft = friendPhotos.filter((f) => !library.some((p) => p.friendId === f.id));
   const addFriendPhotos = () => {
     warmUpFaceFinder();
-    addBatch(friendsLeft.map((f) => ({ friendId: f.id, url: f.url, name: `a photo from ${f.name}` })));
+    addBatch(friendsLeft.map((f) => ({ friendId: f.id, name: `a photo from ${f.name}` })));
   };
 
   // Turns choices into a full preview: placements, words, colours and fonts.

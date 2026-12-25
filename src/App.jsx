@@ -87,12 +87,13 @@ function SkipSignIn() {
 }
 
 export default function App() {
-  // 1. MASTER SWITCH: Check if the site is set to LIVE in the .env file
-  const isLive = import.meta.env.VITE_IS_LIVE === 'true';
+  // 1. MASTER SWITCH: VITE_IS_LIVE=false in the .env file closes the site.
+  // Without the setting the site is open, so a missing line can't take it down.
+  const isLive = import.meta.env.VITE_IS_LIVE !== 'false';
 
   // 2. If the site is NOT live, ONLY render the Coming Soon page
   if (!isLive) {
-    return <ComingSoon />;
+    return <Router><ComingSoon /></Router>;
   }
 
   // 3. If the site IS live, render the actual app routing normally

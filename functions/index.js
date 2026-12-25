@@ -245,8 +245,7 @@ function emailShell({ preheader, bodyHtml }) {
       </div>
       <div style="padding:18px 28px;border-top:1px solid ${EMAIL_BORDER};background:${EMAIL_SURFACE};">
         <p style="font-family:Helvetica,Arial,sans-serif;font-size:11px;color:${EMAIL_MUTED};margin:0;">
-          Questions? Email us at <strong>support@memoirecreate.co.za</strong><br/>
-          Or call us at [Insert Business Number Here]
+          Questions? Email us at <strong>support@memoirecreate.co.za</strong>
         </p>
       </div>
     </div>
@@ -1514,6 +1513,7 @@ exports.moderateMagazinePhotos = require("./moderation").moderateMagazinePhotos;
 const friends = require("./friends");
 exports.saveFriendInvite = friends.saveFriendInvite;
 exports.listFriendContributions = friends.listFriendContributions;
+exports.getFriendPhoto = friends.getFriendPhoto;
 exports.removeFriendContribution = friends.removeFriendContribution;
 exports.getFriendInvite = friends.getFriendInvite;
 exports.addFriendContribution = friends.addFriendContribution;

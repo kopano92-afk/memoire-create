@@ -10,6 +10,7 @@ const call = (name) => {
 
 export const saveFriendInvite = call("saveFriendInvite");
 export const listFriendContributions = call("listFriendContributions");
+export const getFriendPhoto = call("getFriendPhoto");
 export const removeFriendContribution = call("removeFriendContribution");
 export const getFriendInvite = call("getFriendInvite");
 export const addFriendContribution = call("addFriendContribution");
