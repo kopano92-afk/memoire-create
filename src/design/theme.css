@@ -1,0 +1,149 @@
+/* The shared look. Every class starts with mc- because the magazine templates
+   load their own global CSS on the same pages. */
+@import "@fontsource-variable/playfair-display/wght.css";
+@import "@fontsource-variable/playfair-display/wght-italic.css";
+@import "@fontsource-variable/dm-sans/wght.css";
+@import "@fontsource-variable/dm-sans/wght-italic.css";
+
+/* Cream, black and gold. --g ground, --i ink: dark areas swap the two. */
+:root {
+  --cream: #faf8f5; --surface: #f2ede7; --gold: #c9a96e; --gold-lt: #e8d5b0; --gold-dk: #96733a; --muted: #756c63;
+  --g: var(--cream); --i: #1a1714; --line: #d6cfc7;
+  --bad: #b3301e;
+  --pad: max(18px, 4.4vw);
+  --display: "Playfair Display Variable", "Playfair Display", Georgia, serif;
+  --text: "DM Sans Variable", "DM Sans", system-ui, sans-serif;
+  --lift: 0 16px 48px #1a17141f;
+}
+
+:where(.mc, .mc *, .mc *::before, .mc *::after) { box-sizing: border-box; margin: 0; padding: 0; }
+.mc { min-height: 100vh; background: var(--g); color: var(--i); font: 400 16px/1.65 var(--text); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+:where(.mc) :where(button, input, select, textarea) { font: inherit; color: inherit; }
+:where(.mc) :where(button) { cursor: pointer; }
+:where(.mc) :where(button:disabled) { cursor: default; }
+:where(.mc) :where(a) { color: inherit; text-underline-offset: .2em; }
+:where(.mc) :where(p) { text-wrap: pretty; }
+:where(.mc) :where(ul, ol) { list-style: none; }
+:where(.mc) :where(fieldset) { border: 0; min-width: 0; }
+:where(.mc) :where(:focus-visible) { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+/* The second ground, a shade darker than the page. */
+.mc-paper { background: var(--surface); }
+
+/* A printed page inside the site keeps the template's own defaults. */
+.mc-sheetpage { position: absolute; top: 0; left: 0; transform-origin: top left; font: 400 16px/normal 'DM Sans', sans-serif; color: #17140f; text-align: left; letter-spacing: normal; }
+
+.mc-h { font-family: var(--display); font-weight: 400; line-height: 1.12; text-wrap: balance; }
+.mc-h em { font-style: italic; color: var(--gold); }
+.mc-h1 { font-size: clamp(38px, 5vw, 68px); }
+.mc-h2 { font-size: clamp(30px, 3.8vw, 52px); }
+.mc-h3 { font-size: clamp(23px, 2.2vw, 29px); line-height: 1.2; }
+.mc-eyebrow { font-weight: 500; font-size: 12px; line-height: 1.4; letter-spacing: .18em; text-transform: uppercase; color: var(--gold-dk); }
+.mc-lead { max-width: 36em; color: var(--muted); }
+.mc-small { font-size: 14.5px; line-height: 1.45; }
+.mc-bad { color: var(--bad); font-weight: 500; font-size: 14.5px; line-height: 1.4; }
+
+.mc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 50px; padding: 10px 28px; border: 1px solid var(--i); border-radius: 2px; background: var(--i); text-decoration: none; text-align: center; cursor: pointer; transition: opacity .18s, border-color .18s, transform .18s; }
+.mc-btn, .mc .mc-btn { color: var(--g); font: 500 15px/1.25 var(--text); letter-spacing: .03em; }
+.mc-btn:hover { opacity: .84; }
+.mc-btn:active { transform: scale(.98); }
+.mc .mc-btn.line { background: none; color: inherit; border-color: color-mix(in srgb, currentColor 28%, transparent); }
+.mc .mc-btn.line:hover { opacity: 1; border-color: currentColor; }
+.mc .mc-btn.flip { background: var(--g); border-color: var(--g); color: var(--i); }
+.mc .mc-btn.white { background: #fff; border-color: #fff; color: var(--i); }
+.mc .mc-btn.small { min-height: 44px; padding: 8px 18px; font-size: 14px; }
+.mc .mc-btn.wide { width: 100%; }
+.mc .mc-btn:disabled { opacity: .45; transform: none; }
+.mc-link { min-height: 44px; border: 0; background: none; font-weight: 500; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.mc-link:disabled { opacity: .45; }
+.mc-round { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: 50%; background: none; cursor: pointer; transition: border-color .18s; }
+.mc-round:hover { border-color: var(--gold); }
+.mc-round:disabled { opacity: .35; }
+
+.mc-field { display: block; }
+.mc-label { display: block; margin-bottom: 8px; font-weight: 500; font-size: 15px; line-height: 1.3; }
+.mc .mc-input { width: 100%; min-height: 50px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 2px; background: #fff; color: #1a1714; font: 400 16px/1.45 var(--text); outline: 0; transition: border-color .18s; }
+.mc .mc-input::placeholder { color: #756c63; opacity: .8; }
+.mc .mc-input:focus { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+.mc .mc-input[aria-invalid=true] { border-color: var(--bad); }
+.mc-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.mc-chip { min-height: 44px; padding: 8px 19px; border: 1px solid var(--line); border-radius: 100px; background: transparent; color: var(--muted); font-weight: 500; font-size: 14.5px; line-height: 1.25; text-align: left; cursor: pointer; transition: border-color .18s, color .18s, background .18s; }
+.mc-chip:hover { border-color: var(--i); color: var(--i); }
+.mc-chip[aria-pressed=true], .mc-chip[aria-checked=true] { background: var(--i); border-color: var(--i); color: var(--g); }
+
+.mc-opt { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 14px; align-items: center; min-height: 58px; padding: 11px 18px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: #1a1714; line-height: 1.3; cursor: pointer; transition: border-color .18s, box-shadow .18s; }
+.mc-opt:hover { border-color: var(--gold); }
+.mc-opt b { font-weight: 500; }
+.mc-opt small { display: block; font-size: 14px; color: #756c63; }
+.mc-opt input { appearance: none; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #756c63; outline: 0; }
+.mc-opt input[type=checkbox] { border-radius: 3px; }
+.mc-opt input:checked { border: 6px solid var(--gold); }
+.mc-opt:has(input:checked) { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 8px 32px #c9a96e26; }
+.mc-opt:has(:focus-visible) { outline: 2px solid var(--gold); outline-offset: 3px; }
+.mc-opt:has(input:disabled) { opacity: .5; cursor: default; }
+
+.mc-nav { position: sticky; top: 0; z-index: 200; height: 62px; padding: 0 var(--pad); display: flex; align-items: center; justify-content: space-between; gap: 18px; background: var(--cream); border-bottom: 1px solid var(--line); color: var(--i); }
+.mc-logo, .mc .mc-logo { font: 500 22px/1 var(--display); letter-spacing: .02em; text-decoration: none; white-space: nowrap; border: 0; background: none; cursor: pointer; }
+.mc-logo em { font-style: italic; color: var(--gold); }
+.mc-nav ul { display: flex; gap: 30px; }
+.mc-nav ul a, .mc-nav ul button { display: block; padding: 10px 0; border: 0; background: none; color: var(--muted); font-weight: 500; font-size: 14px; letter-spacing: .02em; text-decoration: none; transition: color .18s; }
+.mc-nav ul a:hover, .mc-nav ul button:hover { color: var(--i); }
+.mc-menu { display: none; min-height: 44px; border: 0; background: none; font-weight: 500; }
+.mc-nav .mc-steps { display: flex; }
+.mc-steps li { padding: 7px 4px; margin: 0 10px; color: var(--muted); font-size: 14px; font-weight: 500; }
+.mc-steps li[aria-current] { color: var(--i); box-shadow: 0 2px var(--gold); }
+
+.mc-dialog { border: 0; margin: auto auto 0; width: 100%; max-width: 100%; max-height: 94dvh; background: var(--g); color: var(--i); font: 400 16px/1.6 var(--text); overscroll-behavior: contain; min-height: 0; }
+.mc-dialog::backdrop { background: #1a1714b3; }
+.mc-dialog[open] { animation: mc-up .35s cubic-bezier(.2, .9, .3, 1); }
+@keyframes mc-up { from { transform: translateY(60px); opacity: 0; } }
+.mc-menusheet { margin: 0; height: 100dvh; max-height: none; }
+.mc-menusheet > div { min-height: 100%; padding: 7px var(--pad) 32px; display: flex; flex-direction: column; }
+.mc-menusheet .mc-round { margin-left: auto; }
+.mc-menusheet nav { margin-top: 18px; }
+.mc-menusheet nav a, .mc-menusheet nav button { display: block; width: 100%; padding: 13px 0; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; text-decoration: none; font: 400 25px/1.3 var(--display); }
+.mc-menusheet .mc-btn { margin-top: auto; }
+
+.mc-foot { padding: 60px var(--pad) 40px; display: grid; gap: 34px; background: #fff; border-top: 1px solid var(--line); color: var(--muted); font-size: 14.5px; }
+.mc-foot ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; align-content: start; }
+.mc-foot ul a { display: inline-block; padding: 9px 0; text-decoration: none; }
+.mc-foot a:hover { color: var(--i); }
+.mc-foot .mc-logo { display: inline-block; margin-bottom: 14px; color: var(--i); }
+.mc-foot p { max-width: 30em; }
+
+/* The finished page of a real magazine, scaled to its box. */
+.mc-mag { position: relative; display: block; overflow: hidden; background: #fff; border-radius: 1px 3px 3px 1px; box-shadow: 0 1px 3px #1a171426, 0 18px 40px -10px #1a171452; }
+.mc-mag::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 5%; background: linear-gradient(90deg, #0003, #fff3 45%, #0002 60%, #0000); pointer-events: none; z-index: 2; }
+.mc-mag.flat::after { display: none; }
+.mc-mag > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* A till slip: used for prices and orders. */
+.mc-slip { --z: 8px; padding: 28px 24px 38px; background: #fff; color: #1a1714; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--z)) 100%; -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--z)) 100%; }
+.mc-slipwrap { filter: drop-shadow(0 12px 24px #1a17141f); }
+.mc-slip dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; }
+.mc-slip dd { font-weight: 500; text-align: right; }
+.mc-slip hr { margin: 18px 0; border: 0; border-top: 1px dashed #b8b0a8; }
+.mc-total { font: 400 clamp(64px, 9vw, 108px)/1 var(--display); }
+.mc-barcode { display: block; width: 100%; height: 54px; }
+
+.mc-page { padding: clamp(36px, 6vw, 84px) var(--pad) 120px; }
+.mc-narrow { max-width: 760px; }
+.mc-empty { display: grid; justify-items: start; gap: 22px; }
+.mc-toast { position: fixed; z-index: 1000005; left: 50%; bottom: 24px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 14px 20px; border-radius: 2px; background: var(--i); color: var(--g); font: 500 16px/1.3 var(--text); animation: mc-up .3s; }
+
+@media (max-width: 899px) {
+  .mc-nav ul.mc-links { display: none; }
+  .mc-menu { display: block; }
+  .mc-steps li:not([aria-current]) { display: none; }
+}
+@media (min-width: 900px) {
+  .mc-foot { grid-template-columns: minmax(0, 1fr) auto; }
+  .mc-foot ul { grid-template-columns: repeat(3, auto); gap: 0 60px; }
+  .mc-dialog:not(.mc-menusheet) { margin: auto; max-width: 1100px; max-height: 92dvh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mc *, .mc *::before, .mc *::after, .mc-dialog, .mc-toast { animation: none !important; transition: none !important; }
+}
+
+/* Safari puts its own play button on films it holds back to save battery. */
+video:not([controls])::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }

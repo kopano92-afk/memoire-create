@@ -13,14 +13,14 @@ const BOOK = "Georgia, serif";
 const LOOKS = {
   soft: [
     { paper: [8, 60], accent: [350, 38], fonts: [LIGHT_SERIF, SANS] },
-    { paper: [330, 45], accent: [335, 45], fonts: [SERIF, SANS] },
+    { paper: [36, 45], accent: [345, 40], fonts: [SERIF, SANS] },
     { paper: [28, 60], accent: [14, 45], fonts: [LIGHT_SERIF, BOOK] },
     { paper: [265, 35], accent: [270, 30], fonts: [SERIF, LIGHT_SERIF] },
   ],
   bold: [
     { paper: [32, 90], accent: [12, 85], fonts: [WIDE, SANS] },
     { paper: [48, 90], accent: [225, 70], fonts: [WIDE, SANS] },
-    { paper: [335, 80], accent: [335, 80], fonts: [WIDE, WIDE] },
+    { paper: [200, 55], accent: [200, 75], fonts: [WIDE, WIDE] },
     { paper: [165, 55], accent: [275, 60], fonts: [SERIF, WIDE] },
   ],
   classic: [

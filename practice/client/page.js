@@ -1,4 +1,4 @@
-// The small "Practice copy" label, and a pretend Paystack window.
+// The small tab that opens the practice orders and emails, and a pretend Paystack window.
 const make = (tag, css, text) => {
   const el = document.createElement(tag);
   el.style.cssText = css;
@@ -6,7 +6,8 @@ const make = (tag, css, text) => {
   return el;
 };
 
-const label = make("a", "position:fixed;left:12px;bottom:12px;z-index:999990;padding:6px 12px;border-radius:4px;background:#17140f;color:#fff;font:500 12px system-ui;text-decoration:none", "Practice copy: orders and emails");
+const label = make("a", "position:fixed;left:0;top:50%;z-index:999990;padding:10px 2px;background:#000;color:#fff;font:600 11px/1.2 system-ui;text-decoration:none;writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg);border-radius:6px 0 0 6px", "Orders and emails");
+label.title = "Practice copy: see the orders and emails it made";
 label.href = "/__practice";
 label.target = "_blank";
 document.body.append(label);

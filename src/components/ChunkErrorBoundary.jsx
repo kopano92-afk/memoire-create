@@ -1,4 +1,6 @@
 import React from "react";
+import "../design/theme.css";
+import "../pages/simple.css";
 
 // Detects the specific "failed to fetch a lazy-loaded chunk" error that
 // happens when a visitor's browser has an old index.html cached, referencing
@@ -48,46 +50,10 @@ export default class ChunkErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div
-          style={{
-            minHeight: "100vh",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 16,
-            padding: 40,
-            textAlign: "center",
-            fontFamily: "'DM Sans', sans-serif",
-            background: "#f4f1ea",
-            color: "#17140f",
-          }}
-        >
-          <div style={{ fontSize: 15, fontWeight: 500 }}>
-            {this.state.isChunkError
-              ? "A new version of the site is available."
-              : "Something went wrong loading this page."}
-          </div>
-          <div style={{ fontSize: 13, color: "#948a79", maxWidth: 360 }}>
-            {this.state.isChunkError
-              ? "Refreshing will load the latest version."
-              : "Please try refreshing the page. If this keeps happening, let us know."}
-          </div>
-          <button
-            onClick={this.handleManualReload}
-            style={{
-              padding: "10px 24px",
-              borderRadius: 3,
-              border: "none",
-              background: "#17140f",
-              color: "white",
-              fontSize: 13,
-              fontWeight: 500,
-              cursor: "pointer",
-            }}
-          >
-            Reload page
-          </button>
+        <div className="mc sp-crash">
+          <h1 className="mc-h mc-h1">{this.state.isChunkError ? "There is a newer version" : "That page tore"}</h1>
+          <p className="mc-lead">{this.state.isChunkError ? "Reload to get it." : "Reload and it usually comes right. If it keeps happening, email support@memoirecreate.co.za."}</p>
+          <button type="button" className="mc-btn" onClick={this.handleManualReload}>Reload the page</button>
         </div>
       );
     }

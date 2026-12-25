@@ -10,6 +10,22 @@ import MagazineTemplate from "../components/MagazineTemplate";
 import { useMixOverrides } from "../hooks/useTemplateSetups";
 import { getDesign } from "../magazine/design";
 import { showsScanPage } from "../magazine/scan";
+import SiteNav from "../design/SiteNav";
+import { BookLoaderOverlay } from "../components/BookLoader";
+import "./simple.css";
+
+function Notice({ title, action, onAction, children }) {
+  return (
+    <div className="mc sp" style={{ minHeight: "100svh" }}>
+      <SiteNav />
+      <main className="sp-head">
+        <h1 className="mc-h mc-h1">{title}</h1>
+        <p className="mc-lead">{children}</p>
+        <button type="button" className="mc-btn" onClick={onAction}>{action}</button>
+      </main>
+    </div>
+  );
+}
 
 export default function DigitalDownload() {
   const { orderId } = useParams();
@@ -87,55 +103,30 @@ export default function DigitalDownload() {
     fetchOrderAndOverrides();
   }, [orderId, authReady, user]);
 
-  if (!authReady || loading) {
-    return (
-      <div style={{ minHeight: "100vh", background: "#f4f1ea", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'DM Sans', sans-serif", color: "#948a79" }}>
-        Loading your digital copy...
-      </div>
-    );
-  }
+  if (!authReady || loading) return <BookLoaderOverlay text="Opening your digital copy" />;
 
   if (!user) {
     return (
-      <div style={{ minHeight: "100vh", background: "#f4f1ea", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontFamily: "'DM Sans', sans-serif", textAlign: "center", padding: 24 }}>
-        <div style={{ width: 64, height: 64, borderRadius: "50%", background: "rgba(201,169,110,0.1)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 24 }}>
-          <span style={{ fontSize: 24 }}>🔒</span>
-        </div>
-        <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, color: "#17140f", marginBottom: 12 }}>Authentication Required</h2>
-        <p style={{ color: "#948a79", maxWidth: 400, lineHeight: 1.6 }}>
-          For your privacy, digital copies are locked. Please log in to the account you used to purchase this magazine to view it.
-        </p>
-        <button onClick={() => navigate("/auth")} style={{ marginTop: 24, padding: "12px 32px", background: "#17140f", color: "white", border: "none", borderRadius: 4, cursor: "pointer", fontWeight: 600 }}>Log In</button>
-      </div>
+      <Notice title="Sign in to open it" action="Sign in" onAction={() => navigate("/auth")}>
+        Your magazine is private, so it only opens for the account that ordered it.
+      </Notice>
     );
   }
 
   if (errorMsg || !data) {
     return (
-      <div style={{ minHeight: "100vh", background: "#f4f1ea", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontFamily: "'DM Sans', sans-serif", textAlign: "center", padding: 24 }}>
-        <div style={{ width: 64, height: 64, borderRadius: "50%", background: "rgba(192,57,43,0.1)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 24 }}>
-          <span style={{ fontSize: 24 }}>🛑</span>
-        </div>
-        <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, color: "#17140f", marginBottom: 12 }}>Access Denied</h2>
-        <p style={{ color: "#948a79", maxWidth: 400, lineHeight: 1.6 }}>{errorMsg}</p>
-        <button onClick={() => navigate("/")} style={{ marginTop: 24, padding: "10px 24px", background: "#17140f", color: "white", border: "none", borderRadius: 4, cursor: "pointer" }}>Return Home</button>
-      </div>
+      <Notice title="This one is not opening" action="Go to the homepage" onAction={() => navigate("/")}>
+        {errorMsg}
+      </Notice>
     );
   }
 
   const allowedStatuses = ["printed", "awaiting_courier_pickup", "shipped", "delivered", "ready_for_dropoff", "dropped_off"];
   if (!allowedStatuses.includes(data.deliveryStatus)) {
     return (
-      <div style={{ minHeight: "100vh", background: "#f4f1ea", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontFamily: "'DM Sans', sans-serif", textAlign: "center", padding: 24 }}>
-        <div style={{ width: 64, height: 64, borderRadius: "50%", background: "rgba(201,169,110,0.1)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 24 }}>
-          <span style={{ fontSize: 24 }}>⏳</span>
-        </div>
-        <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 32, color: "#17140f", marginBottom: 12 }}>Almost Ready!</h2>
-        <p style={{ color: "#948a79", maxWidth: 400, lineHeight: 1.6 }}>
-          Your digital copy is currently being finalized. It will become available for download the moment your physical magazine finishes printing.
-        </p>
-        <button onClick={() => navigate("/dashboard")} style={{ marginTop: 32, padding: "12px 32px", background: "#17140f", color: "white", border: "none", borderRadius: 4, cursor: "pointer", fontWeight: 600 }}>Track Order Status</button>
-      </div>
+      <Notice title="Still at the printer" action="Follow my order" onAction={() => navigate("/dashboard")}>
+        Your digital copy opens here as soon as the printed one is done.
+      </Notice>
     );
   }
 
@@ -161,10 +152,6 @@ export default function DigitalDownload() {
 
     .digital-root { min-height: 100vh; padding-bottom: 80px; overflow-x: hidden; }
 
-    .nav { position: sticky; top: 0; z-index: 200; background: rgba(244,241,234,0.94); backdrop-filter: blur(14px); border-bottom: 1px solid #ddd4c6; height: 60px; }
-    .nav-inner { max-width: 1280px; margin: 0 auto; padding: 0 24px; height: 100%; display: flex; align-items: center; justify-content: space-between; }
-    .nav-logo { font-family: 'Playfair Display', serif; font-size: 19px; font-weight: 500; color: #17140f; cursor: pointer; }
-    .nav-logo em { font-style: italic; color: #b6874a; }
 
     .print-wrapper { 
       padding-top: 40px; 
@@ -209,7 +196,7 @@ export default function DigitalDownload() {
     overflow: hidden !important;
     background: white !important;
   }
-  .nav, .no-print { display: none !important; }
+  .no-print { display: none !important; }
 }
   `;
 
@@ -289,31 +276,16 @@ export default function DigitalDownload() {
     <div className="digital-root">
       <style>{css}</style>
       
-      {/* CUSTOMER TOP BAR */}
-      <nav className="nav no-print">
-        <div className="nav-inner">
-          <div className="nav-logo" onClick={() => navigate("/")}>
-            Mém<em>oire Create</em>
-          </div>
-          <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-            <span style={{ fontSize: 12, color: "#948a79", display: "none" }} className="mobile-hide">Your Digital Copy</span>
-            <button 
-              onClick={() => window.print()} 
-              style={{ padding: "8px 20px", background: "#c9a96e", color: "white", border: "none", borderRadius: 4, cursor: "pointer", fontFamily: "'DM Sans', sans-serif", fontSize: 13, fontWeight: 600, letterSpacing: "0.02em", boxShadow: "0 4px 12px rgba(201,169,110,0.3)" }}
-            >
-              Download / Save to PDF
-            </button>
-          </div>
-        </div>
-      </nav>
+      <div className="mc sp no-print">
+        <SiteNav />
+        <header className="sp-head">
+          <h1 className="mc-h mc-h1">Your magazine, to keep</h1>
+          <p className="mc-lead">Tap save, then choose “Save as PDF” where it asks for a printer.</p>
+          <button type="button" className="mc-btn" onClick={() => window.print()}>Save as a PDF</button>
+        </header>
+      </div>
 
-      {/* Pages Container */}
       <div className="print-wrapper">
-        <div className="no-print" style={{ textAlign: "center", marginBottom: 30, padding: "0 20px" }}>
-          <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, color: "#17140f", marginBottom: 8 }}>{data.template}</h1>
-          <p style={{ color: "#948a79", fontSize: 14 }}>To save this permanently, click Download and select "Save as PDF" in your print settings.</p>
-        </div>
-
         {Array.from({ length: totalPages }).map((_, i) => (
           <div key={i} className="print-page-break">
             <div className="scale-wrapper">

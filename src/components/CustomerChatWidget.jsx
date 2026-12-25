@@ -27,10 +27,11 @@ const panelCss = `
     z-index: 99999;
   }
   
+  html.hero .memoire-chat-wrapper:not(.is-open), html.no-chat .memoire-chat-wrapper:not(.is-open) { display: none; }
   .memoire-chat-panel {
     width: 400px;
     height: 620px;
-    border-radius: 14px;
+    border-radius: 4px;
     margin-bottom: 16px;
     background-color: #fff;
     box-shadow: 0 8px 30px rgba(0,0,0,0.15);
@@ -38,7 +39,7 @@ const panelCss = `
     flex-direction: column;
     overflow: hidden;
     border: 1px solid #d6cfc7;
-    font-family: 'DM Sans', sans-serif;
+    font-family: var(--text);
   }
 
   @media (min-width: 900px) {
@@ -315,15 +316,15 @@ useEffect(() => {
       {isOpen && (
         <div className="memoire-chat-panel">
           <div className="memoire-chat-header" style={{
-  backgroundColor: '#1a1714', color: '#c9a96e', padding: '16px 18px',
+  backgroundColor: '#1a1714', color: '#faf8f5', padding: '16px 18px',
   display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0
 }}>
             <div>
-              <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 16 }}>
+              <div style={{ fontFamily: 'var(--display)', fontWeight: 400, fontSize: 21, lineHeight: 1 }}>
                 Mémoire Create Support
               </div>
               {hasStartedChat && !showingPreChat && (
-                <div style={{ fontSize: 11, color: chatDoc?.adminTyping ? '#c9a96e' : 'rgba(201,169,110,0.6)', marginTop: 2 }}>
+                <div style={{ fontSize: 13.5, color: 'inherit', marginTop: 2 }}>
                   {chatDoc?.adminTyping ? 'Support is typing…' : `AI assistant replies instantly · ${BUSINESS_HOURS_LABEL}`}
                 </div>
               )}
@@ -333,29 +334,29 @@ useEffect(() => {
                 <button
                   onClick={() => setShowPreChatForm(true)}
                   title="Start a new chat"
-                  style={{ background: 'none', border: 'none', color: '#c9a96e', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, opacity: 0.85 }}
+                  style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4, fontSize: 13.5, opacity: 0.85 }}
                 >
                   <RotateCcw size={13} /> New chat
                 </button>
               )}
-              <button onClick={() => setIsOpen(false)} style={{ background: 'none', border: 'none', color: '#c9a96e', cursor: 'pointer' }}>
+              <button onClick={() => setIsOpen(false)} style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer' }}>
                 <X size={20} />
               </button>
             </div>
           </div>
 
           {showingPreChat ? (
-            <div style={{ padding: 20, flex: 1, overflowY: 'auto', backgroundColor: '#faf8f5' }}>
+            <div style={{ padding: 20, flex: 1, overflowY: 'auto', backgroundColor: '#fff' }}>
               {hasStartedChat && (
                 <button
                   onClick={() => setShowPreChatForm(false)}
-                  style={{ fontSize: 12, color: '#8a8178', background: 'none', border: 'none', cursor: 'pointer', padding: 0, marginBottom: 14, display: 'flex', alignItems: 'center', gap: 5 }}
+                  style={{ fontSize: 14, color: '#756c63', background: 'none', border: 'none', cursor: 'pointer', padding: 0, marginBottom: 14, display: 'flex', alignItems: 'center', gap: 5 }}
                 >
-                  ← Back to previous conversation
+                  Back to previous conversation
                 </button>
               )}
-              <h3 style={{ margin: '0 0 4px 0', fontSize: 15, color: '#1a1714' }}>How can we help you today?</h3>
-              <p style={{ margin: '0 0 14px 0', fontSize: 12, color: '#8a8178' }}>Tap a common question, or tell us more below.</p>
+              <h3 style={{ margin: '0 0 4px 0', fontSize: 15, color: '#000' }}>How can we help you today?</h3>
+              <p style={{ margin: '0 0 14px 0', fontSize: 14, color: '#756c63' }}>Tap a common question, or tell us more below.</p>
 
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 20 }}>
                 {QUICK_QUESTIONS.map((q) => (
@@ -363,9 +364,9 @@ useEffect(() => {
                     key={q.label}
                     onClick={() => handleQuickQuestion(q)}
                     style={{
-                      fontSize: 12, padding: '7px 13px', borderRadius: 16,
-                      border: '1px solid #c9a96e', background: '#fff', color: '#1a1714',
-                      cursor: 'pointer', fontFamily: "'DM Sans', sans-serif"
+                      fontSize: 14, padding: '7px 13px', borderRadius: 16,
+                      border: '1px solid #d6cfc7', background: '#fff', color: '#000',
+                      cursor: 'pointer', fontFamily: "var(--text)"
                     }}
                   >
                     {q.label}
@@ -375,25 +376,25 @@ useEffect(() => {
 
               <form onSubmit={handleStartChat} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: 12, color: '#8a8178', marginBottom: 4 }}>Name</label>
+                  <label style={{ display: 'block', fontSize: 14, color: '#756c63', marginBottom: 4 }}>Name</label>
                   <input
                     required type="text" value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })}
-                    style={{ width: '100%', padding: '10px', borderRadius: 6, border: '1px solid #d6cfc7', outline: 'none', fontSize: 14, boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '10px', borderRadius: 2, border: '1px solid #d6cfc7', outline: 'none', fontSize: 14, boxSizing: 'border-box' }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: 12, color: '#8a8178', marginBottom: 4 }}>Email</label>
+                  <label style={{ display: 'block', fontSize: 14, color: '#756c63', marginBottom: 4 }}>Email</label>
                   <input
                     required type="email" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })}
-                    style={{ width: '100%', padding: '10px', borderRadius: 6, border: '1px solid #d6cfc7', outline: 'none', fontSize: 14, boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '10px', borderRadius: 2, border: '1px solid #d6cfc7', outline: 'none', fontSize: 14, boxSizing: 'border-box' }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: 12, color: '#8a8178', marginBottom: 4 }}>What is this regarding?</label>
+                  <label style={{ display: 'block', fontSize: 14, color: '#756c63', marginBottom: 4 }}>What is this regarding?</label>
                   <div style={{ position: 'relative' }}>
                     <select
                       value={formData.category} onChange={e => setFormData({ ...formData, category: e.target.value })}
-                      style={{ width: '100%', padding: '10px', borderRadius: 6, border: '1px solid #d6cfc7', outline: 'none', fontSize: 14, appearance: 'none', backgroundColor: '#fff', boxSizing: 'border-box' }}
+                      style={{ width: '100%', padding: '10px', borderRadius: 2, border: '1px solid #d6cfc7', outline: 'none', fontSize: 14, appearance: 'none', backgroundColor: '#fff', boxSizing: 'border-box' }}
                     >
                       <option value="Order Status">Order Status</option>
                       <option value="Printing & Quality">Printing & Quality</option>
@@ -402,22 +403,22 @@ useEffect(() => {
                       <option value="Refund Request">Refund Request</option>
                       <option value="Other">Other</option>
                     </select>
-                    <ChevronDown size={16} color="#8a8178" style={{ position: 'absolute', right: 12, top: 12, pointerEvents: 'none' }} />
+                    <ChevronDown size={16} color="#444" style={{ position: 'absolute', right: 12, top: 12, pointerEvents: 'none' }} />
                   </div>
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: 12, color: '#8a8178', marginBottom: 4 }}>
+                  <label style={{ display: 'block', fontSize: 14, color: '#756c63', marginBottom: 4 }}>
                     {formData.category === 'Other' ? 'Please provide a reason' : 'Additional Details'}
                   </label>
                   <textarea
                     required rows="3" value={formData.reason} onChange={e => setFormData({ ...formData, reason: e.target.value })}
                     placeholder="Type your message here..."
-                    style={{ width: '100%', padding: '10px', borderRadius: 6, border: '1px solid #d6cfc7', outline: 'none', fontSize: 14, resize: 'none', boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '10px', borderRadius: 2, border: '1px solid #d6cfc7', outline: 'none', fontSize: 14, resize: 'none', boxSizing: 'border-box' }}
                   />
                 </div>
                 <button type="submit" style={{
-                  backgroundColor: '#1a1714', color: '#c9a96e', border: 'none', padding: '12px',
-                  borderRadius: 6, fontSize: 14, fontWeight: 600, cursor: 'pointer', marginTop: 8
+                  backgroundColor: '#1a1714', color: '#faf8f5', border: 'none', padding: '12px',
+                  borderRadius: 2, fontSize: 14, fontWeight: 600, cursor: 'pointer', marginTop: 8
                 }}>
                   Start Chat
                 </button>
@@ -425,31 +426,31 @@ useEffect(() => {
             </div>
           ) : (
             <>
-              <div style={{ flex: 1, padding: 16, overflowY: 'auto', backgroundColor: '#faf8f5', display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ flex: 1, padding: 16, overflowY: 'auto', backgroundColor: '#fff', display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {messages.map((msg) => {
                   const isMine = msg.senderId === user.uid;
                   return (
                     <div key={msg.id} style={{ display: 'flex', flexDirection: 'column', alignSelf: isMine ? 'flex-end' : 'flex-start', maxWidth: '85%' }}>
                       <div style={{
-                        backgroundColor: msg.isSystem ? '#e8e3dc' : (isMine ? '#1a1714' : '#fff'),
-                        color: msg.isSystem ? '#1a1714' : (isMine ? '#fff' : '#1a1714'),
+                        backgroundColor: msg.isSystem ? '#eee' : (isMine ? '#000' : '#fff'),
+                        color: msg.isSystem ? '#000' : (isMine ? '#fff' : '#000'),
                         padding: '10px 14px', borderRadius: 16,
                         border: isMine ? 'none' : '1px solid #d6cfc7',
-                        fontSize: 13.5, whiteSpace: 'pre-wrap'
+                        fontSize: 15.5, whiteSpace: 'pre-wrap'
                       }}>
                         {msg.isBot && (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 10, color: '#c9a96e', marginBottom: 5, fontWeight: 600, letterSpacing: '0.05em' }}>
-                            <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#c9a96e' }} />
-                            AI ASSISTANT
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, color: 'inherit', marginBottom: 5, fontWeight: 600, letterSpacing: 0 }}>
+                            <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'currentColor' }} />
+                            AI assistant
                           </div>
                         )}
                         {msg.isAdmin && !msg.isBot && !msg.isSystem && msg.senderName && (
-                          <div style={{ fontSize: 10, color: '#c9a96e', marginBottom: 5, fontWeight: 600, letterSpacing: '0.05em' }}>{msg.senderName}</div>
+                          <div style={{ fontSize: 13, color: 'inherit', marginBottom: 5, fontWeight: 600, letterSpacing: 0 }}>{msg.senderName}</div>
                         )}
                         {msg.text}
                       </div>
                       {msg.createdAt && (
-                        <span style={{ fontSize: 10, color: '#a39a8f', marginTop: 3, alignSelf: isMine ? 'flex-end' : 'flex-start' }}>
+                        <span style={{ fontSize: 13, color: '#555', marginTop: 3, alignSelf: isMine ? 'flex-end' : 'flex-start' }}>
                           {formatTime(msg.createdAt)}
                         </span>
                       )}
@@ -458,7 +459,7 @@ useEffect(() => {
                 })}
 
                 {chatDoc?.adminTyping && (
-                  <div style={{ alignSelf: 'flex-start', color: '#8a8178', fontSize: 12, fontStyle: 'italic', padding: '0 4px' }}>
+                  <div style={{ alignSelf: 'flex-start', color: '#756c63', fontSize: 14, fontStyle: 'italic', padding: '0 4px' }}>
                     Support is typing…
                   </div>
                 )}
@@ -466,22 +467,22 @@ useEffect(() => {
               </div>
 
               {afterHours && !ticketSubmitted && !afterHoursPromptDismissed && (
-                <div style={{ padding: '14px 16px', borderTop: `1px solid #d6cfc7`, background: '#fff8ee' }}>
+                <div style={{ padding: '14px 16px', borderTop: `1px solid #d6cfc7`, background: '#f3f3f3' }}>
                   {!showTicketForm ? (
                     <>
-                      <p style={{ margin: '0 0 10px', fontSize: 13, color: '#1a1714', lineHeight: 1.5 }}>
-                        Our human team is offline right now ({BUSINESS_HOURS_LABEL}). Our AI can keep helping, or I can log a ticket so a real person reaches out when we're back — want me to do that?
+                      <p style={{ margin: '0 0 10px', fontSize: 15, color: '#000', lineHeight: 1.5 }}>
+                        Our human team is offline right now ({BUSINESS_HOURS_LABEL}). Our AI can keep helping, or you can log a ticket and a real person will get back to you.
                       </p>
                       <div style={{ display: 'flex', gap: 8 }}>
                         <button
                           onClick={() => setShowTicketForm(true)}
-                          style={{ flex: 1, padding: '9px 0', borderRadius: 6, border: 'none', background: '#1a1714', color: '#fff', fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}
+                          style={{ flex: 1, padding: '9px 0', borderRadius: 2, border: 'none', background: '#1a1714', color: 'var(--g)', fontSize: 14.5, fontWeight: 600, cursor: 'pointer' }}
                         >
                           Yes, log a ticket
                         </button>
                         <button
                           onClick={() => setAfterHoursPromptDismissed(true)}
-                          style={{ flex: 1, padding: '9px 0', borderRadius: 6, border: '1px solid #d6cfc7', background: 'transparent', color: '#8a8178', fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}
+                          style={{ flex: 1, padding: '9px 0', borderRadius: 2, border: '1px solid #d6cfc7', background: 'transparent', color: '#756c63', fontSize: 14.5, fontWeight: 600, cursor: 'pointer' }}
                         >
                           No, continue with AI
                         </button>
@@ -489,7 +490,7 @@ useEffect(() => {
                     </>
                   ) : (
                     <form onSubmit={handleSubmitTicket} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                      <div style={{ fontSize: 12, color: '#1a1714', fontWeight: 600 }}>We'll get back to you when we open</div>
+                      <div style={{ fontSize: 14, color: '#000', fontWeight: 600 }}>We'll get back to you when we open</div>
                       <div style={{ display: 'flex', gap: 6 }}>
                         {['email', 'call'].map((m) => (
                           <button
@@ -497,10 +498,10 @@ useEffect(() => {
                             key={m}
                             onClick={() => setTicketData((t) => ({ ...t, method: m }))}
                             style={{
-                              fontSize: 11.5, padding: '5px 12px', borderRadius: 14, textTransform: 'capitalize',
+                              fontSize: 14, padding: '5px 12px', borderRadius: 14, textTransform: 'capitalize',
                               border: ticketData.method === m ? 'none' : '1px solid #d6cfc7',
-                              background: ticketData.method === m ? '#1a1714' : 'white',
-                              color: ticketData.method === m ? 'white' : '#8a8178', cursor: 'pointer',
+                              background: ticketData.method === m ? '#000' : 'white',
+                              color: ticketData.method === m ? 'white' : '#444', cursor: 'pointer',
                             }}
                           >
                             {m}
@@ -513,16 +514,16 @@ useEffect(() => {
                         placeholder={ticketData.method === 'email' ? 'you@example.com' : '082 000 0000'}
                         value={ticketData.contact}
                         onChange={(e) => setTicketData((t) => ({ ...t, contact: e.target.value }))}
-                        style={{ padding: '9px 12px', borderRadius: 6, border: '1px solid #d6cfc7', fontSize: 13, outline: 'none' }}
+                        style={{ padding: '9px 12px', borderRadius: 2, border: '1px solid #d6cfc7', fontSize: 15, outline: 'none' }}
                       />
                       <textarea
                         rows={2}
                         placeholder="What do you need help with?"
                         value={ticketData.details}
                         onChange={(e) => setTicketData((t) => ({ ...t, details: e.target.value }))}
-                        style={{ padding: '9px 12px', borderRadius: 6, border: '1px solid #d6cfc7', fontSize: 13, outline: 'none', resize: 'none' }}
+                        style={{ padding: '9px 12px', borderRadius: 2, border: '1px solid #d6cfc7', fontSize: 15, outline: 'none', resize: 'none' }}
                       />
-                      <button type="submit" style={{ padding: '9px 0', borderRadius: 6, border: 'none', background: '#1a1714', color: 'white', fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}>
+                      <button type="submit" style={{ padding: '9px 0', borderRadius: 2, border: 'none', background: '#1a1714', color: 'white', fontSize: 14.5, fontWeight: 600, cursor: 'pointer' }}>
                         Submit request
                       </button>
                     </form>
@@ -531,18 +532,18 @@ useEffect(() => {
               )}
 
               {ticketSubmitted && (
-                <div style={{ padding: '10px 16px', borderTop: `1px solid #d6cfc7`, background: '#eaf4ed', fontSize: 12, color: '#4a8f5f', textAlign: 'center' }}>
-                  Got it — we'll reach out by {ticketData.method} when we're back online.
+                <div style={{ padding: '10px 16px', borderTop: `1px solid #d6cfc7`, background: '#eaf4ed', fontSize: 14, color: '#4a8f5f', textAlign: 'center' }}>
+                  Got it. We'll reach out by {ticketData.method} when we're back online.
                 </div>
               )}
 
               {showQuick && (
-                <div style={{ padding: '10px 14px', borderTop: '1px solid #d6cfc7', background: '#faf8f5', display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                <div style={{ padding: '10px 14px', borderTop: '1px solid #d6cfc7', background: '#fff', display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                   {QUICK_QUESTIONS.map((q) => (
                     <button
                       key={q.label}
                       onClick={() => handleQuickQuestion(q)}
-                      style={{ fontSize: 11.5, padding: '6px 12px', borderRadius: 16, border: '1px solid #d6cfc7', background: 'white', color: '#1a1714', cursor: 'pointer' }}
+                      style={{ fontSize: 14, padding: '6px 12px', borderRadius: 16, border: '1px solid #d6cfc7', background: 'white', color: '#000', cursor: 'pointer' }}
                     >
                       {q.label}
                     </button>
@@ -555,7 +556,7 @@ useEffect(() => {
                   type="button"
                   onClick={() => setShowQuick((s) => !s)}
                   title="Quick questions"
-                  style={{ background: showQuick ? '#f2ede7' : 'transparent', border: '1px solid #d6cfc7', borderRadius: 8, width: 38, flexShrink: 0, cursor: 'pointer', color: '#8a8178', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                  style={{ background: showQuick ? '#eee' : 'transparent', border: '1px solid #d6cfc7', borderRadius: 8, width: 38, flexShrink: 0, cursor: 'pointer', color: '#756c63', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                 >
                   <Zap size={15} />
                 </button>
@@ -567,7 +568,7 @@ useEffect(() => {
                   style={{ flex: 1, border: 'none', outline: 'none', fontSize: 14, opacity: sending ? 0.6 : 1 }}
                 />
                 <button type="submit" disabled={!newMessage.trim() || sending} style={{
-                  background: 'none', border: 'none', color: newMessage.trim() && !sending ? '#c9a96e' : '#d6cfc7',
+                  background: 'none', border: 'none', color: newMessage.trim() && !sending ? '#1a1714' : '#777',
                   cursor: newMessage.trim() && !sending ? 'pointer' : 'not-allowed', flexShrink: 0
                 }}>
                   <Send size={20} />
@@ -588,11 +589,11 @@ useEffect(() => {
             justifyContent: 'center', alignItems: 'center', position: 'relative'
           }}
         >
-          <MessageCircle size={28} />
+          <MessageCircle size={26} strokeWidth={1.75} />
           {hasUnread && (
             <span style={{
               position: 'absolute', top: 2, right: 2, width: 12, height: 12,
-              borderRadius: '50%', background: '#c0392b', border: '2px solid #1a1714'
+              borderRadius: '50%', background: '#c0392b', border: '2px solid #fff'
             }} />
           )}
         </button>

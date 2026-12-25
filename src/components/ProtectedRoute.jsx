@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "../firebase/config";
+import { BookLoaderOverlay } from "./BookLoader";
 
 export default function ProtectedRoute({ children }) {
   const [user, setUser] = useState(null);
@@ -17,7 +18,7 @@ export default function ProtectedRoute({ children }) {
   }, []);
 
   if (checking) {
-    return <div style={{ padding: 40, textAlign: "center" }}>Checking access…</div>;
+    return <BookLoaderOverlay text="One moment" />;
   }
 
   if (!user) {

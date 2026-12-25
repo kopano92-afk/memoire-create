@@ -11,9 +11,6 @@ export default function PargoPicker({ address, onSelect }) {
       // 1. Block everything that isn't from Pargo
       if (!event.origin.includes("pargo.co.za")) return;
 
-      // 2. Now log the actual Pargo data
-      console.log("Pargo Message received:", event.origin, event.data); 
-
       if (!event.data || !event.data.pargoPointCode) return;
 
       const point = {
@@ -44,14 +41,12 @@ export default function PargoPicker({ address, onSelect }) {
         src={mapUrl}
         width="100%"
         height="450"
-        style={{ border: "1px solid #d6cfc7", borderRadius: 8 }}
+        style={{ border: 0, borderRadius: 14 }}
         allow="geolocation"
         title="Pargo pickup point map"
       />
       {selectedPoint && (
-        <div style={{ marginTop: 12, padding: 12, background: "#f2ede7", borderRadius: 8, fontSize: 13 }}>
-          Selected: <strong>{selectedPoint.name}</strong> — {selectedPoint.address}
-        </div>
+        <p className="mc-label" style={{ marginTop: 12 }}>Your pickup point: {selectedPoint.name}, {selectedPoint.address}</p>
       )}
     </div>
   );

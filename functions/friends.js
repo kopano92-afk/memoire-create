@@ -174,6 +174,21 @@ exports.listFriendContributions = onCall({ maxInstances: 10 }, async (request) =
   };
 });
 
+// The photo itself, for sorting it in the maker. The website can show photos
+// straight from Storage, but a browser may not read their contents there.
+exports.getFriendPhoto = onCall({ maxInstances: 10, memory: "512MiB" }, async (request) => {
+  const uid = requireUser(request);
+  const { draftId, id } = request.data || {};
+  if (typeof draftId !== "string" || !ID_RE.test(draftId) || typeof id !== "string" || !ID_RE.test(id)) {
+    throw new HttpsError("invalid-argument", "Invalid photo.");
+  }
+  const invite = await findInvite(uid, draftId);
+  const item = invite && (await invite.ref.collection("contributions").doc(id).get()).data();
+  if (item?.kind !== "photo") throw new HttpsError("not-found", "Photo not found.");
+  const [bytes] = await admin.storage().bucket().file(item.path).download();
+  return { photo: bytes.toString("base64") };
+});
+
 exports.removeFriendContribution = onCall({ maxInstances: 10 }, async (request) => {
   const uid = requireUser(request);
   const { draftId, id } = request.data || {};

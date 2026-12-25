@@ -1,30 +1,22 @@
-// Always signed in as the practice customer until you sign out.
-const KEY = "memoire_practice_signed_out";
+// The practice copy has no login: you are always the practice customer.
 const user = {
   uid: "demo", email: "you@practice.local", displayName: "Practice Customer", photoURL: null, emailVerified: true,
   providerData: [], getIdToken: async () => "practice", reload: async () => {},
 };
-const auth = { currentUser: localStorage.getItem(KEY) ? null : user };
-const listeners = new Set();
-
-const change = (next) => {
-  auth.currentUser = next;
-  if (next) localStorage.removeItem(KEY); else localStorage.setItem(KEY, "1");
-  listeners.forEach((tell) => tell(next));
-  return { user: next };
-};
+const auth = { currentUser: user };
+const change = () => ({ user });
 
 export const getAuth = () => auth;
 export const onAuthStateChanged = (_auth, tell) => {
-  listeners.add(tell);
-  queueMicrotask(() => listeners.has(tell) && tell(auth.currentUser));
-  return () => listeners.delete(tell);
+  let on = true;
+  queueMicrotask(() => on && tell(user));
+  return () => { on = false; };
 };
-export const signOut = async () => { change(null); };
-export const signInWithEmailAndPassword = async () => change(user);
-export const createUserWithEmailAndPassword = async () => change(user);
-export const signInWithPopup = async () => change(user);
-export const signInWithRedirect = async () => change(user);
+export const signOut = async () => {};
+export const signInWithEmailAndPassword = async () => change();
+export const createUserWithEmailAndPassword = async () => change();
+export const signInWithPopup = async () => change();
+export const signInWithRedirect = async () => change();
 export const getRedirectResult = async () => null;
 export const sendPasswordResetEmail = async () => {};
 export const confirmPasswordReset = async () => {};
