@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { pickFile } from "../utils/pickFile";
 import { uploadPhotoToStorage } from "./EditorComponents";
-import { NameField, MoodPicker } from "./BriefFields";
+import { MoodPicker } from "./BriefFields";
 import BookReveal from "./BookReveal";
 import { analysePhoto, cropPhoto, markDuplicates, warmUpFaceFinder } from "../magazine/photoAnalysis";
 import { buildMagazine, choosePhotos, collectSlots, cropFor, maxPhotos } from "../magazine/layout";
-import { DESIGN_KEY, getDesign } from "../magazine/design";
+import { DESIGN_KEY, NFC_PAGE, getDesign } from "../magazine/design";
+import { CloseButton } from "../design/SiteNav";
+import { getIssue, setIssue } from "../design/issue";
+import { occOf } from "../design/looks";
 import { EMPTY_BRIEF, getOccasion } from "../magazine/brief";
 import { pickLook, styleMagazine } from "../magazine/looks";
 import { writeWords } from "../magazine/words";
@@ -26,29 +29,84 @@ async function downloadPhoto({ url, name }) {
   return new File([blob], name, { type: blob.type });
 }
 
-function PageGrid({ count, stageWidth, stageHeight, renderPage }) {
-  const gridRef = useRef(null);
+// A page at full size, scaled to whatever width its box has.
+function ScaledPage({ stageWidth, stageHeight, className = "", children, ...rest }) {
+  const box = useRef(null);
   const [width, setWidth] = useState(0);
   useEffect(() => {
-    const cell = gridRef.current?.firstElementChild;
-    if (!cell) return;
-    const observer = new ResizeObserver(() => setWidth(cell.clientWidth));
-    observer.observe(cell);
+    const observer = new ResizeObserver(() => setWidth(box.current?.clientWidth || 0));
+    observer.observe(box.current);
     return () => observer.disconnect();
   }, []);
   return (
-    <div className="mm-pages" ref={gridRef}>
-      {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="mm-page" style={{ height: (width * stageHeight) / stageWidth }}>
-          {width > 0 && (
-            <div className="mm-page-inner" style={{ width: stageWidth, height: stageHeight, transform: `scale(${width / stageWidth})` }}>
-              {renderPage(i)}
-            </div>
-          )}
+    <div className={`mm-page ${className}`} ref={box} {...rest} style={{ aspectRatio: `${stageWidth} / ${stageHeight}`, ...rest.style }}>
+      {width > 0 && (
+        <div className="mm-page-inner mc-sheetpage" style={{ width: stageWidth, height: stageHeight, transform: `scale(${width / stageWidth})` }}>
+          {children}
         </div>
-      ))}
+      )}
     </div>
   );
+}
+
+const NO_LOOK = { colors: {}, styles: {} };
+
+// The magazine as it stands while the questions are answered: their words, their
+// photos and the chosen mood, on the page that the current answer lands on.
+function useBriefPreview({ on, Template, category, nfc, overrides, brief, question, current, photos, defaultPhotos, textValues, defaultTextValues, textStyles }) {
+  const [mood, setMood] = useState(NO_LOOK);
+  const [own, setOwn] = useState([]);
+
+  useEffect(() => {
+    if (!on) return;
+    let live = true;
+    const timer = setTimeout(async () => {
+      const next = await styleMagazine({ Template, look: pickLook(brief.mood), layout: current, textValues, words: {}, lockedText: new Set() }).catch(() => NO_LOOK);
+      if (live) setMood(next);
+    }, 60);
+    return () => { live = false; clearTimeout(timer); };
+  }, [on, brief.mood]);
+
+  useEffect(() => {
+    if (!on) return;
+    let live = true;
+    const urls = [];
+    Promise.all(getIssue().shots.map((c) => new Promise((done) => c.toBlob((b) => {
+      const url = b && URL.createObjectURL(b);
+      if (url) urls.push(url);
+      done(url);
+    }, "image/jpeg", 0.8)))).then((list) => live && setOwn(list.filter(Boolean)));
+    return () => { live = false; urls.forEach((u) => URL.revokeObjectURL(u)); };
+  }, [on]);
+
+  const wordsFor = (b) => writeWords(Template, category, b);
+  const words = wordsFor(brief);
+  const untouched = (k) => textValues[k] === undefined || textValues[k] === defaultTextValues[k] || textValues[k] === current.words?.[k];
+  const mine = Object.fromEntries(Object.entries(words).filter(([k]) => untouched(k)));
+
+  const pages = Template.PAGES || [];
+  const pageOf = (test) => pages.findIndex((els, i) => i !== NFC_PAGE && els.some((el) => test(el.key)));
+  let focus = 0;
+  if (question.id === "mood") focus = pageOf((k) => mood.colors[k]);
+  else if (question.id !== "names") {
+    const before = wordsFor(question.id === "place" ? { ...brief, place: "", date: "" } : { ...brief, answers: { ...brief.answers, [question.id]: "" } });
+    focus = pageOf((k) => mine[k] !== undefined && mine[k] !== before[k]);
+  }
+  if (focus < 0) focus = 0;
+
+  const view = { photos: { ...photos }, textValues: { ...textValues, ...mine }, textStyles: { ...textStyles } };
+  // Designs without sample photos borrow a few from the occasion.
+  const occ = occOf(category);
+  const samples = [`/site/issues/${occ}/bg.webp`, ...(occ === "wedding" ? [0, 1, 2, 3].map((n) => `/site/friends/${n}.webp`) : occ === "birthday" ? [4, 7, 1, 9, 5].map((n) => `/site/sort/${String(n).padStart(2, "0")}.webp`) : [])];
+  const fill = own.length ? own : samples;
+  collectSlots(Template, nfc, current, overrides)
+    .filter((s) => !photos[s.key] || (own.length && photos[s.key] === defaultPhotos[s.key]))
+    .sort((a, b) => !!b.cover - !!a.cover)
+    .forEach((s, i) => { view.photos[s.key] = fill[i % fill.length]; });
+  Object.entries(mood.styles).forEach(([k, st]) => { view.textStyles[k] = { ...view.textStyles[k], ...st }; });
+  view.textStyles[DESIGN_KEY] = { ...current, colors: mood.colors };
+  const last = pages.length - 1;
+  return { view, fan: [focus, focus + 1, focus + 2].map((i) => (i > last ? i - last : i)) };
 }
 
 // Guides a customer from a few quick questions to a finished magazine.
@@ -72,8 +130,25 @@ export default function MagazineMaker({
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [showBook, setShowBook] = useState(false);
+  const [revealed, setRevealed] = useState(false);
+  const [round, setRound] = useState(0);
   const [placed, setPlaced] = useState(0);
   const [failed, setFailed] = useState([]);
+
+  const questions = [
+    { id: "names", title: "Who is it for?" },
+    { id: "mood", title: "What should it feel like?" },
+    { id: "place", title: "When and where was it?" },
+    ...occasion.ask.map((q) => ({ ...q, title: q.label })),
+    { id: "message", title: "One thing you want to say to them" },
+  ];
+  // Answers given on the designs page are not asked for again.
+  const [at, setAt] = useState(initialBrief?.names ? (initialBrief.mood ? 2 : 1) : 0);
+  const question = questions[Math.min(at, questions.length - 1)];
+  const { view: briefView, fan } = useBriefPreview({
+    on: open && step === "brief", Template, category, nfc, overrides, brief, question, current,
+    photos, defaultPhotos, textValues, defaultTextValues, textStyles,
+  });
 
   const libraryRef = useRef([]);
   const previewUrls = useRef([]);
@@ -84,7 +159,7 @@ export default function MagazineMaker({
     previewUrls.current.forEach((u) => URL.revokeObjectURL(u));
   }, []);
 
-  useEffect(() => { bodyRef.current?.scrollTo(0, 0); }, [step]);
+  useEffect(() => { bodyRef.current?.scrollTo(0, 0); }, [step, at]);
 
   useEffect(() => {
     if (!open) return;
@@ -201,6 +276,9 @@ export default function MagazineMaker({
         photos: previewPhotos, textValues: { ...baseValues, ...words }, textStyles: nextStyles,
       });
       setStep("preview");
+      setRound((n) => n + 1);
+      // The first result opens as a real magazine; after that they shuffle.
+      if (!revealed) { setRevealed(true); setShowBook(true); }
       setTimeout(() => old.forEach((u) => URL.revokeObjectURL(u)), 1000);
     } catch (err) {
       console.error("Could not build the preview:", err);
@@ -290,56 +368,97 @@ export default function MagazineMaker({
   const previewPage = (i) => renderPage(i, draft);
   const pickLimit = library.length ? maxPhotos({ Template, nfc, overrides, keep, current }) : 0;
 
+  const answered = question.id === "names" ? brief.names : question.id === "mood" ? brief.mood : question.id === "place" ? brief.place || brief.date : brief.answers[question.id];
+  const startPhotos = () => {
+    warmUpFaceFinder();
+    if (brief.names) setIssue({ name: brief.names });
+    setStep("photos");
+    // Photos they already added on the homepage or the designs page.
+    const waiting = getIssue().files.filter((f) => !libraryRef.current.some((p) => sameFile(p.file, f)));
+    if (waiting.length && !libraryRef.current.length) addBatch(waiting);
+  };
+  const next = (e) => {
+    e?.preventDefault();
+    if (at < questions.length - 1) setAt(at + 1); else startPhotos();
+  };
+  const back = () => {
+    if (step === "preview") setStep("photos");
+    else if (step === "photos") setStep("brief");
+    else setAt(at - 1);
+  };
+
   if (showBook && draft) {
     return (
       <BookReveal
-        title={templateName} pageCount={pageCount} stageWidth={stageWidth} stageHeight={stageHeight}
-        renderPage={previewPage} onClose={() => setShowBook(false)}
+        title={brief.names || templateName} pageCount={pageCount} stageWidth={stageWidth} stageHeight={stageHeight}
+        renderPage={previewPage} onClose={() => setShowBook(false)} closeLabel="Shuffle it"
         primaryLabel="Use this magazine" onPrimary={() => { setShowBook(false); applyMagazine(); }}
       />
     );
   }
 
+  const stages = ["brief", "photos", "preview"];
+  const stageAt = stages.indexOf(step);
+
   return (
-    <div className="mm-root" role="dialog" aria-modal="true" aria-label="Make my magazine">
+    <div className="mc mm-root" role="dialog" aria-modal="true" aria-label="Design it for me">
       <div className="mm-top">
-        <span className="mm-brand">Make my magazine</span>
-        {step !== "placing" && <button type="button" className="mm-close" onClick={onClose} aria-label="Close">✕</button>}
+        <ol className="mm-stages" aria-label="Steps">
+          {["Questions", "Photos", "Your magazine"].map((label, i) => (
+            <li key={label} aria-current={i === stageAt || (step === "placing" && i === 2) ? "step" : undefined}>
+              <span>{label}</span>
+              <i><b style={{ transform: `scaleX(${step === "placing" || i < stageAt ? 1 : i > stageAt ? 0 : i === 0 ? (at + 1) / questions.length : 1})` }} /></i>
+            </li>
+          ))}
+        </ol>
+        {step !== "placing" && <CloseButton onClick={onClose} />}
       </div>
 
       <div className="mm-body" ref={bodyRef}>
         {step === "brief" && (
-          <div className="mm-narrow">
-            <h2>Tell us a little about it</h2>
-            <p className="mm-lead">Your answers become the headlines and captions. Skip anything you like.</p>
-            <NameField value={brief.names} onChange={(names) => setBrief((b) => ({ ...b, names }))} />
-            <MoodPicker value={brief.mood} onChange={(mood) => setBrief((b) => ({ ...b, mood }))} />
-            <div className="mm-two">
-              <label className="mm-field">
-                <span className="mm-label">When was it?</span>
-                <input className="mm-input" type="month" value={brief.date} placeholder="2026-12" onChange={(e) => setBrief((b) => ({ ...b, date: e.target.value }))} />
-              </label>
-              <label className="mm-field">
-                <span className="mm-label">Where?</span>
-                <input className="mm-input" value={brief.place} maxLength={40} placeholder="Cape Town" onChange={(e) => setBrief((b) => ({ ...b, place: e.target.value }))} />
-              </label>
+          <div className="mm-ask">
+            <div className="mm-fan" aria-hidden="true">
+              {fan.map((page, i) => (
+                <ScaledPage key={`${i}-${page}`} className={`mm-leaf l${i}`} stageWidth={stageWidth} stageHeight={stageHeight}>
+                  {renderPage(page, briefView)}
+                </ScaledPage>
+              ))}
             </div>
-            {[...occasion.ask, { id: "message", label: "One thing you want to say to them" }].map((q) => (
-              <div className="mm-field" key={q.id}>
-                <label className="mm-label" htmlFor={`mm-${q.id}`}>{q.label}</label>
-                {q.chips && (
-                  <div className="mm-chips">
-                    {q.chips.map((c) => (
-                      <button type="button" key={c} className={`mm-chip ${brief.answers[q.id] === c ? "on" : ""}`} aria-pressed={brief.answers[q.id] === c}
-                        onClick={() => setAnswer(q.id, brief.answers[q.id] === c ? "" : c)}>{c}</button>
-                    ))}
-                  </div>
-                )}
-                <input id={`mm-${q.id}`} className="mm-input" value={brief.answers[q.id] || ""} maxLength={q.number ? 3 : 140}
-                  inputMode={q.number ? "numeric" : undefined} placeholder={q.placeholder || (q.chips ? "Or write your own" : "")}
-                  onChange={(e) => setAnswer(q.id, q.number ? e.target.value.replace(/\D/g, "") : e.target.value)} />
-              </div>
-            ))}
+            <form className="mm-question" key={question.id} onSubmit={next} id="mm-form">
+              <h2 className="mc-h" id="mm-q">{question.title}</h2>
+              {question.id === "names" && (
+                <input className="mm-bigname" aria-labelledby="mm-q" value={brief.names} maxLength={40} placeholder="Thabo & Lerato" autoComplete="off"
+                  onChange={(e) => setBrief((b) => ({ ...b, names: e.target.value }))} />
+              )}
+              {question.id === "mood" && <MoodPicker value={brief.mood} onChange={(mood) => setBrief((b) => ({ ...b, mood }))} />}
+              {question.id === "place" && (
+                <div className="mm-two">
+                  <label className="mm-field">
+                    <span className="mm-label">Month</span>
+                    <input className="mm-input" type="month" value={brief.date} placeholder="2026-12" onChange={(e) => setBrief((b) => ({ ...b, date: e.target.value }))} />
+                  </label>
+                  <label className="mm-field">
+                    <span className="mm-label">Place</span>
+                    <input className="mm-input" value={brief.place} maxLength={40} placeholder="Cape Town" onChange={(e) => setBrief((b) => ({ ...b, place: e.target.value }))} />
+                  </label>
+                </div>
+              )}
+              {!["names", "mood", "place"].includes(question.id) && (
+                <>
+                  {question.chips && (
+                    <div className="mm-chips">
+                      {question.chips.map((c) => (
+                        <button type="button" key={c} className={`mm-chip ${brief.answers[question.id] === c ? "on" : ""}`} aria-pressed={brief.answers[question.id] === c}
+                          onClick={() => setAnswer(question.id, brief.answers[question.id] === c ? "" : c)}>{c}</button>
+                      ))}
+                    </div>
+                  )}
+                  <input id={`mm-${question.id}`} aria-labelledby="mm-q" className={question.number ? "mm-bigname" : "mm-input"} value={brief.answers[question.id] || ""} maxLength={question.number ? 3 : 140}
+                    inputMode={question.number ? "numeric" : undefined} placeholder={question.placeholder || (question.number ? "21" : question.chips ? "Or write your own" : "")} autoComplete="off"
+                    onChange={(e) => setAnswer(question.id, question.number ? e.target.value.replace(/\D/g, "") : e.target.value)} />
+                </>
+              )}
+            </form>
           </div>
         )}
 
@@ -347,22 +466,26 @@ export default function MagazineMaker({
           <div className="mm-wide">
             {library.length === 0 && !progress ? (
               <div className="mm-empty">
-                <h2>Add your photos</h2>
+                <button type="button" className="mm-drop" onClick={addPhotos} aria-label="Choose photos">
+                  <i /><i /><i /><span>+</span>
+                </button>
+                <h2 className="mc-h">Now the photos</h2>
                 <p className="mm-lead">
-                  This template has room for {plural(roomFor, "photo")}, and the pages adjust if you have more or fewer.
-                  Add extra if you can, and we will find the best ones.
+                  There is room for {plural(roomFor, "photo")}. Add more than that, blurry ones and all. We will find the best.
                 </p>
-                <button type="button" className="mm-primary" onClick={addPhotos}>Choose photos</button>
-                {friendsLeft.length > 0 && <button type="button" className="mm-secondary" onClick={addFriendPhotos}>Add {plural(friendsLeft.length, "photo")} from friends</button>}
-                <p className="mm-note">Your photos are sorted on this device. Only the ones you use are uploaded.</p>
+                <div className="mm-chips">
+                  <button type="button" className="mm-primary" onClick={addPhotos}>Choose photos</button>
+                  {friendsLeft.length > 0 && <button type="button" className="mm-secondary" onClick={addFriendPhotos}>Add {plural(friendsLeft.length, "photo")} from friends</button>}
+                </div>
+                <p className="mm-note">They are sorted on this device. Only the ones you use are uploaded.</p>
               </div>
             ) : (
               <>
                 <div className="mm-photos-head">
                   <div>
-                    <h2>{progress ? "Sorting your photos" : `${plural(usable.length, "photo")} ready`}</h2>
+                    <h2 className="mc-h" aria-live="polite">{progress ? `Sorting ${progress.done} of ${progress.total}` : `${plural(usable.length, "photo")} ready`}</h2>
                     <p className="mm-lead">
-                      {progress ? `${progress.done} of ${progress.total} checked` : "Tap photos to choose them yourself, starting with the cover. Or let us pick."}
+                      {progress ? "Looking for faces, doubles and blur." : "Tap photos to choose them yourself, starting with the cover. Or let us pick."}
                     </p>
                   </div>
                   {!progress && (
@@ -380,11 +503,11 @@ export default function MagazineMaker({
                 )}
                 <div className="mm-grid">
                   {usable.map((p) => {
-                    const at = picked.indexOf(p.id);
+                    const place = picked.indexOf(p.id);
                     return (
-                      <button type="button" key={p.id} className={`mm-photo ${at >= 0 ? "on" : ""}`} aria-pressed={at >= 0} disabled={!!progress || (at < 0 && picked.length >= pickLimit)} onClick={() => togglePick(p.id)}>
+                      <button type="button" key={p.id} className={`mm-photo ${place >= 0 ? "on" : ""}`} aria-pressed={place >= 0} disabled={!!progress || (place < 0 && picked.length >= pickLimit)} onClick={() => togglePick(p.id)}>
                         <img src={p.thumb} alt={p.name} loading="lazy" decoding="async" />
-                        {at >= 0 && <span className="mm-order">{at === 0 && !coverIsKept ? "Cover" : at + 1}</span>}
+                        {place >= 0 && <span className="mm-order">{place === 0 && !coverIsKept ? "Cover" : place + 1}</span>}
                       </button>
                     );
                   })}
@@ -410,9 +533,9 @@ export default function MagazineMaker({
 
         {step === "preview" && draft && (
           <div className="mm-wide">
-            <h2>Here is your magazine</h2>
+            <h2 className="mc-h">Shuffle until you love it</h2>
             <p className="mm-lead">
-              Shuffle anything until you love it. You can still edit every photo and word afterwards.
+              You can still change every photo and word afterwards.
               {draft.empty > 0 && ` ${plural(draft.empty, "spot")} still ${draft.empty === 1 ? "needs" : "need"} a photo.`}
             </p>
             <div className="mm-shuffles" role="group" aria-label="Shuffle">
@@ -421,25 +544,30 @@ export default function MagazineMaker({
               <button type="button" className="mm-secondary" disabled={busy} onClick={shuffleLayout}>Layout</button>
               <button type="button" className="mm-secondary" disabled={busy} onClick={shuffleLook}>Colours & fonts</button>
               <button type="button" className="mm-secondary" disabled={busy || coverIsKept || library.length < 2} onClick={changeCover}>Cover</button>
-              {draft.look && <button type="button" className="mm-link" disabled={busy} onClick={originalLook}>Use the template&apos;s own colours</button>}
+              {draft.look && <button type="button" className="mm-link" disabled={busy} onClick={originalLook}>Use the design&apos;s own colours</button>}
             </div>
-            <div className={busy ? "mm-busy" : ""}>
-              <PageGrid count={pageCount} stageWidth={stageWidth} stageHeight={stageHeight} renderPage={previewPage} />
+            <div className={`mm-pages ${busy ? "mm-busy" : ""}`}>
+              {Array.from({ length: pageCount }).map((_, i) => (
+                <ScaledPage key={`${round}-${i}`} style={{ animationDelay: `${i * 35}ms` }} stageWidth={stageWidth} stageHeight={stageHeight}>{previewPage(i)}</ScaledPage>
+              ))}
             </div>
           </div>
         )}
 
         {step === "placing" && draft && (
           <div className="mm-empty">
+            <div className="mm-print" style={{ "--done": draft.placements.length ? placed / draft.placements.length : 1 }}>
+              <ScaledPage stageWidth={stageWidth} stageHeight={stageHeight}>{previewPage(0)}</ScaledPage>
+              <ScaledPage className="mm-ink" stageWidth={stageWidth} stageHeight={stageHeight}>{previewPage(0)}</ScaledPage>
+            </div>
             {failed.length === 0 ? (
               <>
-                <h2>Printing-size photos going in</h2>
-                <p className="mm-lead" aria-live="polite">{placed} of {draft.placements.length} placed. Please keep this page open.</p>
-                <div className="mm-bar"><i style={{ width: `${(placed / draft.placements.length) * 100}%` }} /></div>
+                <h2 className="mc-h">Putting in the full-size photos</h2>
+                <p className="mm-lead" aria-live="polite">{placed} of {draft.placements.length} in. Please keep this page open.</p>
               </>
             ) : (
               <>
-                <h2>{plural(failed.length, "photo")} did not upload</h2>
+                <h2 className="mc-h">{plural(failed.length, "photo")} did not upload</h2>
                 <p className="mm-lead">Check your connection and try again. The rest are already in your magazine.</p>
                 <button type="button" className="mm-primary" onClick={() => upload(failed)}>Try again</button>
                 <button type="button" className="mm-link" onClick={() => { setStep("photos"); onClose(); }}>Continue without them</button>
@@ -450,30 +578,30 @@ export default function MagazineMaker({
         {notice && <p className="mm-warn" role="alert">{notice}</p>}
       </div>
 
-      {step === "brief" && (
+      {step !== "placing" && (
         <div className="mm-foot">
-          <button type="button" className="mm-primary" onClick={() => { warmUpFaceFinder(); setStep("photos"); }}>Next: photos</button>
-        </div>
-      )}
-      {step === "photos" && (
-        <div className="mm-foot">
-          <button type="button" className="mm-link" onClick={() => setStep("brief")}>Back</button>
-          {picked.length > 0 ? (
+          {(step !== "brief" || at > 0) && <button type="button" className="mm-link" onClick={back}>Back</button>}
+          {step === "brief" && (
+            <>
+              {at < questions.length - 1 && at > 0 && <button type="button" className="mm-link" onClick={startPhotos}>Skip to photos</button>}
+              <button type="submit" form="mm-form" className="mm-primary">{at === questions.length - 1 ? "Add photos" : answered ? "Next" : "Skip this one"}</button>
+            </>
+          )}
+          {step === "photos" && (picked.length > 0 ? (
             <button type="button" className="mm-primary" disabled={busy || !!progress} onClick={useMine}>
               {busy ? "Designing…" : `Use my ${plural(picked.length, "photo")}`}
             </button>
           ) : (
             <button type="button" className="mm-primary" disabled={busy || !!progress || usable.length === 0 || roomFor === 0} onClick={randomise}>
-              {busy ? "Designing…" : "Randomise for me"}
+              {busy ? "Designing…" : "Design it for me"}
             </button>
+          ))}
+          {step === "preview" && (
+            <>
+              <button type="button" className="mm-secondary" disabled={busy} onClick={() => setShowBook(true)}>In 3D</button>
+              <button type="button" className="mm-primary" disabled={busy} onClick={applyMagazine}>Use this magazine</button>
+            </>
           )}
-        </div>
-      )}
-      {step === "preview" && (
-        <div className="mm-foot">
-          <button type="button" className="mm-link" onClick={() => setStep("photos")}>Back</button>
-          <button type="button" className="mm-secondary" disabled={busy} onClick={() => setShowBook(true)}>Open in 3D</button>
-          <button type="button" className="mm-primary" disabled={busy} onClick={applyMagazine}>Use this magazine</button>
         </div>
       )}
     </div>

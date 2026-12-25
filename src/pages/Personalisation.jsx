@@ -9,7 +9,14 @@ import { storage } from "../firebase/config";
 import { DraggablePhotoSlot, DraggableText, PhotoSlotContext } from "../components/DraggableElements";
 import ShapeQR from "../components/ShapeQR";
 import { A4Stage, getCanvasSize, A4_W, A4_H } from "../components/A4Stage";
-import BookLoader, { BookLoaderOverlay } from "../components/BookLoader";
+import { BookLoaderOverlay } from "../components/BookLoader";
+import { Ask, EditorBar, EditorMore, EditorTools, LinkDialog, PageStrip, PageTurn, PhotoTray } from "../components/EditorChrome";
+import { TEMPLATES } from "../data/templates";
+import { collectSlots } from "../magazine/layout";
+import { getIssue, setIssue } from "../design/issue";
+import { applyLook } from "../design/looks";
+import { priceFor } from "../design/DesignSheet";
+import useShop from "../design/useShop";
 import { getFunctions, httpsCallable } from "firebase/functions";
 import { pickFile } from "../utils/pickFile";
 import MagazineMaker from "../components/MagazineMaker";
@@ -36,93 +43,6 @@ function parseNfcValue(raw) {
 function stringifyNfcValue(obj) {
   return JSON.stringify(obj);
 }
-
-const css = `
-  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Caveat:wght@400;500;600;700&display=swap');
-
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body, #root { background: #f4f1ea !important; color: #17140f; font-family: 'DM Sans', sans-serif; -webkit-font-smoothing: antialiased; min-height: 100vh; }
-
-  .nav { position: sticky; top: 0; z-index: 200; background: rgba(244,241,234,0.94); backdrop-filter: blur(14px); border-bottom: 1px solid #ddd4c6; height: 60px; }
-  .nav-inner { max-width: 1280px; margin: 0 auto; padding: 0 40px; height: 100%; display: flex; align-items: center; justify-content: space-between; }
-  .nav-logo { font-family: 'Playfair Display', serif; font-size: 19px; font-weight: 500; color: #17140f; cursor: pointer; }
-  .nav-logo em { font-style: italic; color: #b6874a; }
-  .nav-steps { display: flex; align-items: center; gap: 6px; }
-  .nav-step { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: #948a79; }
-  .nav-step.active { color: #17140f; font-weight: 500; }
-  .nav-step.done { color: #b6874a; }
-  .nav-step-dot { width: 20px; height: 20px; border-radius: 50%; border: 1px solid #ddd4c6; display: flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 500; background: #f4f1ea; color: #948a79; }
-  .nav-step.active .nav-step-dot { background: #17140f; color: white; border-color: #17140f; }
-  .nav-step.done .nav-step-dot { background: #b6874a; color: white; border-color: #b6874a; }
-  .nav-divider { width: 20px; height: 1px; background: #ddd4c6; }
-
-  .editor-canvas-new, .page-thumb-inner { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  @media print { .editor-canvas-new { display: none !important; } }
-
-  .top-bar { background: #ece6d9; border-bottom: 1px solid #ddd4c6; padding: 12px 40px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-  .top-bar-left { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-  .top-bar-template { font-size: 13px; font-weight: 500; color: #17140f; }
-  .top-bar-pages { font-size: 11.5px; color: #948a79; }
-  .top-bar-progress { display: flex; align-items: center; gap: 10px; }
-  .progress-bar { width: 110px; height: 3px; background: #ddd4c6; border-radius: 100px; overflow: hidden; }
-  .progress-fill { height: 100%; background: #b6874a; border-radius: 100px; transition: width 0.4s; }
-  .progress-text { font-size: 11px; color: #948a79; }
-
-  .editor-body { display: flex; flex-direction: column; min-height: calc(100vh - 108px); }
-  .editor-stage-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 36px 16px 60px; overflow: auto; position: relative; }
-
-  /* ── PAGE CONTROL BAR ── */
-  .page-control-bar { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 22px 16px 28px; }
-  .page-control-btn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid #ddd4c6; background: white; color: #17140f; font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s; flex-shrink: 0; }
-  .page-control-btn:hover:not(:disabled) { border-color: #17140f; background: #17140f; color: white; }
-  .page-control-btn:disabled { opacity: 0.3; cursor: not-allowed; }
-  .page-control-mid { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 140px; }
-  .page-control-label { font-family: 'Playfair Display', serif; font-size: 13px; color: #17140f; }
-  .page-dots { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; max-width: 260px; }
-  .page-dot { width: 6px; height: 6px; border-radius: 50%; background: #ddd4c6; cursor: pointer; transition: all 0.15s; }
-  .page-dot.active { background: #b6874a; width: 16px; border-radius: 3px; }
-
-  .tray-bar { border-top: 1px solid #ddd4c6; background: #ece6d9; padding: 12px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .tray-add-btn { flex-shrink: 0; padding: 8px 16px; border-radius: 2px; border: 1px dashed #b6874a; background: transparent; font-family: 'DM Sans', sans-serif; font-size: 12px; color: #b6874a; cursor: pointer; white-space: nowrap; }
-  .tray-empty-hint { font-size: 12px; color: #948a79; }
-  .tray-strip { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; min-width: 140px; }
-  .tray-thumb { position: relative; flex-shrink: 0; }
-  .tray-thumb img { width: 60px; height: 60px; object-fit: cover; border-radius: 3px; border: 2px solid #ddd4c6; display: block; }
-  .tray-thumb-loading { width: 60px; height: 60px; border-radius: 3px; border: 2px dashed #ddd4c6; background: #f4f1ea; display: flex; align-items: center; justify-content: center; }
-  .tray-thumb-remove { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 50%; background: #17140f; border: none; color: white; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1; }
-  .tray-clear { flex-shrink: 0; background: none; border: none; font-size: 12px; color: #948a79; cursor: pointer; }
-
-  .btn-checkout { padding: 9px 20px; border-radius: 3px; border: none; background: #17140f; color: white; font-family: 'DM Sans', sans-serif; font-size: 12.5px; font-weight: 500; cursor: pointer; transition: opacity 0.15s; }
-  .btn-checkout:hover { opacity: 0.85; }
-  .btn-save-draft { padding: 8px 18px; border-radius: 3px; border: 1px solid #17140f; background: transparent; color: #17140f; font-family: 'DM Sans', sans-serif; font-size: 12.5px; font-weight: 500; cursor: pointer; transition: all 0.15s; }
-  .btn-save-draft:hover { background: rgba(23,20,15,0.05); }
-  .btn-preview { padding: 8px 16px; border-radius: 2px; border: 1px solid #b6874a; color: #b6874a; background: white; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500; cursor: pointer; }
-  
-  .autosave-status { font-size: 11.5px; color: #948a79; display: flex; align-items: center; gap: 6px; }
-
-  .btn-friends { border-color: #17140f; color: #17140f; display: inline-flex; align-items: center; gap: 7px; }
-  .friends-count { min-width: 18px; padding: 1px 5px; border-radius: 9px; background: #b6874a; color: white; font-size: 11px; text-align: center; }
-  .place-bar { position: fixed; left: 50%; top: 72px; transform: translateX(-50%); z-index: 99998; width: max-content; max-width: calc(100vw - 32px); display: flex; align-items: center; gap: 16px; padding: 12px 18px; border-radius: 4px; background: #17140f; color: white; font-size: 14px; line-height: 1.4; box-shadow: 0 12px 40px rgba(23,20,15,0.35); }
-  .place-bar button { flex-shrink: 0; min-height: 36px; padding: 0 4px; border: none; background: none; color: #e3bf8b; font: 500 14px 'DM Sans', sans-serif; cursor: pointer; }
-  .placing-message [contenteditable="true"] { outline: 2px dashed #b6874a !important; outline-offset: 4px; cursor: copy; }
-
-  @media (max-width: 700px) {
-    .place-bar { left: 16px; right: 16px; width: auto; transform: none; justify-content: space-between; }
-    .top-bar { flex-direction: column; align-items: flex-start; padding: 12px 18px; }
-    .top-bar-progress { display: none; }
-    .nav-inner { padding: 0 18px; }
-    .nav-steps { display: none; }
-    .editor-stage-wrap { padding: 20px 8px 60px; }
-    .preview-header { padding: 12px 16px !important; }
-    .preview-header span { font-size: 11px !important; }
-    .tray-bar { flex-direction: column; align-items: stretch; gap: 10px; padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px)); }
-    .tray-bar .tray-add-btn { width: 100%; text-align: center; justify-content: center; }
-    .tray-strip { justify-content: center; width: 100%; }
-    .tray-thumb img, .tray-thumb-loading { width: 68px; height: 68px; }
-    .tray-empty-hint { text-align: center; }
-    .tray-clear { align-self: center; }
-  }
-`;
 
 const ALL_TEMPLATES = [
   { id: 1, name: "Cap & Glory", category: "Graduation", vol: "VOL. 01 · CLASS OF 2025", sections: ["Opening letter","Academic achievements","Highlights & memories","Messages from family","What's next"] },
@@ -215,9 +135,12 @@ export default function PersonalisationPage() {
   const location = useLocation();
 
   const templateId = location.state?.templateId || 32;
-  const TEMPLATE = ALL_TEMPLATES.find((t) => t.id === Number(templateId)) || ALL_TEMPLATES[0];
-  const PAGE_COUNT = location.state?.pageCount || 16;
-  const BASE_PRICE = location.state?.price || 399;
+  const TEMPLATE = ALL_TEMPLATES.find((t) => t.id === Number(templateId))
+    || { sections: [], ...(TEMPLATES.find((t) => t.id === Number(templateId)) || ALL_TEMPLATES[0]) };
+  const PAGE_COUNT = location.state?.pageCount || 12;
+  // Drafts opened later do not carry a price, so it is looked up again.
+  const { shop } = useShop();
+  const BASE_PRICE = location.state?.price || priceFor(TEMPLATE, PAGE_COUNT >= 24 ? 24 : 12, shop).price;
 
   const TemplateRenderer = getTemplateComponent(templateId);
   const isNewContract = usesNewContract(templateId);
@@ -271,6 +194,17 @@ export default function PersonalisationPage() {
   const [makerOpen, setMakerOpen] = useState(!!location.state?.brief && canUseMaker);
   const [reveal, setReveal] = useState(null); // null | "preview" | "checkout"
   const [linkEditor, setLinkEditor] = useState(null);
+  const [trayOpen, setTrayOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [question, setQuestion] = useState(null); // { title, text, yes, onYes }
+
+  // The page takes on the colour of the occasion, and the chat bubble moves out of the way.
+  useEffect(() => {
+    if (getIssue().category !== TEMPLATE.category) setIssue({ category: TEMPLATE.category });
+    applyLook(TEMPLATE.category);
+    document.documentElement.classList.add("no-chat");
+    return () => document.documentElement.classList.remove("no-chat");
+  }, [TEMPLATE.category]);
 
   const [nfc, setNfc] = useState(true);
   
@@ -323,13 +257,11 @@ export default function PersonalisationPage() {
 
   // ── 🆕 UPDATED EMPTY SLOT COUNT TO FACTOR IN DEFAULTS ──
   const userPhotosCount = Object.keys(photos).filter(k => photos[k] && photos[k] !== defaultPhotos[k]).length;
-  const userTextsCount = Object.keys(textValues).filter(k => textValues[k] && textValues[k] !== defaultTextValues[k]).length;
 
-  const getEmptySlotCount = () => {
-    if (!isNewContract) return 0;
-    const totalSlots = (TemplateRenderer.PAGE_COUNT || 10) * 2;
-    return Math.max(0, totalSlots - (userPhotosCount + userTextsCount));
-  };
+  // Spaces that are empty or still hold one of our sample photos.
+  const sampleSlots = () => (canUseMaker
+    ? collectSlots(TemplateRenderer, nfc, design, elementsOverrides).filter((slot) => !photos[slot.key] || photos[slot.key] === defaultPhotos[slot.key])
+    : []);
 
   const reasonLabel = (categories) => {
     if (categories.includes("nudity") && categories.includes("violence")) return "nudity and graphic content";
@@ -339,11 +271,6 @@ export default function PersonalisationPage() {
   };
 
   const handleStartOver = async () => {
-    const confirmed = window.confirm(
-      "This will erase every photo and piece of text you've added and reset this magazine back to the template defaults. This can't be undone — continue?"
-    );
-    if (!confirmed) return;
-
     await Promise.all(
       Object.keys(photos).map((slotKey) => deletePhotoFromStorage(draftId, slotKey).catch(() => {}))
     );
@@ -409,17 +336,22 @@ export default function PersonalisationPage() {
     if (success) {
       navigate("/drafts");
     } else {
-      alert("Failed to save draft. Please check your connection and try again.");
+      setMoreOpen(false);
+      setQuestion({ title: "It did not save", text: "Check your connection, then try again.", yes: "Try again", onYes: handleSaveAndExit });
     }
   };
 
-  const handleCheckoutClick = async () => {
-    const empty = getEmptySlotCount();
-    if (empty > 0) {
-      const proceed = window.confirm(`You still have some empty photo or text slots — continue to checkout anyway?`);
-      if (!proceed) return;
-    }
+  const handleCheckoutClick = () => {
+    const left = sampleSlots().length;
+    if (!left) return checkAndReveal();
+    setQuestion({
+      title: left === 1 ? "One photo is still ours" : `${left} photos are still ours`,
+      text: "Sample photos and empty spaces are printed as they are. Add yours first, or order it like this.",
+      yes: "Order it like this", no: "Keep editing", onYes: checkAndReveal,
+    });
+  };
 
+  const checkAndReveal = async () => {
     setModerationError(null);
     setFlaggedPhotos([]);
     setModerating(true);
@@ -447,14 +379,14 @@ export default function PersonalisationPage() {
         }));
         setFlaggedPhotos(flagged);
         const n = flagged.length;
-        setModerationError(`${n} photo${n === 1 ? "" : "s"} can't be printed as-is — replace ${n === 1 ? "it" : "them"} below.`);
+        setModerationError(`${n} photo${n === 1 ? "" : "s"} can't be printed. Swap ${n === 1 ? "it" : "them"} for another.`);
         setTimeout(() => setModerating(false), 500);
         return;
       }
     } catch (err) {
       console.error("Moderation check failed:", err);
       clearInterval(interval);
-      setModerationError("We couldn't check your photos just now — please try again.");
+      setModerationError("We couldn't check your photos just now. Please try again.");
       setModerating(false);
       return;
     }
@@ -599,11 +531,13 @@ export default function PersonalisationPage() {
   const printedMessage = (m) => `“${m.text.replace(/\s+/g, " ")}” – ${m.name}`;
   const isMessageUsed = (m) => Object.values(textValues).includes(printedMessage(m));
 
-  const handleAddFriendPhotos = (items) =>
+  const handleAddFriendPhotos = (items) => {
+    setTrayOpen(true);
     setPhotoTray((prev) => [
       ...prev,
       ...items.map((p) => ({ id: `friend-${p.id}`, dataUrl: p.url, remoteUrl: p.url, name: `From ${p.name}` })),
     ]);
+  };
 
   const handlePlaceMessage = (m) => {
     setPlaced(null);
@@ -825,9 +759,7 @@ export default function PersonalisationPage() {
     next.push(newData);
     setHistory(next);
     setHistoryStep(next.length - 1);
-    setSaved(false);
   };
-  const handleUndo = () => { if (historyStep > 0) setHistoryStep((s) => s - 1); };
 
   const setField = (pageId, field, value) => {
     const nd = JSON.parse(JSON.stringify(pageData));
@@ -863,7 +795,6 @@ export default function PersonalisationPage() {
     saveToHistory(nd);
   };
 
-  const [saved, setSaved] = useState(false);
   const [qrUrl, setQrUrl] = useState("");
   const [videoFile, setVideoFile] = useState(null);
   const [videoError, setVideoError] = useState("");
@@ -876,22 +807,12 @@ export default function PersonalisationPage() {
     setVideoError("");
     setVideoFile(file);
   };
-  const handleSaveOld = () => { setSaved(true); setTimeout(() => setSaved(false), 2500); };
   const handleCanvasClick = useCallback((e) => {
     if (e.target.closest(".fmt-toolbar")) return;
     setSelectedElement(null);
     setSelectedField(null);
   }, []);
 
-  // ── 🆕 UPDATED PROGRESS CALCULATION ──
-  const filledPages = isNewContract
-    ? userPhotosCount + userTextsCount
-    : pages.filter((p) => {
-        const d = pageData[p.id];
-        return d.photos?.some(Boolean) || d.heading || d.title || d.body || d.dedication;
-      }).length;
-  const progressDenominator = isNewContract ? (TemplateRenderer.PAGE_COUNT || 10) * 2 : pages.length;
-  const progress = Math.min(100, Math.round((filledPages / progressDenominator) * 100));
 
   const total = BASE_PRICE;
   const displayPageCount = isNewContract ? TemplateRenderer.PAGE_COUNT || 10 : PAGE_COUNT;
@@ -1042,6 +963,9 @@ export default function PersonalisationPage() {
     </div>
   );
 
+  const finishedView = useMemo(() => ({ photos, textValues, textStyles, nfc, barcodeFront, barcodeBack, barcodeColor, elementsOverrides, bgOpacity }),
+    [photos, textValues, textStyles, nfc, barcodeFront, barcodeBack, barcodeColor, elementsOverrides, bgOpacity]);
+
   // One finished page at full size, for the maker's preview and the 3D reveal.
   const renderFinishedPage = (pageIndex, view = { photos, textValues, textStyles }) => (
     <MagazineDesignProvider value={getDesign(view.textStyles)}>
@@ -1054,246 +978,63 @@ export default function PersonalisationPage() {
     </MagazineDesignProvider>
   );
 
-  const NavBar = () => (
-    <nav className="nav">
-      <div className="nav-inner">
-        <div className="nav-logo" onClick={() => navigate("/")}>
-          Mém<em>oire Create</em>
-        </div>
-        <div className="nav-steps">
-          {["Template", "Personalise", "Order", "Pay"].map((s, i) => (
-            <span key={s} style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              {i > 0 && <div className="nav-divider" />}
-              <div className={`nav-step ${i === 1 ? "active" : i < 1 ? "done" : ""}`}>
-                <div className="nav-step-dot">{i < 1 ? "✓" : i + 1}</div>
-                <span>{s}</span>
-              </div>
-            </span>
-          ))}
-        </div>
-      </div>
-    </nav>
+  const ordering = moderating ? `Checking ${Math.min(100, modProgress)}%` : "";
+  const moreDialog = moreOpen && (
+    <EditorMore
+      nfc={nfc} setNfc={setNfc} barcodeFront={barcodeFront} setBarcodeFront={setBarcodeFront} barcodeBack={barcodeBack} setBarcodeBack={setBarcodeBack}
+      barcodeColor={barcodeColor} setBarcodeColor={setBarcodeColor} onClose={() => setMoreOpen(false)} onSaveDraft={handleSaveAndExit}
+      onStartOver={() => {
+        setMoreOpen(false);
+        setQuestion({ title: "Start over?", text: "Every photo and word you added comes off, and the design goes back to how it was. This can't be undone.", yes: "Erase and start over", onYes: handleStartOver });
+      }}
+    />
   );
-
-  const TopBar = () => (
-    <div className="top-bar">
-      <div className="top-bar-left">
-        <button
-          onClick={() => navigate("/templates")}
-          style={{ background: "none", border: "none", padding: "0 16px 0 0", cursor: "pointer", fontFamily: "'DM Sans',sans-serif", fontSize: 13, color: "#948a79", display: "flex", alignItems: "center", gap: 6, borderRight: "1px solid #ddd4c6" }}
-        >
-          ← Back
-        </button>
-        <span className="top-bar-template" style={{ marginLeft: 16 }}>{TEMPLATE.name}</span>
-        <span className="top-bar-pages">{displayPageCount} pages · {TEMPLATE.category}</span>
-        <div className="top-bar-progress">
-          <div className="progress-bar"><div className="progress-fill" style={{ width: `${progress}%` }} /></div>
-          <span className="progress-text">{progress}% complete</span>
-        </div>
-      </div>
-      <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", justifyContent: "flex-end", flex: 1 }}>
-        
-        {/* BARCODE TOGGLES & COLOR PICKER */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginRight: 4, paddingRight: 14, borderRight: '1px solid #ddd4c6', flexWrap: 'wrap' }}>
-          <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 12, fontWeight: 500, color: (barcodeFront || barcodeBack) ? "#17140f" : "#948a79", transition: "color 0.3s" }}>
-            |||| Barcode:
-          </span>
-          
-          <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
-            <span style={{ fontSize: 10, color: "#948a79", fontWeight: 600 }}>FRONT</span>
-            <button 
-              onClick={() => setBarcodeFront(!barcodeFront)}
-              style={{ width: 32, height: 18, borderRadius: 9, background: barcodeFront ? "#c9a96e" : "#d6cfc7", border: "none", position: "relative", cursor: "pointer", transition: "background 0.3s ease", flexShrink: 0 }}
-            >
-              <div style={{ width: 14, height: 14, borderRadius: "50%", background: "white", position: "absolute", top: 2, left: barcodeFront ? 16 : 2, transition: "left 0.3s ease", boxShadow: "0 2px 4px rgba(0,0,0,0.15)" }} />
-            </button>
-          </div>
-
-          <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
-            <span style={{ fontSize: 10, color: "#948a79", fontWeight: 600 }}>BACK</span>
-            <button 
-              onClick={() => setBarcodeBack(!barcodeBack)}
-              style={{ width: 32, height: 18, borderRadius: 9, background: barcodeBack ? "#c9a96e" : "#d6cfc7", border: "none", position: "relative", cursor: "pointer", transition: "background 0.3s ease", flexShrink: 0 }}
-            >
-              <div style={{ width: 14, height: 14, borderRadius: "50%", background: "white", position: "absolute", top: 2, left: barcodeBack ? 16 : 2, transition: "left 0.3s ease", boxShadow: "0 2px 4px rgba(0,0,0,0.15)" }} />
-            </button>
-          </div>
-          
-          {(barcodeFront || barcodeBack || showWatermarkGlobal) && (
-            <div style={{ display: "flex", background: "#ece6d9", borderRadius: 4, padding: 2, marginLeft: 4, border: "1px solid #ddd4c6" }}>
-              <button 
-                onClick={() => setBarcodeColor("black")}
-                style={{ border: "none", background: barcodeColor === "black" ? "white" : "transparent", color: "#17140f", fontSize: 10, padding: "4px 8px", borderRadius: 2, cursor: "pointer", fontWeight: 600, boxShadow: barcodeColor === "black" ? "0 1px 3px rgba(0,0,0,0.1)" : "none" }}
-              >Black</button>
-              <button 
-                onClick={() => setBarcodeColor("white")}
-                style={{ border: "none", background: barcodeColor === "white" ? "#17140f" : "transparent", color: barcodeColor === "white" ? "white" : "#17140f", fontSize: 10, padding: "4px 8px", borderRadius: 2, cursor: "pointer", fontWeight: 600, boxShadow: barcodeColor === "white" ? "0 1px 3px rgba(0,0,0,0.3)" : "none" }}
-              >White</button>
-            </div>
-          )}
-        </div>
-
-        {/* NFC TOGGLE */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginRight: 4, paddingRight: 14, borderRight: '1px solid #ddd4c6' }}>
-          <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 12, fontWeight: 500, color: nfc ? "#17140f" : "#948a79", transition: "color 0.3s" }}>
-            📱 NFC Page
-          </span>
-          <button 
-            onClick={() => setNfc(!nfc)}
-            style={{ 
-              width: 38, height: 22, borderRadius: 11, 
-              background: nfc ? "#c9a96e" : "#d6cfc7", 
-              border: "none", position: "relative", cursor: "pointer", transition: "background 0.3s ease", flexShrink: 0
-            }}
-          >
-            <div style={{ 
-              width: 18, height: 18, borderRadius: "50%", background: "white", 
-              position: "absolute", top: 2, left: nfc ? 18 : 2, 
-              transition: "left 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)",
-              boxShadow: "0 2px 4px rgba(0,0,0,0.15)"
-            }} />
-          </button>
-        </div>
-
-        {!isNewContract && (
-          <button onClick={handleUndo} disabled={historyStep === 0} title="Undo"
-            style={{ background: "transparent", border: "1px solid #ddd4c6", borderRadius: 2, padding: "8px 12px", cursor: historyStep === 0 ? "not-allowed" : "pointer", opacity: historyStep === 0 ? 0.4 : 1 }}>
-            ↩
-          </button>
-        )}
-        {isNewContract && (
-          <button className="btn-preview" onClick={() => setReveal("preview")}>
-            👁 Preview magazine
-          </button>
-        )}
-        {isNewContract && (
-          <button className="btn-preview btn-friends" onClick={() => setShowFriends(true)}>
-            Make it together
-            {friends.newCount > 0 && <span className="friends-count" aria-label={`${friends.newCount} new from friends`}>{friends.newCount}</span>}
-          </button>
-        )}
-        {isNewContract && (
-          <button className="btn-preview" onClick={handleStartOver} style={{ borderColor: "#c0392b", color: "#c0392b" }}>
-            ↺ Start over
-          </button>
-        )}
-        {isNewContract ? (
-          <span className="autosave-status" style={{ marginRight: 8 }}>
-            {autosaveStatus === "saving" && "Saving…"}
-            {autosaveStatus === "saved" && "✓ Autosaved"}
-            {autosaveStatus === "error" && "⚠ Couldn't save"}
-            {autosaveStatus === "idle" && "Autosaved"}
-          </span>
-        ) : (
-          <button className="btn-preview" onClick={handleSaveOld}>{saved ? "✓ Saved" : "Save progress"}</button>
-        )}
-
-        <button 
-          onClick={handleSaveAndExit} 
-          style={{ padding: "9px 18px", borderRadius: 3, border: "1px solid #17140f", background: "transparent", color: "#17140f", fontFamily: "'DM Sans', sans-serif", fontSize: 13, fontWeight: 500, cursor: "pointer" }}
-        >
-          Save as Draft
-        </button>
-        <button 
-          onClick={handleCheckoutClick} 
-          disabled={moderating} 
-          style={{ padding: "9px 18px", borderRadius: 3, border: "none", background: "#17140f", color: "white", fontFamily: "'DM Sans', sans-serif", fontSize: 13, fontWeight: 500, cursor: moderating ? "not-allowed" : "pointer", opacity: moderating ? 0.7 : 1 }}
-        >
-          {moderating ? `Checking... ${modProgress}%` : "Checkout →"}
-        </button>
-
-      </div>
-    </div>
-  );
-
-  const BottomOpacitySlider = ({ value, onChange, visible }) => {
-    if (!visible) return null;
-    return (
-      <div style={{ 
-        position: "fixed", bottom: 20, left: "50%", transform: "translateX(-50%)", 
-        background: "white", padding: "12px 24px", borderRadius: 30, 
-        boxShadow: "0 8px 32px rgba(0,0,0,0.15)", display: "flex", alignItems: "center", gap: 16, zIndex: 1000, border: "1px solid #ddd4c6" 
-      }}>
-        <span style={{ fontSize: 12, fontWeight: 600, color: "#17140f", whiteSpace: "nowrap" }}>Background Visibility</span>
-        <input 
-          type="range" min={0} max={1} step={0.01} value={value} 
-          onChange={(e) => onChange(parseFloat(e.target.value))} 
-          style={{ width: 140, accentColor: "#b6874a", cursor: "pointer" }} 
-        />
-        <span style={{ fontSize: 12, width: 36, color: "#948a79", textAlign: "right" }}>{Math.round(value * 100)}%</span>
-      </div>
-    );
-  };
-
-  const PageControlBar = ({ page, total, onChange }) => {
-    const showDots = total <= 24;
-    return (
-      <div className="page-control-bar">
-        <button className="page-control-btn" disabled={page <= 0} onClick={() => onChange(Math.max(0, page - 1))} aria-label="Previous page">‹</button>
-        <div className="page-control-mid">
-          <span className="page-control-label">Page {page + 1} of {total}</span>
-          {showDots && (
-            <div className="page-dots">
-              {Array.from({ length: total }).map((_, i) => (
-                <div key={i} className={`page-dot ${i === page ? "active" : ""}`} onClick={() => onChange(i)} title={`Go to page ${i + 1}`} />
-              ))}
-            </div>
-          )}
-        </div>
-        <button className="page-control-btn" disabled={page >= total - 1} onClick={() => onChange(Math.min(total - 1, page + 1))} aria-label="Next page">›</button>
-      </div>
-    );
-  };
 
   if (isNewContract) {
     return (
       <>
-        {!draftLoaded && <BookLoaderOverlay text="Loading your magazine" />}
-        
-        {moderating && <BookLoaderOverlay text={`Checking photos... ${modProgress}%`} size={80} />}
+        {!draftLoaded && <BookLoaderOverlay text="Opening your magazine" />}
 
-        <div style={{ background: "#f4f1ea", minHeight: "100vh" }}>
-          <style>{css}</style>
-          <NavBar />
-          <TopBar />
+        <div className="mc ed">
+          <EditorBar name={getIssue().name || TEMPLATE.name} status={autosaveStatus} canPreview onPreview={() => setReveal("preview")} onOrder={handleCheckoutClick} ordering={ordering} />
+          <EditorTools
+            onMaker={canUseMaker ? () => setMakerOpen(true) : null} trayOpen={trayOpen} onTray={() => setTrayOpen(!trayOpen)} trayCount={photoTray.length}
+            onFriends={() => setShowFriends(true)} friendsNew={friends.newCount} onPreview={() => setReveal("preview")} onMore={() => setMoreOpen(true)}
+          />
 
-          {moderationError && (
-            <div style={{ background: "#fbeaea", border: "1px solid #e0b4b4", padding: "14px 20px" }}>
-              <div style={{ color: "#8a2c2c", fontSize: 13, textAlign: "center", marginBottom: flaggedPhotos.length ? 12 : 0 }}>
-                {moderationError}
+            <div className="editor-stage-wrap" onClick={handleCanvasClick}>
+              <div className="ed-over">
+                {moderationError && (
+                  <div className="ed-flag" role="alert">
+                    <b>{moderationError}</b>
+                    {flaggedPhotos.length > 0 && (
+                      <ul>
+                        {flaggedPhotos.map((f) => (
+                          <li key={f.slotKey}>
+                            {f.url && <img src={f.url} alt="" />}
+                            <span>It shows {f.reason}.</span>
+                            <button type="button" className="mc-btn small" onClick={() => handlePhotoSlotClick(f.slotKey)}>Swap photo</button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <button type="button" className="mc-link" onClick={() => setModerationError(null)}>Close</button>
+                  </div>
+                )}
+                {(placing || placed) && (
+                  <div className="ed-note" role="status">
+                    <span>{placing ? `Tap the words you want to replace with ${placing.name}'s message.` : `${placed.from}'s message is on the page.`}</span>
+                    <button type="button" className="mc-btn flip small" onClick={placing ? () => setPlacing(null) : handleUndoPlaced}>{placing ? "Cancel" : "Undo"}</button>
+                  </div>
+                )}
+                {canUseMaker && draftLoaded && !placing && !placed && !moderationError && !makerOpen && userPhotosCount === 0 && newPage === 0 && (
+                  <div className="ed-note">
+                    <span>In a hurry? Give us your photos.</span>
+                    <button type="button" className="mc-btn flip small" onClick={() => setMakerOpen(true)}>Design it for me</button>
+                  </div>
+                )}
               </div>
-              {flaggedPhotos.length > 0 && (
-                <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
-                  {flaggedPhotos.map((f) => (
-                    <div key={f.slotKey} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, background: "white", border: "1px solid #e0b4b4", borderRadius: 4, padding: 10, width: 120 }}>
-                      {f.url ? (
-                        <img src={f.url} alt="flagged" style={{ width: 90, height: 90, objectFit: "cover", borderRadius: 3 }} />
-                      ) : (
-                        <div style={{ width: 90, height: 90, background: "#f2ede7", borderRadius: 3 }} />
-                      )}
-                      <span style={{ fontSize: 11, color: "#8a2c2c", textAlign: "center", textTransform: "capitalize" }}>{f.reason}</span>
-                      <button
-                        onClick={() => handlePhotoSlotClick(f.slotKey)}
-                        style={{ fontSize: 11, padding: "5px 10px", background: "#17140f", color: "white", border: "none", borderRadius: 3, cursor: "pointer" }}
-                      >
-                        Replace photo
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {canUseMaker && draftLoaded && userPhotosCount === 0 && (
-            <div className="mm-invite">
-              Give us your photos and we will design the whole magazine for you.
-              <button type="button" onClick={() => setMakerOpen(true)}>Make my magazine</button>
-            </div>
-          )}
-
-          <div className="editor-body" onClick={handleCanvasClick}>
-            <div className="editor-stage-wrap">
+              <PageTurn page={newPage}>
               <div
                 className={placing ? "placing-message" : undefined}
                 onMouseDownCapture={handlePlacingTap}
@@ -1337,61 +1078,25 @@ export default function PersonalisationPage() {
                 </PhotoSlotContext.Provider>
                 </MagazineDesignProvider>
               </div>
+              </PageTurn>
+              {newPage === displayPageCount - 2 && nfc && (
+                <label className="ed-range">
+                  Background photo
+                  <input type="range" min={0} max={1} step={0.01} value={bgOpacity} onChange={(e) => setBgOpacity(parseFloat(e.target.value))} />
+                </label>
+              )}
             </div>
-            
-            <BottomOpacitySlider value={bgOpacity} onChange={setBgOpacity} visible={newPage === displayPageCount - 2 && nfc} />
 
-            <PageControlBar page={newPage} total={displayPageCount} onChange={setNewPage} />
-
-            <div className="tray-bar">
-              {canUseMaker && (
-                <button className="tray-add-btn" onClick={() => setMakerOpen(true)} style={{ border: "1px solid #b6874a", background: "#b6874a", color: "#17140f", fontWeight: 600 }}>
-                  Make my magazine
-                </button>
-              )}
-              <button className="tray-add-btn" onClick={handleAddToTray} disabled={addingToTrayCount > 0}>
-                {addingToTrayCount > 0 ? (
-                  <>
-                    <BookLoader showText={false} size={18} />
-                    Adding {addingToTrayCount} photo{addingToTrayCount === 1 ? "" : "s"}…
-                  </>
-                ) : (
-                  "+ Add photos to tray"
-                )}
-              </button>
-              <button className="tray-add-btn" onClick={() => setShowFriends(true)}>
-                Ask friends for photos
-              </button>
-              {photoTray.length > 0 && (
-                <button
-                  className="tray-add-btn"
-                  onClick={handleRandomAssign}
-                  style={{ border: "1px solid #17140f", color: "#17140f" }}
-                >
-                  🎲 Randomly assign
-                </button>
-              )}
-              {photoTray.length === 0 && addingToTrayCount === 0 ? (
-                <span className="tray-empty-hint">Select multiple photos here — then tap any slot to place one, without re-opening your gallery each time.</span>
-              ) : (
-                <div className="tray-strip">
-                  {photoTray.map((item) => (
-                    <div key={item.id} className="tray-thumb">
-                      <img src={item.dataUrl} alt={item.name} />
-                      <button className="tray-thumb-remove" onClick={() => handleRemoveFromTray(item.id)}>✕</button>
-                    </div>
-                  ))}
-                  {Array.from({ length: addingToTrayCount }).map((_, i) => (
-                    <div key={`loading-${i}`} className="tray-thumb-loading">
-                      <BookLoader showText={false} size={28} />
-                    </div>
-                  ))}
-                </div>
-              )}
-              {photoTray.length > 0 && <button className="tray-clear" onClick={() => setPhotoTray([])}>Clear tray</button>}
-            </div>
-          </div>
+            <PageStrip page={newPage} total={displayPageCount} onChange={setNewPage} view={finishedView} renderPage={renderFinishedPage} width={stageWidth} height={stageHeight} />
+            {trayOpen && (
+              <PhotoTray
+                photos={photoTray} adding={addingToTrayCount} onAdd={handleAddToTray} onRemove={handleRemoveFromTray}
+                onClear={() => setPhotoTray([])} onShuffle={handleRandomAssign} onClose={() => setTrayOpen(false)}
+              />
+            )}
         </div>
+        {moreDialog}
+        {question && <Ask {...question} onClose={() => setQuestion(null)} />}
 
         {canUseMaker && draftLoaded && (
           <MagazineMaker
@@ -1410,9 +1115,9 @@ export default function PersonalisationPage() {
 
         {reveal && (
           <BookReveal
-            title={TEMPLATE.name} pageCount={displayPageCount} stageWidth={stageWidth} stageHeight={stageHeight}
+            title={getIssue().name || TEMPLATE.name} pageCount={displayPageCount} stageWidth={stageWidth} stageHeight={stageHeight}
             renderPage={renderFinishedPage} onClose={() => setReveal(null)}
-            primaryLabel={reveal === "checkout" ? "Love it, continue to payment" : "Looks good, go to checkout"}
+            primaryLabel={reveal === "checkout" ? "Love it, order it" : "Order it"}
             onPrimary={reveal === "checkout" ? goToCheckout : () => { setReveal(null); handleCheckoutClick(); }}
           />
         )}
@@ -1431,203 +1136,36 @@ export default function PersonalisationPage() {
           />
         )}
 
-        {(placing || placed) && (
-          <div className="place-bar" role="status">
-            {placing ? (
-              <>
-                <span>Tap the text you want to replace with {placing.name}'s message.</span>
-                <button onClick={() => setPlacing(null)}>Cancel</button>
-              </>
-            ) : (
-              <>
-                <span>{placed.from}'s message is on the page.</span>
-                <button onClick={handleUndoPlaced}>Undo</button>
-              </>
-            )}
-          </div>
-        )}
-
         {linkEditor && (
-          <div style={{ position: "fixed", inset: 0, background: "rgba(23,20,15,0.6)", backdropFilter: "blur(4px)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center" }} onClick={() => !linkEditor.uploading && setLinkEditor(null)}>
-            <div style={{ background: "white", width: 440, borderRadius: 4, padding: 32, boxShadow: "0 20px 40px rgba(0,0,0,0.2)" }} onClick={(e) => e.stopPropagation()}>
-              <h3 style={{ fontFamily: "'Playfair Display',serif", fontSize: 24, fontWeight: 500, color: "#17140f", margin: "0 0 8px 0" }}>Set {linkEditor.title} Target</h3>
-
-              {linkEditor.isNfc ? (
-                <>
-                  <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 13, color: "#948a79", margin: "0 0 20px 0", lineHeight: 1.5 }}>
-                    Paste a link, or upload the video/photo directly and we'll connect the NFC tag to it once your magazine is being prepared.
-                  </p>
-
-                  <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>
-                    <button
-                      disabled={linkEditor.uploading}
-                      onClick={() => setLinkEditor((p) => ({ ...p, mode: "link", error: "" }))}
-                      style={{ flex: 1, padding: "8px 0", borderRadius: 3, border: linkEditor.mode === "link" ? "1px solid #17140f" : "1px solid #ddd4c6", background: linkEditor.mode === "link" ? "#17140f" : "white", color: linkEditor.mode === "link" ? "white" : "#17140f", fontFamily: "'DM Sans',sans-serif", fontSize: 12.5, cursor: linkEditor.uploading ? "not-allowed" : "pointer" }}
-                    >
-                      Paste a link
-                    </button>
-                    <button
-                      disabled={linkEditor.uploading}
-                      onClick={() => setLinkEditor((p) => ({ ...p, mode: "media", error: "" }))}
-                      style={{ flex: 1, padding: "8px 0", borderRadius: 3, border: linkEditor.mode === "media" ? "1px solid #17140f" : "1px solid #ddd4c6", background: linkEditor.mode === "media" ? "#17140f" : "white", color: linkEditor.mode === "media" ? "white" : "#17140f", fontFamily: "'DM Sans',sans-serif", fontSize: 12.5, cursor: linkEditor.uploading ? "not-allowed" : "pointer" }}
-                    >
-                      Upload video / photo
-                    </button>
-                  </div>
-
-                  {linkEditor.mode === "link" && (
-                    <input
-                      autoFocus
-                      type="url"
-                      placeholder="https://example.com/your-video"
-                      value={linkEditor.url}
-                      onChange={(e) => setLinkEditor({ ...linkEditor, url: e.target.value })}
-                      style={{ width: "100%", padding: "14px 16px", borderRadius: 3, border: "1px solid #ddd4c6", fontFamily: "'DM Sans',sans-serif", fontSize: 14, marginBottom: 12, outline: "none", color: "#17140f" }}
-                    />
-                  )}
-
-                  {linkEditor.mode === "media" && (
-  <div style={{ marginBottom: 12 }}>
-    {linkEditor.existingMedia && !linkEditor.uploading && (
-      <div style={{ padding: "10px 12px", background: "#f4f1ea", borderRadius: 3, fontSize: 12.5, color: "#948a79", marginBottom: 10 }}>
-        {linkEditor.existingMedia.mediaType === "video" ? "🎬" : "🖼️"} A {linkEditor.existingMedia.mediaType} {linkEditor.existingMedia.status === "ready" ? "is connected." : "is uploaded and pending setup."} Uploading a new file will replace it.
-      </div>
-    )}
-    {linkEditor.uploading ? (
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "12px 0" }}>
-        <BookLoader text={`Uploading ${linkEditor.uploadProgress}%`} size={64} />
-      </div>
-    ) : (
-      <>
-        <button
-          onClick={() => {
-            pickFile({
-              accept: "video/mp4,video/quicktime,video/webm,image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif",
-              onFiles: (fileList) => handleNfcFileUpload(fileList[0]),
-            });
-          }}
-          style={{ width: "100%", padding: "14px 16px", borderRadius: 3, border: "1px dashed #b6874a", background: "#fdfaf5", color: "#b6874a", fontFamily: "'DM Sans',sans-serif", fontSize: 13, cursor: "pointer" }}
-        >
-          + Choose a video or photo (max {MAX_NFC_FILE_MB}MB)
-        </button>
-        <div style={{ fontSize: 11, color: "#948a79", marginTop: 8, textAlign: "center", lineHeight: 1.5 }}>
-          Videos: MP4, MOV, or WEBM · Photos: JPG, PNG, GIF, WEBP, or HEIC
-        </div>
-      </>
-    )}
-    {linkEditor.error && <div style={{ color: "#c0392b", fontSize: 12, marginTop: 8 }}>{linkEditor.error}</div>}
-  </div>
-)}
-                </>
-              ) : (
-                <>
-                  <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 13, color: "#948a79", margin: "0 0 24px 0", lineHeight: 1.5 }}>
-                    Enter the destination URL. When your physical magazine is printed, we will program the {linkEditor.title.includes("NFC") ? "NFC tag" : "QR code"} to point directly to this link.
-                  </p>
-                  
-                  <input
-                    autoFocus
-                    type="url"
-                    placeholder="https://example.com/your-video"
-                    value={linkEditor.url}
-                    onChange={(e) => setLinkEditor({ ...linkEditor, url: e.target.value })}
-                    style={{ width: "100%", padding: "14px 16px", borderRadius: 3, border: "1px solid #ddd4c6", fontFamily: "'DM Sans',sans-serif", fontSize: 14, marginBottom: 24, outline: "none", color: "#17140f", boxSizing: "border-box" }}
-                  />
-                </>
-              )}
-
-              <div style={{ display: "flex", gap: 12, justifyContent: "flex-end" }}>
-                <button disabled={linkEditor.uploading} onClick={() => setLinkEditor(null)} style={{ padding: "10px 16px", borderRadius: 3, border: "none", background: "transparent", color: "#948a79", fontFamily: "'DM Sans',sans-serif", fontSize: 13, cursor: linkEditor.uploading ? "not-allowed" : "pointer" }}>
-                  {linkEditor.mode === "media" ? "Close" : "Cancel"}
-                </button>
-                {linkEditor.mode !== "media" && (
-                  <button
-                    onClick={() => {
-                      const value = linkEditor.isNfc ? stringifyNfcValue({ type: "link", url: linkEditor.url }) : linkEditor.url;
-                      handleTextChange(linkEditor.key, value);
-                      setLinkEditor(null);
-                    }}
-                    style={{ padding: "10px 24px", borderRadius: 3, border: "none", background: "#17140f", color: "white", fontFamily: "'DM Sans',sans-serif", fontSize: 13, fontWeight: 500, cursor: "pointer" }}
-                  >
-                    Save Link
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
+          <LinkDialog
+            editor={linkEditor} setEditor={setLinkEditor} maxMb={MAX_NFC_FILE_MB} onFile={handleNfcFileUpload} onClose={() => setLinkEditor(null)}
+            onSave={(url) => {
+              handleTextChange(linkEditor.key, linkEditor.isNfc ? stringifyNfcValue({ type: "link", url }) : url);
+              setLinkEditor(null);
+            }}
+          />
         )}
       </>
     );
   }
 
-  const checks = [
-    { label: "Cover title added", done: !!pageData[0].title },
-    { label: "Cover photo uploaded", done: !!pageData[0].photos?.[0] },
-    { label: "Dedication written", done: !!pageData[1]?.dedication },
-    { label: "At least 2 sections filled", done: pages.filter((p) => p.type === "content" && (pageData[p.id].heading || pageData[p.id].body)).length >= 2 },
-    { label: "QR code URL added", done: !!qrUrl },
-  ];
-
+  // Designs from before the page-by-page editor. None of the current ones use this.
   return (
-    <>
-      <div style={{ background: "#f4f1ea", minHeight: "100vh" }} onClick={handleCanvasClick}>
-        <style>{css}</style>
-        <NavBar />
-        <TopBar />
-
-        <div style={{ display: "flex", flexDirection: "column", minHeight: "calc(100vh - 108px)" }}>
-          <div className="editor-stage-wrap">
-            <div style={{ position: "relative", width: A4_W, height: A4_H, background: "white", boxShadow: "0 18px 50px rgba(20,18,15,0.14)" }}>
-              <TemplateRenderer
-                currentPage={currentPage} activePage={activePage} d={d} ts={ts} sf={sf} sts={sts} handlePhoto={handlePhoto}
-                removePhoto={removePhoto} TEMPLATE={TEMPLATE} qrUrl={qrUrl} setQrUrl={setQrUrl} nfc={nfc} setNfc={setNfc}
-                videoFile={videoFile} videoError={videoError} handleVideo={handleVideo} pageData={pageData}
-                selectedElement={selectedElement} setSelectedElement={setSelectedElement} updateElement={updateElement} draftId={draftId}
-              />
-              {renderOverridesOverlay(activePage)}
-              {renderCoverExtras(activePage)}
-            </div>
-          </div>
-
-          <PageControlBar page={activePage} total={pages.length} onChange={setActivePage} />
-
-          <div style={{ maxWidth: 720, margin: "0 auto", padding: "0 16px 40px", display: "flex", flexDirection: "column", gap: 24 }}>
-            <div>
-              <div style={{ fontSize: 11, fontWeight: 500, letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: 12 }}>Completion checklist</div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {checks.map((c, i) => (
-                  <div key={i} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <div style={{ width: 18, height: 18, borderRadius: "50%", flexShrink: 0, border: "1.5px solid #ddd4c6", background: c.done ? "#b6874a" : "transparent", borderColor: c.done ? "#b6874a" : "#ddd4c6", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, color: "white" }}>
-                      {c.done ? "✓" : ""}
-                    </div>
-                    <span style={{ fontSize: 12.5, color: c.done ? "#17140f" : "#948a79" }}>{c.label}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div style={{ background: "#ece6d9", border: "1px solid #ddd4c6", borderRadius: 3, padding: 18 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0" }}><span style={{ fontSize: 12.5, color: "#948a79" }}>Template</span><span style={{ fontSize: 12.5, fontWeight: 500 }}>{TEMPLATE.name}</span></div>
-              <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0" }}><span style={{ fontSize: 12.5, color: "#948a79" }}>Pages</span><span style={{ fontSize: 12.5, fontWeight: 500 }}>{PAGE_COUNT} pages</span></div>
-              <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0" }}><span style={{ fontSize: 12.5, color: "#948a79" }}>Magazine</span><span style={{ fontSize: 12.5, fontWeight: 500 }}>R{BASE_PRICE}</span></div>
-              {nfc && <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0" }}><span style={{ fontSize: 12.5, color: "#948a79" }}>NFC video add-on</span><span style={{ fontSize: 12.5, fontWeight: 600, color: "#c9a96e" }}>Free</span></div>}
-              <div style={{ display: "flex", justifyContent: "space-between", paddingTop: 12, margin: 4, borderTop: "1px solid #ddd4c6" }}>
-                <span style={{ fontSize: 13, fontWeight: 500 }}>Total</span>
-                <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 22 }}>R{total}</span>
-              </div>
-            </div>
-
-            <div style={{ display: "flex", gap: 12 }}>
-              <button className="btn-save-draft" style={{ flex: 1, padding: 14 }} onClick={handleSaveAndExit}>
-                Save as Draft
-              </button>
-              <button className="btn-checkout" style={{ flex: 1, padding: 14 }} onClick={() => navigate("/checkout", { state: { templateId: TEMPLATE.id, pageCount: PAGE_COUNT, price: total, nfc, barcodeFront, barcodeBack, barcodeColor } })}>
-                Continue to checkout →
-              </button>
-            </div>
-          </div>
+    <div className="mc ed" onClick={handleCanvasClick}>
+      <EditorBar name={TEMPLATE.name} status="idle" onOrder={goToCheckout} />
+      <div className="editor-stage-wrap" style={{ overflow: "auto" }}>
+        <div style={{ position: "relative", width: A4_W, height: A4_H, background: "white" }}>
+          <TemplateRenderer
+            currentPage={currentPage} activePage={activePage} d={d} ts={ts} sf={sf} sts={sts} handlePhoto={handlePhoto}
+            removePhoto={removePhoto} TEMPLATE={TEMPLATE} qrUrl={qrUrl} setQrUrl={setQrUrl} nfc={nfc} setNfc={setNfc}
+            videoFile={videoFile} videoError={videoError} handleVideo={handleVideo} pageData={pageData}
+            selectedElement={selectedElement} setSelectedElement={setSelectedElement} updateElement={updateElement} draftId={draftId}
+          />
+          {renderOverridesOverlay(activePage)}
+          {renderCoverExtras(activePage)}
         </div>
       </div>
-    </>
+      <PageStrip page={activePage} total={pages.length} onChange={setActivePage} view={null} renderPage={() => null} width={A4_W} height={A4_H} />
+    </div>
   );
 }

@@ -1,101 +1,43 @@
 import { useState, useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { functions, auth } from "../firebase/config";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { doc, getDoc } from "firebase/firestore";
+import { functions, auth, db } from "../firebase/config";
 import { httpsCallable } from "firebase/functions";
 import PargoPicker from "../components/PargoPicker";
 import GiftOptions from "../components/GiftOptions";
 import { earliestGiftDate, latestGiftDate, formatGiftDate, isIsoDate } from "../data/gift";
 import { TEMPLATES as ALL_TEMPLATES } from "../data/templates";
 import { fetchPricing, DEFAULT_DELIVERY_OPTIONS } from "../data/pricing";
-
-const GOLD = "#c9a96e";
-const BG = "#faf8f5";
-const TEXT = "#1a1714";
-const MUTED = "#8a8178";
-const BORDER = "#d6cfc7";
-const SURFACE = "#f2ede7";
+import SiteNav, { SiteFooter } from "../design/SiteNav";
+import Barcode from "../design/Barcode";
+import Parcel from "../design/Parcel";
+import { coverOf } from "../design/covers";
+import { setIssue } from "../design/issue";
+import { applyLook } from "../design/looks";
+import "./checkout.css";
 
 const SA_PROVINCES = [
   "Eastern Cape","Free State","Gauteng","KwaZulu-Natal",
   "Limpopo","Mpumalanga","Northern Cape","North West","Western Cape",
 ];
 
-const layoutCss = `
-  .memoire-checkout-container {
-    width: 100% !important;
-    max-width: 1200px !important; 
-    margin: 0 auto !important;
-    padding: 24px 20px;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-  }
-  .memoire-checkout-main, .memoire-checkout-sidebar { 
-    width: 100%; 
-    box-sizing: border-box; 
-  }
-  
-  @media (min-width: 900px) {
-    .memoire-checkout-container {
-      display: grid !important;
-      grid-template-columns: minmax(0, 1.2fr) 400px !important;
-      align-items: start;
-      gap: 60px !important;
-      padding: 48px 40px !important;
-    }
-    .memoire-checkout-sidebar {
-      position: sticky;
-      top: 88px;
-    }
-  }
-`;
-
-function SectionLabel({ children }) {
-  return (
-    <p style={{
-      fontFamily: "'DM Sans', sans-serif",
-      fontSize: "10px", fontWeight: 600,
-      letterSpacing: "0.12em", textTransform: "uppercase",
-      color: MUTED, marginBottom: "14px", marginTop: 0,
-    }}>
-      {children}
-    </p>
-  );
-}
-
-function Divider({ my = 20 }) {
-  return <div style={{ borderTop: `1px solid ${BORDER}`, margin: `${my}px 0` }} />;
-}
-
-function Card({ children, mb = 16 }) {
-  return (
-    <div style={{
-      background: "#fff",
-      border: `1px solid ${BORDER}`,
-      borderRadius: "10px",
-      padding: "20px",
-      marginBottom: mb,
-    }}>
-      {children}
-    </div>
-  );
-}
-
 export default function OrderSummaryApp() {
   const navigate = useNavigate();
   const location = useLocation();
 
   const state = location.state || {};
-  const templateId = state.templateId ?? 1;
+  const templateId = Number(state.templateId);
   const template = ALL_TEMPLATES.find(t => t.id === templateId);
 
   if (!template) {
     return (
-      <div style={{ background: "#faf8f5", minHeight: "100vh", width: "100%", display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column" }}>
-        <h2 style={{ fontFamily: "'Playfair Display', serif", color: "#1a1714" }}>Template not found</h2>
-        <p style={{ fontFamily: "'DM Sans', sans-serif", color: "#8a8178", marginBottom: 20 }}>We couldn't load the details for this template.</p>
-        <button onClick={() => navigate("/")} style={{ padding: "10px 20px", background: "#c9a96e", color: "white", border: "none", borderRadius: 4, cursor: "pointer" }}>Return Home</button>
+      <div className="mc">
+        <SiteNav step={2} />
+        <main className="mc-page mc-empty">
+          <h1 className="mc-h mc-h1">Nothing to order yet</h1>
+          <p className="mc-lead">Pick a design first. If you started one before, it is in your drafts.</p>
+          <div className="mc-chips"><Link className="mc-btn" to="/templates">See the designs</Link><Link className="mc-btn line" to="/drafts">My drafts</Link></div>
+        </main>
       </div>
     );
   }
@@ -107,6 +49,22 @@ export default function OrderSummaryApp() {
 function OrderSummaryForm({ template, state, navigate }) {
   const pageCount = state.pageCount || 12;
   const nfc = state.nfc || false;
+  const title = state.designName || template.name; // a blended design has a name of its own
+  const extras = state.extras || (nfc ? [{ label: "Video chip and QR page", detail: "Opens the link or video you added" }] : []);
+  const [draftId] = useState(() => sessionStorage.getItem(`memoire_draft_${template.id}`) || null);
+  const [draft, setDraft] = useState(null);
+
+  useEffect(() => {
+    setIssue({ category: template.category });
+    applyLook(template.category);
+    window.scrollTo(0, 0);
+    document.documentElement.classList.add("no-chat");
+    return () => document.documentElement.classList.remove("no-chat");
+  }, [template.category]);
+
+  useEffect(() => {
+    if (draftId) getDoc(doc(db, "drafts", draftId)).then((snap) => snap.exists() && setDraft(snap.data())).catch(() => {});
+  }, [draftId]);
 
   const [form, setForm] = useState({
     firstName: "", lastName: "", email: "", phone: "",
@@ -198,16 +156,16 @@ function OrderSummaryForm({ template, state, navigate }) {
 
   function validate() {
     const e = {};
-    if (!form.firstName.trim()) e.firstName = "Required";
-    if (!form.lastName.trim()) e.lastName = "Required";
-    if (!form.email.trim() || !form.email.includes("@")) e.email = "Valid email required";
-    if (!form.phone.trim()) e.phone = "Required";
-    if (!form.address1.trim()) e.address1 = "Required";
-    if (!form.city.trim()) e.city = "Required";
-    if (!form.province) e.province = "Required";
-    if (!form.postalCode.trim()) e.postalCode = "Required";
+    if (!form.firstName.trim()) e.firstName = "Please fill this in";
+    if (!form.lastName.trim()) e.lastName = "Please fill this in";
+    if (!form.email.trim() || !form.email.includes("@")) e.email = "Please check your email address";
+    if (!form.phone.trim()) e.phone = "Please fill this in";
+    if (!form.address1.trim()) e.address1 = "Please fill this in";
+    if (!form.city.trim()) e.city = "Please fill this in";
+    if (!form.province) e.province = "Please fill this in";
+    if (!form.postalCode.trim()) e.postalCode = "Please fill this in";
     if (isGift) {
-      if (!gift.recipientName.trim()) e.recipientName = "Required";
+      if (!gift.recipientName.trim()) e.recipientName = "Please fill this in";
       if (!isIsoDate(gift.arriveBy)) e.arriveBy = "Please choose a date";
       else if (gift.arriveBy < earliestDate) e.arriveBy = `The earliest we can do is ${formatGiftDate(earliestDate)}`;
       else if (gift.arriveBy > latestGiftDate()) e.arriveBy = `Please choose a date before ${formatGiftDate(latestGiftDate())}`;
@@ -215,29 +173,26 @@ function OrderSummaryForm({ template, state, navigate }) {
     return e;
   }
 
+  function fail(found) {
+    setErrors(found);
+    setTimeout(() => {
+      const first = document.querySelector(".ck [aria-invalid=true], .ck [role=alert]");
+      first?.scrollIntoView({ block: "center", behavior: "smooth" });
+      first?.focus?.({ preventScroll: true });
+    });
+  }
+
   function handlePay() {
     const e = validate();
-     if (Object.keys(e).length) { setErrors(e); return; }
+    if (!deliveryOptionId) e.delivery = "Choose how it should get to you";
+    if (Object.keys(e).length) return fail(e);
 
-    if (!auth.currentUser) {
-      setErrors({ email: "You must be signed in to complete this order." });
-      return;
-    }
-    if (!deliveryOptionId) {
-      setErrors({ address1: "Please choose a delivery method." });
-      return;
-    }
+    if (!auth.currentUser) return fail({ pay: "Please sign in to finish this order." });
     if ((deliveryOptionId === "courier_guy_locker" && !cgSelectedPoint) ||
         (deliveryOptionId === "pargo" && !pargoSelectedPoint)) {
-      setErrors({ address1: "Please select a pickup point before continuing." });
-      return;
+      return fail({ delivery: "Choose a pickup point" });
     }
-
-    const VALID_PAGE_COUNTS = [12, 24];
-    if (!VALID_PAGE_COUNTS.includes(pageCount)) {
-      setErrors({ address1: "This template has an invalid page count. Please go back and reselect." });
-      return;
-    }
+    if (![12, 24].includes(pageCount)) return fail({ pay: "Something went wrong with the number of pages. Please go back and pick the design again." });
 
     setSubmitting(true);
 
@@ -260,15 +215,13 @@ function OrderSummaryForm({ template, state, navigate }) {
 
   async function verifyAndCreateOrder(reference) {
     try {
-      const draftId = sessionStorage.getItem(`memoire_draft_${template.id}`) || null;
-
       const verifyPayment = httpsCallable(functions, "verifyPaystackPayment");
-      await verifyPayment({
+      const { data } = await verifyPayment({
         reference,
         orderData: {
           templateId: template.id,
           draftId,
-          template: template.name,
+          template: title,
           category: template.category,
           pageCount,
           nfc,
@@ -284,13 +237,22 @@ function OrderSummaryForm({ template, state, navigate }) {
         },
       });
 
-      // --- REDIRECT DIRECTLY TO DASHBOARD ---
-      navigate('/dashboard');
+      // The next magazine in this design starts fresh.
+      sessionStorage.removeItem(`memoire_draft_${template.id}`);
+      navigate("/confirmation", {
+        replace: true,
+        state: {
+          orderId: data?.orderId, templateId: template.id, title, category: template.category, pageCount, extras,
+          magazinePrice, promo: appliedPromo?.code || null, discount: promoDiscountAmount, total,
+          delivery: selectedDelivery, pickupPoint: cgSelectedPoint || pargoSelectedPoint || null, shipping: form, gift: isGift ? gift : null,
+          cover: draft && { photos: draft.photos || {}, textValues: draft.textValues || {}, textStyles: draft.textStyles || {} },
+        },
+      });
 
     } catch (err) {
       console.error("Payment verification failed:", err);
-      setErrors({ email: "Payment could not be verified. Please contact support with your reference: " + reference });
       setSubmitting(false);
+      fail({ pay: `We could not confirm the payment. Please email support@memoirecreate.co.za with this reference: ${reference}` });
     }
   }
 
@@ -298,7 +260,7 @@ function OrderSummaryForm({ template, state, navigate }) {
     setErrors(e => ({ ...e, address1: undefined }));
     const searchAddress = `${form.address1}, ${form.city}, ${form.province}`;
     if (!form.address1 || !form.city) {
-      setErrors(e => ({ ...e, address1: "Fill in your address above first..." }));
+      setErrors(e => ({ ...e, address1: "Fill in your address first" }));
       return;
     }
     setCgSearching(true);
@@ -310,155 +272,34 @@ function OrderSummaryForm({ template, state, navigate }) {
       setCgResults(result.data.points || []);
     } catch (err) {
       console.error("Courier Guy search failed:", err);
-      setErrors(e => ({ ...e, address1: "Could not find pickup points near that address." }));
+      setErrors(e => ({ ...e, delivery: "We could not find lockers near that address" }));
     } finally {
       setCgSearching(false);
     }
   }
 
-  const inp = (name) => ({
-    width: "100%",
-    padding: "11px 12px",
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: "15px",
-    color: TEXT,
-    background: "#fff",
-    border: `1.5px solid ${errors[name] ? "#c0392b" : BORDER}`,
-    borderRadius: "7px",
-    outline: "none",
-    boxSizing: "border-box",
-  });
-
-  const lbl = {
-    display: "block",
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: "13px", fontWeight: 500,
-    color: TEXT, marginBottom: "5px",
-  };
-
-  const err = {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: "11px", color: "#c0392b", marginTop: "3px",
-  };
+  const field = (name, label, props = {}) => (
+    <div className={props.half ? "" : "ck-full"}>
+      <label className="mc-label" htmlFor={`ck-${name}`}>{label}</label>
+      <input id={`ck-${name}`} name={name} className="mc-input" value={form[name]} onChange={handleChange} aria-invalid={!!errors[name]}
+        type={props.type} inputMode={props.inputMode} autoComplete={props.auto} placeholder={props.placeholder} />
+      {errors[name] && <p className="mc-bad">{errors[name]}</p>}
+    </div>
+  );
+  const their = gift.recipientName.trim();
+  const payLabel = submitting ? "One moment…" : `Pay R${total}`;
 
   return (
-    <div style={{ background: BG, minHeight: "100vh", paddingBottom: "60px", width: "100%" }}>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500;600&display=swap');
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        
-        #root { 
-  min-height: 100vh; 
-}
+    <div className="mc ck">
+      <SiteNav step={2} />
+      <main>
+        <div className="ck-main">
+          <header>
+            <h1 className="mc-h mc-h1">{sendToRecipient ? "Send it to them" : "Bring it home"}</h1>
+            <p className="mc-lead">{title}, {pageCount} pages. <button type="button" className="mc-link" onClick={() => navigate(-1)}>Keep editing</button></p>
+          </header>
 
-        input:focus, select:focus { border-color: ${GOLD} !important; box-shadow: 0 0 0 3px ${GOLD}22; }
-        input::placeholder, select::placeholder { color: ${MUTED}; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        ${layoutCss}
-      `}</style>
-
-      {/* Nav */}
-      <nav style={{
-        background: BG, borderBottom: `1px solid ${BORDER}`,
-        padding: "0 20px", height: "56px",
-        display: "flex", alignItems: "center", justifyContent: "space-between",
-        position: "sticky", top: 0, zIndex: 50,
-      }}>
-        <span
-          onClick={() => navigate('/')}
-          style={{ fontFamily: "'Playfair Display', serif", fontSize: "20px", color: TEXT, letterSpacing: "0.04em", cursor: "pointer" }}
-        >
-          Mémoire Create
-        </span>
-        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-          {["Personalise", "Review", "Pay"].map((step, i) => (
-            <div key={step} style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-              {i > 0 && <div style={{ width: "16px", height: "1px", background: i <= 1 ? GOLD : BORDER }} />}
-              <div style={{
-                width: "18px", height: "18px", borderRadius: "50%",
-                background: i === 1 ? GOLD : i < 1 ? "#e8dfd4" : "transparent",
-                border: i === 2 ? `1px solid ${BORDER}` : "none",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: "9px", fontWeight: 700,
-                fontFamily: "'DM Sans', sans-serif",
-                color: i === 1 ? "#fff" : MUTED,
-                flexShrink: 0,
-              }}>
-                {i < 1 ? "✓" : i + 1}
-              </div>
-              <span style={{
-                fontFamily: "'DM Sans', sans-serif", fontSize: "11px",
-                color: i === 1 ? TEXT : MUTED,
-                fontWeight: i === 1 ? 600 : 400,
-                display: i === 0 ? "none" : "inline",
-              }}>
-                {step}
-              </span>
-            </div>
-          ))}
-        </div>
-      </nav>
-
-      <div className="memoire-checkout-container">
-        <div className="memoire-checkout-main">
-          <button
-            onClick={() => navigate(-1)}
-            style={{
-              background: 'none', border: 'none', padding: 0, cursor: 'pointer',
-              fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: MUTED,
-              marginBottom: 20, display: 'inline-flex', alignItems: 'center', gap: 6
-            }}
-          >
-            ← Back
-          </button>
-
-          <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "10px", color: MUTED, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "6px" }}>
-            Almost there
-          </p>
-          <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "26px", fontWeight: 400, color: TEXT, marginBottom: "24px" }}>
-            Review your order
-          </h1>
-
-          <Card>
-            <SectionLabel>Your magazine</SectionLabel>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-              <div>
-                <p style={{ fontFamily: "'Playfair Display', serif", fontSize: "17px", color: TEXT, marginBottom: "3px" }}>
-                  {template.name}
-                </p>
-                <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "13px", color: MUTED }}>
-                  {template.category} · {pageCount} pages
-                </p>
-              </div>
-              <span style={{
-                background: SURFACE, border: `1px solid ${BORDER}`,
-                borderRadius: "4px", padding: "2px 9px",
-                fontFamily: "'DM Sans', sans-serif", fontSize: "11px", color: MUTED, flexShrink: 0,
-              }}>
-                {pageCount}pg
-              </span>
-            </div>
-
-            {nfc && (
-              <div style={{
-                marginTop: "16px", padding: "11px 14px",
-                background: "#fff8ee", border: "1px solid #e8d8b0",
-                borderRadius: "8px", display: "flex", alignItems: "flex-start", gap: "10px",
-              }}>
-                <span style={{ fontSize: "16px", flexShrink: 0 }}>📱</span>
-                <div>
-                  <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "13px", fontWeight: 600, color: TEXT, marginBottom: "2px" }}>
-                    NFC chip included · <span style={{ color: GOLD }}>Free</span>
-                  </p>
-                  <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "12px", color: MUTED }}>
-                    Video message uploaded — tap-to-play on delivery
-                  </p>
-                </div>
-              </div>
-            )}
-          </Card>
-
-          <Card>
+          <section>
             <GiftOptions
               enabled={isGift}
               onToggle={(on) => { setIsGift(on); setErrors({}); }}
@@ -470,299 +311,112 @@ function OrderSummaryForm({ template, state, navigate }) {
               dateTooSoon={giftDateTooSoon}
               deliveryLabel={selectedDelivery?.label}
             />
-          </Card>
+          </section>
 
-          <Card>
-            <SectionLabel>{sendToRecipient ? "Your details & their address" : "Contact & shipping address"}</SectionLabel>
-
-            <div style={{ display: "flex", gap: "12px", marginBottom: "14px" }}>
-              <div style={{ flex: 1 }}>
-                <label style={lbl}>{sendToRecipient ? "Your first name" : "First name"}</label>
-                <input name="firstName" value={form.firstName} onChange={handleChange} style={inp("firstName")} />
-                {errors.firstName && <p style={err}>{errors.firstName}</p>}
-              </div>
-              <div style={{ flex: 1 }}>
-                <label style={lbl}>{sendToRecipient ? "Your last name" : "Last name"}</label>
-                <input name="lastName" value={form.lastName} onChange={handleChange} style={inp("lastName")} />
-                {errors.lastName && <p style={err}>{errors.lastName}</p>}
-              </div>
+          <section>
+            <h2 className="mc-h mc-h3">Your details</h2>
+            <div className="ck-form">
+              {field("firstName", "First name", { half: true, auto: "given-name" })}
+              {field("lastName", "Last name", { half: true, auto: "family-name" })}
+              {field("email", "Email", { type: "email", auto: "email", placeholder: "you@example.com" })}
+              {field("phone", "Phone", { type: "tel", auto: "tel", placeholder: "082 000 0000" })}
             </div>
+            {sendToRecipient && <p className="mc-small">Order updates and courier calls come to you, so the surprise stays safe.</p>}
+          </section>
 
-            <div style={{ marginBottom: "14px" }}>
-              <label style={lbl}>{sendToRecipient ? "Your email" : "Email"}</label>
-              <input name="email" type="email" value={form.email} onChange={handleChange} style={inp("email")} />
-              {errors.email && <p style={err}>{errors.email}</p>}
-            </div>
-
-            <div style={{ marginBottom: "14px" }}>
-              <label style={lbl}>{sendToRecipient ? "Your phone" : "Phone"}</label>
-              <input name="phone" value={form.phone} onChange={handleChange} style={inp("phone")} />
-              {errors.phone && <p style={err}>{errors.phone}</p>}
-              {sendToRecipient && (
-                <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "12px", color: MUTED, marginTop: "6px" }}>
-                  Order updates and courier calls come to you, so the surprise stays safe.
-                </p>
-              )}
-            </div>
-
-            <Divider my={16} />
-
-            {sendToRecipient && (
-              <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "13px", fontWeight: 600, color: TEXT, marginBottom: "12px" }}>
-                Where should we send {gift.recipientName.trim() || "their"}{gift.recipientName.trim() ? "’s" : ""} gift?
-              </p>
-            )}
-
-            <div style={{ marginBottom: "14px" }}>
-              <label style={lbl}>Address line 1</label>
-              <input name="address1" value={form.address1} onChange={handleChange} style={inp("address1")} placeholder="Street address" />
-              {errors.address1 && <p style={err}>{errors.address1}</p>}
-            </div>
-
-            <div style={{ marginBottom: "14px" }}>
-              <label style={lbl}>Address line 2 (optional)</label>
-              <input name="address2" value={form.address2} onChange={handleChange} style={inp("address2")} placeholder="Apartment, suite, unit, etc." />
-            </div>
-
-            <div style={{ display: "flex", gap: "12px", marginBottom: "14px" }}>
-              <div style={{ flex: 1 }}>
-                <label style={lbl}>City</label>
-                <input name="city" value={form.city} onChange={handleChange} style={inp("city")} />
-                {errors.city && <p style={err}>{errors.city}</p>}
-              </div>
-              <div style={{ flex: 1 }}>
-                <label style={lbl}>Postal code</label>
-                <input name="postalCode" value={form.postalCode} onChange={handleChange} style={inp("postalCode")} />
-                {errors.postalCode && <p style={err}>{errors.postalCode}</p>}
+          <section>
+            <h2 className="mc-h mc-h3">{sendToRecipient ? (their ? `Where ${their} lives` : "Where they live") : "Where it’s going"}</h2>
+            <div className="ck-form">
+              {field("address1", "Street address", { auto: sendToRecipient ? "off" : "address-line1" })}
+              {field("address2", "Flat, complex or unit, if there is one", { auto: sendToRecipient ? "off" : "address-line2" })}
+              {field("city", "City or town", { half: true, auto: sendToRecipient ? "off" : "address-level2" })}
+              {field("postalCode", "Postal code", { half: true, inputMode: "numeric", auto: sendToRecipient ? "off" : "postal-code" })}
+              <div className="ck-full">
+                <label className="mc-label" htmlFor="ck-province">Province</label>
+                <select id="ck-province" name="province" className="mc-input" value={form.province} onChange={handleChange} aria-invalid={!!errors.province}>
+                  <option value="">Choose one</option>
+                  {SA_PROVINCES.map((p) => <option key={p} value={p}>{p}</option>)}
+                </select>
+                {errors.province && <p className="mc-bad">{errors.province}</p>}
               </div>
             </div>
+          </section>
 
-            <div>
-              <label style={lbl}>Province</label>
-              <select name="province" value={form.province} onChange={handleChange} style={inp("province")}>
-                <option value="">Select province</option>
-                {SA_PROVINCES.map(p => <option key={p} value={p}>{p}</option>)}
-              </select>
-              {errors.province && <p style={err}>{errors.province}</p>}
+          <section>
+            <h2 className="mc-h mc-h3">How it gets there</h2>
+            <p>Printing takes 1 to 2 business days. The delivery time starts after that.</p>
+            <div className="ck-list" role="radiogroup" aria-label="Delivery method">
+              {deliveryOptions.map((opt) => {
+                const late = isIsoDate(gift.arriveBy) && gift.arriveBy < earliestGiftDate(opt.id);
+                return (
+                  <label key={opt.id} className="mc-opt">
+                    <input type="radio" name="deliveryOption" disabled={opt.disabled} checked={deliveryOptionId === opt.id}
+                      onChange={() => { setDeliveryOptionId(opt.id); setCgResults([]); setCgSelectedPoint(null); setPargoSelectedPoint(null); setErrors({}); }} />
+                    <span>
+                      <b>{opt.label}</b>
+                      <small>{opt.eta}</small>
+                      {isGift && !opt.disabled && (
+                        <small>{late ? `Too slow for your date. The earliest is ${formatGiftDate(earliestGiftDate(opt.id))}.` : `Can arrive from ${formatGiftDate(earliestGiftDate(opt.id))}`}</small>
+                      )}
+                    </span>
+                    <b>R{opt.price}</b>
+                  </label>
+                );
+              })}
             </div>
-          </Card>
-
-          <Card mb={0}>
-            <SectionLabel>Delivery method</SectionLabel>
-            <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "12px", color: MUTED, marginBottom: "14px", marginTop: "-6px" }}>
-              Printing takes 1–2 business days before your order ships — this is separate from the delivery time below.
-            </p>
-            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-              {deliveryOptions.map(opt => (
-                <label key={opt.id} style={{
-                  display: "flex", alignItems: "center", gap: "10px",
-                  padding: "12px 14px", borderRadius: "8px",
-                  border: `1.5px solid ${deliveryOptionId === opt.id ? GOLD : BORDER}`,
-                  opacity: opt.disabled ? 0.5 : 1,
-                  cursor: opt.disabled ? "not-allowed" : "pointer",
-                }}>
-                  <input
-                    type="radio"
-                    name="deliveryOption"
-                    disabled={opt.disabled}
-                    checked={deliveryOptionId === opt.id}
-                    onChange={() => { setDeliveryOptionId(opt.id); setCgResults([]); setCgSelectedPoint(null); setPargoSelectedPoint(null); setErrors({}); }}
-                  />
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "13.5px", fontWeight: 600, color: TEXT }}>{opt.label}</div>
-                    <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "12px", color: MUTED }}>{opt.eta}</div>
-                    {isGift && !opt.disabled && (
-                      <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "12px", marginTop: 2, color: isIsoDate(gift.arriveBy) && gift.arriveBy < earliestGiftDate(opt.id) ? "#c0392b" : MUTED }}>
-                        {isIsoDate(gift.arriveBy) && gift.arriveBy < earliestGiftDate(opt.id)
-                          ? `Too slow for your date (earliest ${formatGiftDate(earliestGiftDate(opt.id))})`
-                          : `Can arrive from ${formatGiftDate(earliestGiftDate(opt.id))}`}
-                      </div>
-                    )}
-                  </div>
-                  <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "13.5px", fontWeight: 600, color: TEXT }}>R{opt.price}</div>
-                </label>
-              ))}
-            </div>
+            {errors.delivery && <p className="mc-bad" role="alert">{errors.delivery}</p>}
 
             {deliveryOptionId === "courier_guy_locker" && (
-              <div style={{ marginTop: 16 }}>
-                <button onClick={handleSearchCourierGuy} disabled={cgSearching}
-                  style={{ padding: "10px 16px", borderRadius: 6, border: `1px solid ${GOLD}`, background: "transparent", color: GOLD, fontFamily: "'DM Sans', sans-serif", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
-                  {cgSearching ? "Searching…" : "Find nearby lockers"}
-                </button>
-                <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 8 }}>
-                  {cgResults.map(point => (
-                    <label key={point.id} style={{
-                      display: "flex", alignItems: "flex-start", gap: 10, padding: 10,
-                      borderRadius: 6, border: `1.5px solid ${cgSelectedPoint?.id === point.id ? GOLD : BORDER}`, cursor: "pointer",
-                    }}>
-                      <input type="radio" name="cgPoint" checked={cgSelectedPoint?.id === point.id} onChange={() => setCgSelectedPoint(point)} style={{ marginTop: 3 }} />
-                      <div>
-                        <div style={{ fontSize: 13, fontWeight: 600, color: TEXT }}>{point.name}</div>
-                        <div style={{ fontSize: 12, color: MUTED }}>{point.address}, {point.city}</div>
-                      </div>
-                    </label>
-                  ))}
-                </div>
+              <div className="ck-list">
+                <button type="button" className="mc-btn line" onClick={handleSearchCourierGuy} disabled={cgSearching}>{cgSearching ? "Looking…" : "Find lockers near me"}</button>
+                {cgResults.map((point) => (
+                  <label key={point.id} className="mc-opt">
+                    <input type="radio" name="cgPoint" checked={cgSelectedPoint?.id === point.id} onChange={() => setCgSelectedPoint(point)} />
+                    <span><b>{point.name}</b><small>{point.address}, {point.city}</small></span>
+                  </label>
+                ))}
               </div>
             )}
-
             {deliveryOptionId === "pargo" && (
-              <div
-                infinite-wrapper="true"
-                className="infinite-wrapper"
-                style={{
-                  marginTop: 16,
-                  height: "450px",
-                  overflowY: "auto",
-                  position: "relative",
-                  border: `1px solid ${BORDER}`,
-                  borderRadius: "8px"
-                }}
-              >
+              <div infinite-wrapper="true" className="infinite-wrapper ck-map">
                 <PargoPicker address={`${form.address1}, ${form.city}`} onSelect={setPargoSelectedPoint} />
               </div>
             )}
-          </Card>
+          </section>
         </div>
 
-        <div className="memoire-checkout-sidebar">
-          <Card>
-            <SectionLabel>Order total</SectionLabel>
-            <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginBottom: "16px" }}>
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "14px", color: TEXT }}>
-                  {template.name} ({pageCount}pg)
-                </span>
-                <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "14px", fontWeight: 500, color: TEXT }}>
-                  R{magazinePrice}
-                </span>
-              </div>
-              {promoDiscountAmount > 0 && (
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "14px", color: GOLD }}>
-                    Promo — {appliedPromo.code}
-                  </span>
-                  <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "14px", fontWeight: 500, color: GOLD }}>
-                    −R{promoDiscountAmount}
-                  </span>
-                </div>
-              )}
-              {nfc && (
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "14px", color: TEXT }}>NFC chip add-on</span>
-                  <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "14px", fontWeight: 600, color: GOLD }}>Free</span>
-                </div>
-              )}
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "14px", color: MUTED }}>
-                  Delivery {selectedDelivery ? `— ${selectedDelivery.label}` : "(not selected)"}
-                </span>
-                <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "14px", fontWeight: 500, color: TEXT }}>
-                  {selectedDelivery ? `R${selectedDelivery.price}` : "—"}
-                </span>
-              </div>
-            </div>
-
-            <Divider my={16} />
-
-            {appliedPromo ? (
-              <div style={{
-                display: "flex", alignItems: "center", justifyContent: "space-between",
-                padding: "11px 14px", background: "#fbf6eb", border: `1px solid ${GOLD}55`,
-                borderRadius: "8px", marginBottom: "16px",
-              }}>
-                <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "13px", color: TEXT }}>
-                  ✓ Code <strong>{appliedPromo.code}</strong> applied
-                </span>
-                <button onClick={handleRemovePromo} style={{ background: "none", border: "none", color: MUTED, fontFamily: "'DM Sans', sans-serif", fontSize: "12px", cursor: "pointer", textDecoration: "underline" }}>
-                  Remove
-                </button>
-              </div>
-            ) : (
-              <div style={{ marginBottom: "16px" }}>
-                <div style={{ display: "flex", gap: "8px" }}>
-                  <input
-                    value={promoInput}
-                    onChange={(e) => { setPromoInput(e.target.value); setPromoError(""); }}
-                    placeholder="Promo code"
-                    style={{ ...inp(""), flex: 1, textTransform: "uppercase" }}
-                  />
-                  <button
-                    onClick={handleApplyPromo}
-                    disabled={promoChecking || !promoInput.trim()}
-                    style={{
-                      padding: "0 18px", borderRadius: "7px", border: "none",
-                      background: promoChecking || !promoInput.trim() ? BORDER : TEXT,
-                      color: "#fff", fontFamily: "'DM Sans', sans-serif", fontSize: "13px", fontWeight: 600,
-                      cursor: promoChecking || !promoInput.trim() ? "not-allowed" : "pointer",
-                    }}
-                  >
-                    {promoChecking ? "Checking…" : "Apply"}
-                  </button>
-                </div>
-                {promoError && <p style={err}>{promoError}</p>}
-              </div>
-            )}
-
-            <div style={{ borderTop: `1px solid ${BORDER}`, paddingTop: "14px", display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "20px" }}>
-              <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "13px", color: MUTED }}>Total</span>
-              <span style={{ fontFamily: "'Playfair Display', serif", fontSize: "28px", color: TEXT }}>R{total}</span>
-            </div>
-
-            {Object.keys(errors).length > 0 && (
-              <div style={{ color: "#c0392b", fontSize: "13px", marginBottom: "15px", textAlign: "center", fontFamily: "'DM Sans', sans-serif" }}>
-                {errors.email || errors.address1 || errors.arriveBy || "Please resolve errors before continuing."}
-              </div>
-            )}
-
-            <button
-              onClick={handlePay}
-              disabled={submitting}
-              style={{
-                width: "100%", padding: "15px",
-                background: submitting ? BORDER : GOLD,
-                color: submitting ? MUTED : "#fff",
-                border: "none", borderRadius: "8px",
-                fontFamily: "'DM Sans', sans-serif",
-                fontSize: "15px", fontWeight: 600,
-                cursor: submitting ? "not-allowed" : "pointer",
-                letterSpacing: "0.02em",
-                display: "flex", alignItems: "center", justifyContent: "center", gap: "8px",
-                marginBottom: "10px",
-              }}
-            >
-              {submitting ? (
-                <>
-                  <span style={{
-                    width: "14px", height: "14px",
-                    border: "2px solid rgba(255,255,255,0.4)", borderTopColor: "#fff",
-                    borderRadius: "50%", animation: "spin 0.6s linear infinite", display: "inline-block",
-                  }} />
-                  Saving order…
-                </>
+        <aside className="ck-side">
+          <Parcel templateId={template.id} data={draft} poster={coverOf(template)} gift={isGift} />
+          <div className="mc-slipwrap">
+            <div className="mc-slip">
+              <dl>
+                <dt>{title}, {pageCount} pages</dt><dd>R{magazinePrice}</dd>
+                {promoDiscountAmount > 0 && <><dt>Code {appliedPromo.code}</dt><dd>−R{promoDiscountAmount}</dd></>}
+                {extras.map((x) => <div key={x.label} className="ck-extra"><dt>{x.label}{x.detail && <small>{x.detail}</small>}</dt><dd>Free</dd></div>)}
+                {isGift && <><dt>Gift card and note</dt><dd>Free</dd></>}
+                <dt>{selectedDelivery ? selectedDelivery.label : "Delivery"}</dt><dd>{selectedDelivery ? `R${selectedDelivery.price}` : "Choose one"}</dd>
+              </dl>
+              <hr />
+              <div className="ck-total"><span>{selectedDelivery ? "Total" : "Before delivery"}</span><b className="mc-h">R{total}</b></div>
+              {appliedPromo ? (
+                <p>{appliedPromo.code} is on. <button type="button" className="mc-link" onClick={handleRemovePromo}>Remove</button></p>
               ) : (
-                <>
-                  Pay securely with Paystack
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <path d="M3 8h10M9 4l4 4-4 4" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </>
+                <form className="ck-promo" onSubmit={(e) => { e.preventDefault(); handleApplyPromo(); }}>
+                  <input className="mc-input" aria-label="Promo code" value={promoInput} autoComplete="off" onChange={(e) => { setPromoInput(e.target.value.toUpperCase()); setPromoError(""); }} placeholder="Promo code" aria-invalid={!!promoError} />
+                  <button className="mc-btn line" disabled={promoChecking || !promoInput.trim()}>{promoChecking ? "Checking…" : "Use it"}</button>
+                </form>
               )}
-            </button>
-
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px" }}>
-              <svg width="11" height="13" viewBox="0 0 12 14" fill="none">
-                <rect x="1" y="5" width="10" height="8" rx="1.5" stroke={MUTED} strokeWidth="1.2" />
-                <path d="M3.5 5V3.5a2.5 2.5 0 015 0V5" stroke={MUTED} strokeWidth="1.2" strokeLinecap="round" />
-              </svg>
-              <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "11px", color: MUTED }}>
-                Secured by Paystack · 256-bit SSL
-              </p>
+              {promoError && <p className="mc-bad">{promoError}</p>}
+              <button type="button" className="mc-btn wide" onClick={handlePay} disabled={submitting}>{payLabel}</button>
+              {errors.pay && <p className="mc-bad" role="alert">{errors.pay}</p>}
+              <p className="mc-small">You pay on Paystack’s secure page. We never see your card.</p>
+              <Barcode seed={template.id} />
             </div>
-          </Card>
-        </div>
-      </div>
+          </div>
+        </aside>
+      </main>
+      <div className="ck-bar"><span><small>{selectedDelivery ? "Total" : "Before delivery"}</small><b className="mc-h">R{total}</b></span><button type="button" className="mc-btn" onClick={handlePay} disabled={submitting}>{submitting ? "One moment…" : "Pay"}</button></div>
+      <SiteFooter />
     </div>
   );
 }

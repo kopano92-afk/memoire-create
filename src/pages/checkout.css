@@ -1,0 +1,52 @@
+.ck { background: #fff; }
+.ck main { display: grid; }
+.ck-main { padding: clamp(28px, 4vw, 60px) var(--pad) 60px; background: var(--g); color: var(--i); display: grid; gap: 52px; align-content: start; min-width: 0; }
+.ck-main section { display: grid; gap: 18px; max-width: 700px; min-width: 0; }
+.ck-main .mc-link { color: inherit; }
+.ck-gift { display: grid; gap: 22px; }
+.ck-form { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 14px; }
+.ck-form > * { min-width: 0; }
+.ck-full { grid-column: 1 / -1; }
+.ck .mc-bad { margin-top: 6px; }
+.ck-main .mc-bad { width: max-content; max-width: 100%; padding: 5px 11px; border-radius: 9px; background: #fff; }
+.ck-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ck-two .mc-opt { grid-template-columns: 24px 1fr; }
+.ck-list { display: grid; gap: 9px; }
+.ck-note { resize: vertical; }
+.ck-map { height: 460px; overflow-y: auto; border-radius: 14px; }
+.ck-side { padding: 30px var(--pad) 60px; background: var(--g); color: var(--i); min-width: 0; }
+.ck-side .mc-slipwrap { max-width: 480px; margin: 0 auto; }
+.ck .mc-slip { --i: var(--ink); --g: var(--onink); display: grid; gap: 16px; }
+.ck .mc-slip hr { margin: 0; }
+.ck-extra { display: contents; }
+.ck .mc-slip small { display: block; font-size: 14.5px; line-height: 1.35; }
+.ck-total { display: flex; justify-content: space-between; align-items: end; font-weight: 700; }
+.ck-total b { font-size: 76px; line-height: .8; }
+.ck-promo { display: flex; gap: 8px; }
+.ck-promo .mc-btn { flex: none; padding: 8px 18px; }
+.ck-bar { position: sticky; bottom: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; padding: 9px var(--pad) calc(9px + env(safe-area-inset-bottom, 0px)); background: var(--i); color: var(--g); }
+.ck-bar .mc-btn { background: var(--g); color: var(--i); min-width: 130px; }
+.ck-bar span { display: grid; line-height: 1; }
+.ck-bar b { font-size: 34px; }
+.ck-bar small { font-size: 14px; }
+@media (min-width: 1000px) {
+  .ck main { grid-template-columns: minmax(0, 1fr) minmax(400px, 40vw); background: var(--g); }
+  .ck-side { position: sticky; top: 62px; align-self: start; padding-top: 0; max-height: calc(100vh - 62px); overflow-y: auto; scrollbar-width: none; }
+  .ck-side .pc { --w: min(170px, 20vh); }
+  .ck-bar { display: none; }
+}
+
+.cf-top { display: grid; justify-items: center; text-align: center; gap: 20px; padding: 24px var(--pad) 70px; background: var(--g); color: var(--i); overflow: hidden; }
+.cf-top .pc { --w: min(250px, 50vw); margin-bottom: 14px; }
+.cf-top .mc-h1 { font-size: clamp(54px, 10vw, 148px); }
+.cf-grid { display: grid; gap: 50px; padding: clamp(44px, 6vw, 80px) var(--pad) 90px; }
+.cf-steps { display: grid; margin-top: 20px; }
+.cf-steps li { position: relative; padding: 0 0 24px 40px; }
+.cf-steps li::before { content: ""; position: absolute; left: 0; top: 2px; width: 14px; height: 14px; border: 4px solid var(--ink); border-radius: 50%; background: #fff; }
+.cf-steps li.on::before { background: var(--ink); }
+.cf-steps li:not(:last-child)::after { content: ""; position: absolute; left: 9px; top: 27px; bottom: 0; width: 4px; background: color-mix(in srgb, var(--ink) 22%, #fff); }
+.cf-steps b { display: block; }
+.cf .mc-slip { --i: var(--ink); --g: var(--onink); display: grid; gap: 16px; }
+.cf .mc-slip hr { margin: 0; }
+.cf .mc-slip small { display: block; }
+@media (min-width: 900px) { .cf-grid { grid-template-columns: 1fr minmax(360px, 460px); gap: 8vw; } }
