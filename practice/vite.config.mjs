@@ -78,7 +78,7 @@ const practice = () => ({
           if (data.op === "get") return json({ data: store.get(data.path) });
           if (data.op === "query") return json({ rows: store.query(data.path, data.steps) });
           for (const w of data.writes) {
-            if (w.op === "set") store.set(w.path, w.data, w.merge);
+            if (w.op === "set") store.set(w.path, w.data, w.merge, w.replaceFields);
             else if (w.op === "update") store.update(w.path, w.data);
             else store.remove(w.path);
           }

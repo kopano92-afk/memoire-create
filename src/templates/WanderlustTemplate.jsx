@@ -286,10 +286,10 @@ function QRSlot({ slotKey, textValues, onLinkClick, editable, style, shape = "sq
         onClick={() => editable && onLinkClick && onLinkClick(slotKey, label, raw, true)}>
         <div style={{ textAlign: "center", display:"flex", flexDirection:"column", alignItems:"center", gap:4 }}>
            <div style={{ fontFamily: "'Caveat',cursive", fontWeight: 700, fontSize: 24, color: "#b5651d" }}>))) NFC</div>
-           {isLinked && <div style={{ fontSize: 10, color: "#3a2e1e", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ Link connected</div>}
-           {isMediaPending && <div style={{ fontSize: 10, color: "#3a2e1e", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>{nfcValue.mediaType} uploaded</div>}
-           {isMediaReady && <div style={{ fontSize: 10, color: "#3a2e1e", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ NFC ready</div>}
-           {!connected && <div style={{ fontSize: 10, color: "#9c8a68", textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "'DM Sans', sans-serif" }}>Tap to add media</div>}
+           {editable && isLinked && <div style={{ fontSize: 10, color: "#3a2e1e", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ Link connected</div>}
+           {editable && isMediaPending && <div style={{ fontSize: 10, color: "#3a2e1e", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>{nfcValue.mediaType} uploaded</div>}
+           {editable && isMediaReady && <div style={{ fontSize: 10, color: "#3a2e1e", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ NFC ready</div>}
+           {editable && !connected && <div style={{ fontSize: 10, color: "#9c8a68", textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "'DM Sans', sans-serif" }}>Tap to add media</div>}
         </div>
       </div>
     );

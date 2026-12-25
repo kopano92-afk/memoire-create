@@ -2,12 +2,17 @@ import { useEffect, useRef, useState } from "react";
 import { pickFile } from "../utils/pickFile";
 import { uploadPhotoToStorage } from "./EditorComponents";
 import { NameField, MoodPicker } from "./BriefFields";
+import DesignMixer from "./DesignMixer";
+import MakerExtras from "./MakerExtras";
 import BookReveal from "./BookReveal";
 import { analysePhoto, cropPhoto, markDuplicates, warmUpFaceFinder } from "../magazine/photoAnalysis";
 import { buildMagazine, choosePhotos, collectSlots, cropFor, maxPhotos } from "../magazine/layout";
 import { DESIGN_KEY, getDesign } from "../magazine/design";
 import { EMPTY_BRIEF, getOccasion } from "../magazine/brief";
-import { pickLook, styleMagazine } from "../magazine/looks";
+import { mixLooks, pickLook, styleMagazine } from "../magazine/looks";
+import { canMix, getMixTemplate, makeMix, MAX_LIKES, mixDefaults, mixOverrides, resolveTemplate } from "../magazine/mix";
+import { hasBadLink, isScanOn, readScan, scanDesign, scanFields, scanValues, scanWords } from "../magazine/scan";
+import { loadSetups, useTemplateSetups } from "../hooks/useTemplateSetups";
 import { writeWords } from "../magazine/words";
 import "./MagazineMaker.css";
 
@@ -53,8 +58,11 @@ function PageGrid({ count, stageWidth, stageHeight, renderPage }) {
 
 // Guides a customer from a few quick questions to a finished magazine.
 // Everything up to "Use this magazine" stays on their device.
+// `Template`, `nfc`, `overrides` and the default values describe the magazine as it
+// is now; the maker works out its own when the customer mixes designs or changes
+// the scan and tap page.
 export default function MagazineMaker({
-  open, onClose, Template, category, templateName, nfc, overrides, draftId,
+  open, onClose, templateId, Template: CurrentTemplate, category, templateName, nfc: currentNfc, overrides: currentOverrides, ownOverrides, draftId,
   photos, defaultPhotos, textValues, defaultTextValues, textStyles,
   initialBrief, stageWidth, stageHeight, renderPage, onApply, onPhotoPlaced, onFinished,
   friendPhotos = [],
@@ -63,6 +71,24 @@ export default function MagazineMaker({
   const occasion = getOccasion(category);
   const [step, setStep] = useState("brief");
   const [brief, setBrief] = useState(() => ({ ...EMPTY_BRIEF, ...current.brief, ...initialBrief }));
+  const [likes, setLikes] = useState(() => {
+    const wanted = initialBrief?.likes || current.mix?.likes || [];
+    return [...new Set([Number(templateId), ...wanted.map(Number)])].filter((id) => id === Number(templateId) || canMix(id)).slice(0, MAX_LIKES);
+  });
+  const [mix, setMix] = useState(() => (likes.length < 2 ? null : current.mix?.likes.join() === likes.join() ? current.mix : makeMix(likes)));
+  const [scan, setScan] = useState(() => readScan(CurrentTemplate, current, currentNfc, textValues));
+  const [uploading, setUploading] = useState(false);
+  // Links and designs changed in the editor since the maker was last open.
+  const inEditor = JSON.stringify([readScan(CurrentTemplate, current, currentNfc, textValues), current.mix?.pages]);
+  const [synced, setSynced] = useState(inEditor);
+  if (open && synced !== inEditor && step !== "placing") {
+    setSynced(inEditor);
+    setScan(readScan(CurrentTemplate, current, currentNfc, textValues));
+    if (JSON.parse(synced)[1]?.join() !== current.mix?.pages.join()) {
+      setMix(current.mix || null);
+      setLikes(current.mix?.likes || [Number(templateId)]);
+    }
+  }
   const [library, setLibrary] = useState([]);
   const [progress, setProgress] = useState(null);
   const [unreadable, setUnreadable] = useState([]);
@@ -78,6 +104,7 @@ export default function MagazineMaker({
   const libraryRef = useRef([]);
   const previewUrls = useRef([]);
   const bodyRef = useRef(null);
+  const looksRef = useRef({ likes: "", looks: null });
 
   useEffect(() => () => {
     libraryRef.current.forEach((p) => URL.revokeObjectURL(p.thumb));
@@ -93,13 +120,40 @@ export default function MagazineMaker({
     return () => { document.body.style.overflow = before; };
   }, [open]);
 
-  // Photos the customer put in by hand are never moved or replaced.
-  const slotsNow = collectSlots(Template, nfc, current, overrides);
-  const keep = new Set(slotsNow
-    .filter((s) => photos[s.key] && photos[s.key] !== defaultPhotos[s.key] && !current.filled?.[s.key])
-    .map((s) => s.key));
-  const roomFor = slotsNow.length - keep.size;
-  const coverIsKept = slotsNow.some((s) => s.cover && keep.has(s.key));
+  // Photos the customer put in by hand are never moved or replaced, and pages they
+  // worked on stay as they are when designs are mixed.
+  const nfc = isScanOn(scan);
+  const setups = useTemplateSetups(mix ? likes : null);
+  const Template = mix ? getMixTemplate(mix) : resolveTemplate(templateId);
+  const overrides = mixOverrides(mix, ownOverrides, setups);
+  const slotsNow = collectSlots(CurrentTemplate, currentNfc, current, currentOverrides);
+  const byHand = slotsNow.filter((s) => photos[s.key] && photos[s.key] !== defaultPhotos[s.key] && !current.filled?.[s.key]);
+  const slotsNext = collectSlots(Template, nfc, current, overrides);
+  const nextKeys = new Set(slotsNext.map((s) => s.key));
+  const keep = new Set(byHand.map((s) => s.key).filter((k) => nextKeys.has(k)));
+  const roomFor = slotsNext.length - keep.size;
+  const coverIsKept = slotsNext.some((s) => s.cover && keep.has(s.key));
+
+  const ownerOf = (page) => current.mix?.pages[page] ?? Number(templateId);
+  const lockedPages = () => {
+    const pages = new Set(byHand.map((s) => s.page));
+    const links = Object.values(scanFields(CurrentTemplate));
+    [...(CurrentTemplate.PAGES || [])].forEach((els, page) => els.forEach((el) => {
+      const value = textValues[el.key];
+      if (el.type === "text" && value !== undefined && value !== el.defaultText && value !== defaultTextValues[el.key]
+        && value !== current.words?.[el.key] && !links.includes(el.key)) pages.add(page);
+    }));
+    return Object.fromEntries([...pages].map((page) => [page, ownerOf(page)]));
+  };
+  const chooseLikes = (ids) => {
+    setLikes(ids);
+    setMix(ids.length > 1 ? makeMix(ids, { locked: lockedPages() }) : null);
+  };
+  const newLook = async (previous) => {
+    if (!mix) return pickLook(brief.mood, previous);
+    if (looksRef.current.likes !== likes.join()) looksRef.current = { likes: likes.join(), looks: await mixLooks(likes.map((id) => resolveTemplate(id))) };
+    return pickLook(brief.mood, previous, looksRef.current.looks);
+  };
 
   const usable = library.filter((p) => !p.issue || allowed.includes(p.id));
   const setAside = library.filter((p) => p.issue && !allowed.includes(p.id));
@@ -147,14 +201,26 @@ export default function MagazineMaker({
   };
 
   // Turns choices into a full preview: placements, words, colours and fonts.
-  const compose = async ({ chosen, placements, layout, look, coverId, handPicked, empty }) => {
+  const compose = async ({ mix: usedMix, chosen, placements, layout, look: wantedLook, coverId, handPicked, empty }) => {
     setBusy(true);
     try {
+      const Template = usedMix ? getMixTemplate(usedMix) : resolveTemplate(templateId);
+      const look = typeof wantedLook === "function" ? await wantedLook() : wantedLook;
+      const owner = await loadSetups(usedMix ? usedMix.likes : [Number(templateId)]);
+      const overrides = mixOverrides(usedMix, ownOverrides, owner);
+      const defaults = mixDefaults(usedMix, owner[Number(templateId)], owner);
+      const newSlots = collectSlots(Template, nfc, layout, overrides);
+      const shownBefore = new Set([...(CurrentTemplate.PAGES || []), CurrentTemplate.NFC_OFF_PAGE || []].flat().map((el) => el.key).concat(Object.keys(currentOverrides)));
+
       const baseValues = { ...textValues };
       Object.entries(current.words || {}).forEach(([k, v]) => {
         if (baseValues[k] !== v) return;
         if (defaultTextValues[k] !== undefined) baseValues[k] = defaultTextValues[k]; else delete baseValues[k];
       });
+      Object.values(scanFields(CurrentTemplate)).forEach((k) => delete baseValues[k]);
+      // Pages that were not in the magazine before start with the owner's words.
+      Object.entries(defaults.textValues || {}).forEach(([k, v]) => { if (!shownBefore.has(k)) baseValues[k] = v; });
+      Object.assign(baseValues, scanValues(Template, scan));
       const baseStyles = {};
       Object.entries(textStyles).forEach(([k, v]) => {
         if (k === DESIGN_KEY) return;
@@ -162,13 +228,14 @@ export default function MagazineMaker({
         if (current.styled?.[k]) GENERATED_STYLES.forEach((s) => delete style[s]);
         baseStyles[k] = style;
       });
+      Object.entries(defaults.textStyles || {}).forEach(([k, v]) => { if (k !== DESIGN_KEY && !shownBefore.has(k)) baseStyles[k] = v; });
 
       const templateText = {};
       [...(Template.PAGES || []), Template.NFC_OFF_PAGE || []].flat().forEach((el) => {
         if (el.type === "text") templateText[el.key] = el.defaultText;
       });
-      const isUntouched = (k) => baseValues[k] === undefined || baseValues[k] === defaultTextValues[k] || baseValues[k] === templateText[k];
-      const words = Object.fromEntries(Object.entries(writeWords(Template, category, brief)).filter(([k]) => isUntouched(k)));
+      const isUntouched = (k) => baseValues[k] === undefined || baseValues[k] === defaultTextValues[k] || baseValues[k] === defaults.textValues?.[k] || baseValues[k] === templateText[k];
+      const words = Object.fromEntries(Object.entries({ ...writeWords(Template, category, brief), ...scanWords(Template, scan) }).filter(([k]) => isUntouched(k)));
       const lockedText = new Set(Object.keys(baseStyles).filter((k) => GENERATED_STYLES.some((s) => baseStyles[k][s])));
       const { colors, styles } = await styleMagazine({ Template, look, layout, textValues: baseValues, words, lockedText });
 
@@ -177,19 +244,20 @@ export default function MagazineMaker({
       const old = previewUrls.current;
       previewUrls.current = files.map(([, url]) => url);
 
-      const newSlots = collectSlots(Template, nfc, layout, overrides);
       const newKeys = new Set(newSlots.map((s) => s.key));
       const filledKeys = new Set(placements.map((p) => p.slot.key));
       const everySlot = [...slotsNow, ...collectSlots(Template, nfc, null, overrides)];
       const clearKeys = [...new Set(everySlot.map((s) => s.key))]
-        .filter((k) => !keep.has(k) && (!newKeys.has(k) || (current.filled?.[k] && !filledKeys.has(k))));
+        .filter((k) => !byHand.some((s) => s.key === k) && (!newKeys.has(k) || (current.filled?.[k] && !filledKeys.has(k))));
 
       const previewPhotos = { ...photos };
       clearKeys.forEach((k) => delete previewPhotos[k]);
+      const samples = Object.fromEntries(Object.entries(defaults.photos || {}).filter(([k]) => newKeys.has(k) && !shownBefore.has(k) && !filledKeys.has(k)));
+      Object.assign(previewPhotos, samples);
       Object.assign(previewPhotos, Object.fromEntries(files));
 
       const design = {
-        boxes: layout.boxes, splits: layout.splits, flips: layout.flips, colors, words, brief,
+        boxes: layout.boxes, splits: layout.splits, flips: layout.flips, colors, words, brief, scan: scanDesign(scan), ...(usedMix ? { mix: usedMix } : {}),
         styled: Object.fromEntries(Object.keys(styles).map((k) => [k, true])),
         filled: Object.fromEntries([...filledKeys].map((k) => [k, true])),
       };
@@ -197,7 +265,7 @@ export default function MagazineMaker({
       Object.entries(styles).forEach(([k, s]) => { nextStyles[k] = { ...nextStyles[k], ...s }; });
 
       setDraft({
-        chosen, placements, layout, look, coverId, handPicked, empty, clearKeys,
+        mix: usedMix, chosen, placements, layout, look, coverId, handPicked, empty, clearKeys, samples,
         photos: previewPhotos, textValues: { ...baseValues, ...words }, textStyles: nextStyles,
       });
       setStep("preview");
@@ -211,9 +279,9 @@ export default function MagazineMaker({
   };
 
   const arrange = (options) => {
-    const { chosen, look, coverId = null, handPicked = false, layout = null, remix = false, chaos = 0 } = options;
-    const built = buildMagazine({ Template, nfc, overrides, photos: chosen, keep, current, coverId, layout, remix, chaos });
-    return compose({ chosen, look, coverId, handPicked, layout: built.layout, placements: built.placements, empty: built.empty });
+    const { mix: usedMix = mix, chosen, look, coverId = null, handPicked = false, layout = null, remix = false, chaos = 0 } = options;
+    const built = buildMagazine({ Template: usedMix ? getMixTemplate(usedMix) : Template, nfc, overrides: usedMix === mix ? overrides : mixOverrides(usedMix, ownOverrides, setups), photos: chosen, keep, current, coverId, layout, remix, chaos });
+    return compose({ mix: usedMix, chosen, look, coverId, handPicked, layout: built.layout, placements: built.placements, empty: built.empty });
   };
 
   const freshSet = (chaos) => {
@@ -222,19 +290,27 @@ export default function MagazineMaker({
     return choosePhotos(usable, want, chaos);
   };
 
-  const randomise = () => arrange({ chosen: freshSet(SHUFFLE), look: pickLook(brief.mood), chaos: 0.2 });
+  const randomise = () => arrange({ chosen: freshSet(SHUFFLE), look: () => newLook(), chaos: 0.2 });
   const useMine = () => {
     const chosen = picked.map((id) => library.find((p) => p.id === id)).filter(Boolean);
-    return arrange({ chosen, look: pickLook(brief.mood), coverId: coverIsKept ? null : picked[0], handPicked: true });
+    return arrange({ chosen, look: () => newLook(), coverId: coverIsKept ? null : picked[0], handPicked: true });
   };
 
   const shufflePhotos = () => arrange({ ...draft, chosen: draft.handPicked ? draft.chosen : freshSet(SHUFFLE), chaos: SHUFFLE });
   const shuffleLayout = () => arrange({ ...draft, layout: null, remix: true, chaos: 0.1 });
-  const shuffleLook = () => compose({ ...draft, look: pickLook(brief.mood, draft.look) });
+  const shuffleLook = () => compose({ ...draft, look: () => newLook(draft.look) });
   const originalLook = () => compose({ ...draft, look: null });
+  const redeal = () => {
+    if (!mix) return null;
+    const next = makeMix(likes, { locked: lockedPages(), previous: mix });
+    setMix(next);
+    return next;
+  };
+  const shufflePages = () => arrange({ ...draft, mix: redeal(), layout: null, chaos: 0.1 });
   const surprise = () => arrange({
+    mix: redeal(),
     chosen: draft.handPicked ? draft.chosen : freshSet(SHUFFLE), coverId: draft.coverId, handPicked: draft.handPicked,
-    look: pickLook(brief.mood, draft.look), remix: true, chaos: SHUFFLE,
+    look: () => newLook(draft.look), remix: true, chaos: SHUFFLE,
   });
   const changeCover = () => {
     const cover = draft.placements.find((p) => p.slot.cover);
@@ -277,7 +353,7 @@ export default function MagazineMaker({
   };
 
   const applyMagazine = () => {
-    onApply({ textValues: draft.textValues, textStyles: draft.textStyles, clearKeys: draft.clearKeys });
+    onApply({ textValues: draft.textValues, textStyles: draft.textStyles, clearKeys: draft.clearKeys, samples: draft.samples, nfc });
     return upload(draft.placements);
   };
 
@@ -340,7 +416,12 @@ export default function MagazineMaker({
                   onChange={(e) => setAnswer(q.id, q.number ? e.target.value.replace(/\D/g, "") : e.target.value)} />
               </div>
             ))}
+            {canMix(Number(templateId)) && <DesignMixer baseId={Number(templateId)} category={category} value={likes} onChange={chooseLikes} />}
           </div>
+        )}
+
+        {step === "extras" && (
+          <div className="mm-narrow"><MakerExtras value={scan} onChange={setScan} draftId={draftId} onBusy={setUploading} /></div>
         )}
 
         {step === "photos" && (
@@ -410,18 +491,19 @@ export default function MagazineMaker({
 
         {step === "preview" && draft && (
           <div className="mm-wide">
-            <h2>Here is your magazine</h2>
+            <h2>{mix ? "Your own design" : "Here is your magazine"}</h2>
             <p className="mm-lead">
-              Shuffle anything until you love it. You can still edit every photo and word afterwards.
+              {mix && `Made from the ${likes.length} designs you liked. `}Shuffle anything until you love it. You can still edit every photo and word afterwards.
               {draft.empty > 0 && ` ${plural(draft.empty, "spot")} still ${draft.empty === 1 ? "needs" : "need"} a photo.`}
             </p>
             <div className="mm-shuffles" role="group" aria-label="Shuffle">
               <button type="button" className="mm-secondary strong" disabled={busy} onClick={surprise}>Surprise me</button>
               <button type="button" className="mm-secondary" disabled={busy} onClick={shufflePhotos}>Photos</button>
               <button type="button" className="mm-secondary" disabled={busy} onClick={shuffleLayout}>Layout</button>
+              {mix && <button type="button" className="mm-secondary" disabled={busy} onClick={shufflePages}>Mix of designs</button>}
               <button type="button" className="mm-secondary" disabled={busy} onClick={shuffleLook}>Colours & fonts</button>
               <button type="button" className="mm-secondary" disabled={busy || coverIsKept || library.length < 2} onClick={changeCover}>Cover</button>
-              {draft.look && <button type="button" className="mm-link" disabled={busy} onClick={originalLook}>Use the template&apos;s own colours</button>}
+              {draft.look && <button type="button" className="mm-link" disabled={busy} onClick={originalLook}>{mix ? "Use each design's own colours" : "Use the template's own colours"}</button>}
             </div>
             <div className={busy ? "mm-busy" : ""}>
               <PageGrid count={pageCount} stageWidth={stageWidth} stageHeight={stageHeight} renderPage={previewPage} />
@@ -452,12 +534,18 @@ export default function MagazineMaker({
 
       {step === "brief" && (
         <div className="mm-foot">
-          <button type="button" className="mm-primary" onClick={() => { warmUpFaceFinder(); setStep("photos"); }}>Next: photos</button>
+          <button type="button" className="mm-primary" onClick={() => { warmUpFaceFinder(); setStep("extras"); }}>Next</button>
+        </div>
+      )}
+      {step === "extras" && (
+        <div className="mm-foot">
+          <button type="button" className="mm-link" disabled={uploading} onClick={() => setStep("brief")}>Back</button>
+          <button type="button" className="mm-primary" disabled={uploading || scan.on === null || hasBadLink(scan)} onClick={() => setStep("photos")}>Next: photos</button>
         </div>
       )}
       {step === "photos" && (
         <div className="mm-foot">
-          <button type="button" className="mm-link" onClick={() => setStep("brief")}>Back</button>
+          <button type="button" className="mm-link" onClick={() => setStep("extras")}>Back</button>
           {picked.length > 0 ? (
             <button type="button" className="mm-primary" disabled={busy || !!progress} onClick={useMine}>
               {busy ? "Designing…" : `Use my ${plural(picked.length, "photo")}`}

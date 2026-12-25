@@ -1,11 +1,10 @@
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { getTemplateComponent, usesNewContract } from "../templates";
+import { usesNewContract } from "../templates";
 import { autoFitImage, uploadPhotoToStorage, deletePhotoFromStorage } from "../components/EditorComponents";
 import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
 import { db, auth } from "../firebase/config";
-import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
-import { storage } from "../firebase/config"; 
+import { TEMPLATES } from "../data/templates";
 import { DraggablePhotoSlot, DraggableText, PhotoSlotContext } from "../components/DraggableElements";
 import ShapeQR from "../components/ShapeQR";
 import { A4Stage, getCanvasSize, A4_W, A4_H } from "../components/A4Stage";
@@ -18,24 +17,11 @@ import { DESIGN_KEY, MagazineDesignProvider, getDesign } from "../magazine/desig
 import { fitFontSize } from "../utils/fitText";
 import FriendsPanel from "../components/FriendsPanel";
 import useFriends from "../hooks/useFriends";
-
-// ── NFC value helpers ────────────────────────────────────────────────
-const MAX_NFC_FILE_MB = 300; 
-
-function parseNfcValue(raw) {
-  if (!raw) return null;
-  try {
-    const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed === "object") return parsed;
-  } catch {
-    // legacy / plain URL string
-  }
-  return { type: "link", url: raw };
-}
-
-function stringifyNfcValue(obj) {
-  return JSON.stringify(obj);
-}
+import ScanDialog from "../components/ScanDialog";
+import { useTemplateSetups } from "../hooks/useTemplateSetups";
+import { mixDefaults, mixName, mixOverrides, resolveTemplate } from "../magazine/mix";
+import { MAX_NFC_FILE_MB, uploadNfcMedia } from "../magazine/nfcUpload";
+import { describeScan, isScanOn, parseNfcValue, readScan, scanDesign, scanFields, scanValues, showsScanPage, stringifyNfcValue, wantsTag } from "../magazine/scan";
 
 const css = `
   @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Caveat:wght@400;500;600;700&display=swap');
@@ -215,11 +201,10 @@ export default function PersonalisationPage() {
   const location = useLocation();
 
   const templateId = location.state?.templateId || 32;
-  const TEMPLATE = ALL_TEMPLATES.find((t) => t.id === Number(templateId)) || ALL_TEMPLATES[0];
+  const TEMPLATE = [...ALL_TEMPLATES, ...TEMPLATES].find((t) => t.id === Number(templateId)) || ALL_TEMPLATES[0];
   const PAGE_COUNT = location.state?.pageCount || 16;
   const BASE_PRICE = location.state?.price || 399;
 
-  const TemplateRenderer = getTemplateComponent(templateId);
   const isNewContract = usesNewContract(templateId);
 
   const { width: stageWidth, height: stageHeight } = getCanvasSize(templateId);
@@ -249,11 +234,11 @@ export default function PersonalisationPage() {
   const [draftLoaded, setDraftLoaded] = useState(!isNewContract);
   const [autosaveStatus, setAutosaveStatus] = useState("idle");
   const saveTimerRef = useRef(null);
-  const [elementsOverrides, setElementsOverrides] = useState({});
+  const [ownOverrides, setElementsOverrides] = useState({});
 
   // ── 🆕 NEW SEPARATE STATES TO TRACK DEFAULTS FOR PROGRESS CALCULATION ──
-  const [defaultPhotos, setDefaultPhotos] = useState({});
-  const [defaultTextValues, setDefaultTextValues] = useState({});
+  const [ownPhotos, setDefaultPhotos] = useState({});
+  const [ownTextValues, setDefaultTextValues] = useState({});
 
   const [photos, setPhotos] = useState({});
   const [textValues, setTextValues] = useState({});
@@ -266,13 +251,23 @@ export default function PersonalisationPage() {
 
   const [bgOpacity, setBgOpacity] = useState(0.15);
   // ── MAGAZINE MAKER & 3D REVEAL ──
-  const canUseMaker = !!TemplateRenderer.PAGES;
   const design = useMemo(() => getDesign(textStyles), [textStyles]);
+  const TemplateRenderer = resolveTemplate(templateId, design);
+  const canUseMaker = !!TemplateRenderer.PAGES;
+  // A design mixed from several templates brings along what the owner set up for each.
+  const setups = useTemplateSetups(design.mix?.likes);
+  const elementsOverrides = useMemo(() => mixOverrides(design.mix, ownOverrides, setups), [design.mix, ownOverrides, setups]);
+  const { photos: defaultPhotos, textValues: defaultTextValues } = useMemo(
+    () => mixDefaults(design.mix, { photos: ownPhotos, textValues: ownTextValues }, setups),
+    [design.mix, ownPhotos, ownTextValues, setups]
+  );
+  const designName = design.mix ? mixName(design.mix, TEMPLATES) : TEMPLATE.name;
   const [makerOpen, setMakerOpen] = useState(!!location.state?.brief && canUseMaker);
   const [reveal, setReveal] = useState(null); // null | "preview" | "checkout"
   const [linkEditor, setLinkEditor] = useState(null);
 
   const [nfc, setNfc] = useState(true);
+  const [scanOpen, setScanOpen] = useState(false);
   
   // ── INDEPENDENT FRONT & BACK BARCODE TOGGLES ──
   const [barcodeFront, setBarcodeFront] = useState(false);
@@ -368,6 +363,20 @@ export default function PersonalisationPage() {
     setFlaggedPhotos([]);
   };
 
+  // Each field is replaced as a whole. A plain merge would bring back photos that
+  // were taken out and layout changes that were shuffled away.
+  const saveDraft = (changes) => {
+    const data = {
+      userId: auth.currentUser?.uid || null,
+      templateId,
+      templateName: designName,
+      textStyles, newPage, nfc, barcodeFront, barcodeBack, barcodeColor,
+      updatedAt: serverTimestamp(),
+      ...changes,
+    };
+    return setDoc(doc(db, "drafts", draftId), data, { mergeFields: Object.keys(data) });
+  };
+
   const forceSaveDraft = async () => {
     if (!isNewContract) return;
     setAutosaveStatus("saving");
@@ -375,25 +384,7 @@ export default function PersonalisationPage() {
       const expireDate = new Date();
       expireDate.setDate(expireDate.getDate() + 7);
 
-      await setDoc(
-        doc(db, "drafts", draftId),
-        { 
-          userId: auth.currentUser?.uid || null, 
-          templateId, 
-          templateName: TEMPLATE.name,
-          photos, 
-          textValues, 
-          textStyles, 
-          newPage, 
-          nfc, 
-          barcodeFront, 
-          barcodeBack, 
-          barcodeColor, 
-          updatedAt: serverTimestamp(),
-          expiresAt: expireDate 
-        },
-        { merge: true }
-      );
+      await saveDraft({ photos, textValues, expiresAt: expireDate });
       setAutosaveStatus("saved");
       setTimeout(() => setAutosaveStatus("idle"), 2000);
       return true;
@@ -417,6 +408,12 @@ export default function PersonalisationPage() {
     const empty = getEmptySlotCount();
     if (empty > 0) {
       const proceed = window.confirm(`You still have some empty photo or text slots — continue to checkout anyway?`);
+      if (!proceed) return;
+    }
+    const { missing } = canUseMaker ? describeScan(TemplateRenderer, design, nfc, textValues) : { missing: [] };
+    if (missing.length > 0) {
+      const names = missing.join(" and ").replace(/^./, (c) => c.toUpperCase());
+      const proceed = window.confirm(`${names} ${missing.length > 1 ? "have" : "has"} no link yet, so nothing will open when it is used. Continue to checkout anyway?`);
       if (!proceed) return;
     }
 
@@ -467,7 +464,11 @@ export default function PersonalisationPage() {
   };
 
   const goToCheckout = () =>
-    navigate("/checkout", { state: { templateId: TEMPLATE.id, pageCount: displayPageCount, price: total, nfc, barcodeFront, barcodeBack, barcodeColor } });
+    navigate("/checkout", { state: {
+      templateId: TEMPLATE.id, pageCount: displayPageCount, price: total, nfc: wantsTag(design, nfc), barcodeFront, barcodeBack, barcodeColor,
+      designName: design.mix ? designName : null,
+      extras: canUseMaker ? describeScan(TemplateRenderer, design, nfc, textValues).extras : [],
+    } });
 
   // A photo placed by hand belongs to the customer, so the maker leaves it alone.
   const claimSlot = (slotKey) =>
@@ -478,13 +479,23 @@ export default function PersonalisationPage() {
       return { ...prev, [DESIGN_KEY]: { ...prev[DESIGN_KEY], filled } };
     });
 
-  const handleMakerApply = ({ textValues: nextValues, textStyles: nextStyles, clearKeys }) => {
+  const handleScanSave = (choice) => {
+    const fields = Object.values(scanFields(TemplateRenderer));
+    const values = scanValues(TemplateRenderer, choice);
+    setTextValues((prev) => ({ ...Object.fromEntries(Object.entries(prev).filter(([k]) => !fields.includes(k))), ...values }));
+    setTextStyles((prev) => ({ ...prev, [DESIGN_KEY]: { ...prev[DESIGN_KEY], scan: scanDesign(choice) } }));
+    setNfc(isScanOn(choice));
+    setScanOpen(false);
+  };
+
+  const handleMakerApply = ({ textValues: nextValues, textStyles: nextStyles, clearKeys, samples, nfc: nextNfc }) => {
+    setNfc(nextNfc);
     setTextValues(nextValues);
     setTextStyles(nextStyles);
     setPhotos((prev) => {
       const next = { ...prev };
       clearKeys.forEach((k) => delete next[k]);
-      return next;
+      return { ...next, ...samples };
     });
     clearKeys.filter((k) => photos[k] && photos[k] !== defaultPhotos[k])
       .forEach((k) => deletePhotoFromStorage(draftId, k).catch(() => {}));
@@ -655,64 +666,17 @@ export default function PersonalisationPage() {
     return () => clearTimeout(timer);
   }, [placed]);
 
-  const NFC_ALLOWED_VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm", "video/x-m4v"];
-  const NFC_ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp", "image/heic", "image/heif"];
-
-  const handleNfcFileUpload = (file) => {
+  const handleNfcFileUpload = async (file) => {
     if (!file || !linkEditor) return;
-    
-    const uid = auth.currentUser?.uid;
-    if (!uid) {
-      setLinkEditor((prev) => (prev ? { ...prev, error: "Please sign in to upload media." } : prev));
-      return;
+    const patch = (changes) => setLinkEditor((prev) => (prev ? { ...prev, ...changes } : prev));
+    patch({ uploading: true, uploadProgress: 0, error: "" });
+    try {
+      const value = await uploadNfcMedia({ file, draftId, key: linkEditor.key, onProgress: (uploadProgress) => patch({ uploadProgress }) });
+      handleTextChange(linkEditor.key, value);
+      patch({ uploading: false, uploadProgress: 100, existingMedia: JSON.parse(value) });
+    } catch (err) {
+      patch({ uploading: false, error: err.message });
     }
-
-    const isVideo = NFC_ALLOWED_VIDEO_TYPES.includes(file.type);
-    const isImage = NFC_ALLOWED_IMAGE_TYPES.includes(file.type);
-    if (!isVideo && !isImage) {
-      setLinkEditor((prev) => (prev
-        ? { ...prev, error: "That file type isn't supported. Please use MP4, MOV, or WEBM for video, or JPG, PNG, GIF, WEBP, or HEIC for photos." }
-        : prev));
-      return;
-    }
-    const sizeMB = file.size / (1024 * 1024);
-    if (sizeMB > MAX_NFC_FILE_MB) {
-      setLinkEditor((prev) => (prev ? { ...prev, error: `That file is ${sizeMB.toFixed(0)}MB — max is ${MAX_NFC_FILE_MB}MB.` } : prev));
-      return;
-    }
-
-    const cleanFileName = file.name.replace(/[^a-zA-Z0-9.]/g, "_");
-    const path = `nfc-uploads/${uid}/${draftId}-${linkEditor.key}-${Date.now()}-${cleanFileName}`;
-    
-    const storageRef = ref(storage, path);
-    const task = uploadBytesResumable(storageRef, file);
-
-    setLinkEditor((prev) => (prev ? { ...prev, uploading: true, uploadProgress: 0, error: "" } : prev));
-
-    task.on(
-      "state_changed",
-      (snap) => {
-        const pct = Math.round((snap.bytesTransferred / snap.totalBytes) * 100);
-        setLinkEditor((prev) => (prev ? { ...prev, uploadProgress: pct } : prev));
-      },
-      (err) => {
-        console.error("NFC media upload failed:", err);
-        setLinkEditor((prev) => (prev ? { ...prev, uploading: false, error: "Upload failed — please try again." } : prev));
-      },
-      async () => {
-        const downloadUrl = await getDownloadURL(task.snapshot.ref);
-        const value = stringifyNfcValue({
-          type: "media",
-          mediaType: isVideo ? "video" : "image",
-          mediaUrl: downloadUrl,
-          mediaPath: path,
-          status: "pending_review",
-          uploadedAt: Date.now(),
-        });
-        handleTextChange(linkEditor.key, value);
-        setLinkEditor((prev) => (prev ? { ...prev, uploading: false, uploadProgress: 100, existingMedia: JSON.parse(value) } : prev));
-      }
-    );
   };
 
   useEffect(() => {
@@ -784,18 +748,7 @@ export default function PersonalisationPage() {
       try {
         const expireDate = new Date();
         expireDate.setDate(expireDate.getDate() + 7);
-        await setDoc(
-          doc(db, "drafts", draftId),
-          { 
-            userId: auth.currentUser?.uid || null, 
-            templateId, 
-            templateName: TEMPLATE.name,
-            photos, textValues, textStyles, newPage, nfc, barcodeFront, barcodeBack, barcodeColor, 
-            updatedAt: serverTimestamp(),
-            expiresAt: expireDate
-          },
-          { merge: true }
-        );
+        await saveDraft({ photos, textValues, expiresAt: expireDate });
         setAutosaveStatus("saved");
         setTimeout(() => setAutosaveStatus("idle"), 2000);
       } catch (err) {
@@ -974,7 +927,7 @@ export default function PersonalisationPage() {
         .filter(([, el]) => el.page === pageIndex)
         .map(([id, el]) => {
           if (el.type === "qr") {
-            if (!nfc) return null;
+            if (!showsScanPage(design, nfc)) return null;
             const isCircle = el.shape === "circle";
             return (
               <div
@@ -1043,16 +996,19 @@ export default function PersonalisationPage() {
   );
 
   // One finished page at full size, for the maker's preview and the 3D reveal.
-  const renderFinishedPage = (pageIndex, view = { photos, textValues, textStyles }) => (
+  const renderFinishedPage = (pageIndex, view = { photos, textValues, textStyles }) => {
+    const Page = resolveTemplate(templateId, getDesign(view.textStyles));
+    return (
     <MagazineDesignProvider value={getDesign(view.textStyles)}>
-      <TemplateRenderer
+      <Page
         photos={view.photos} textValues={view.textValues} textStyles={view.textStyles} editable={false} printMode={true}
-        initialPage={pageIndex} onPageChange={() => {}} bgOpacityOverride={bgOpacity} showNfcPage={nfc}
+        initialPage={pageIndex} onPageChange={() => {}} bgOpacityOverride={bgOpacity} showNfcPage={showsScanPage(getDesign(view.textStyles), nfc)}
       />
       {renderOverridesOverlay(pageIndex, view, false)}
       {renderCoverExtras(pageIndex)}
     </MagazineDesignProvider>
-  );
+    );
+  };
 
   const NavBar = () => (
     <nav className="nav">
@@ -1084,7 +1040,7 @@ export default function PersonalisationPage() {
         >
           ← Back
         </button>
-        <span className="top-bar-template" style={{ marginLeft: 16 }}>{TEMPLATE.name}</span>
+        <span className="top-bar-template" style={{ marginLeft: 16 }}>{designName}</span>
         <span className="top-bar-pages">{displayPageCount} pages · {TEMPLATE.category}</span>
         <div className="top-bar-progress">
           <div className="progress-bar"><div className="progress-fill" style={{ width: `${progress}%` }} /></div>
@@ -1139,7 +1095,7 @@ export default function PersonalisationPage() {
             📱 NFC Page
           </span>
           <button 
-            onClick={() => setNfc(!nfc)}
+            onClick={() => (canUseMaker ? setScanOpen(true) : setNfc(!nfc))}
             style={{ 
               width: 38, height: 22, borderRadius: 11, 
               background: nfc ? "#c9a96e" : "#d6cfc7", 
@@ -1318,7 +1274,7 @@ export default function PersonalisationPage() {
                       photoUploadStatus={photoUploadStatus}
                       photoTray={photoTray}
                       onPhotoFromTray={handlePhotoFromTray}
-                      showNfcPage={nfc}
+                      showNfcPage={showsScanPage(design, nfc)}
                       onLinkClick={(key, title, currentUrl, isNfc) => {
                         const parsed = isNfc ? parseNfcValue(currentUrl) : null;
                         setLinkEditor({
@@ -1397,8 +1353,8 @@ export default function PersonalisationPage() {
           <MagazineMaker
             friendPhotos={friendPhotos}
             open={makerOpen} onClose={() => setMakerOpen(false)}
-            Template={TemplateRenderer} category={TEMPLATE.category} templateName={TEMPLATE.name}
-            nfc={nfc} overrides={elementsOverrides} draftId={draftId}
+            templateId={templateId} Template={TemplateRenderer} category={TEMPLATE.category} templateName={designName}
+            nfc={showsScanPage(design, nfc)} overrides={elementsOverrides} ownOverrides={ownOverrides} draftId={draftId}
             photos={photos} defaultPhotos={defaultPhotos} textValues={textValues} defaultTextValues={defaultTextValues} textStyles={textStyles}
             initialBrief={location.state?.brief} stageWidth={stageWidth} stageHeight={stageHeight}
             renderPage={renderFinishedPage}
@@ -1410,7 +1366,7 @@ export default function PersonalisationPage() {
 
         {reveal && (
           <BookReveal
-            title={TEMPLATE.name} pageCount={displayPageCount} stageWidth={stageWidth} stageHeight={stageHeight}
+            title={designName} pageCount={displayPageCount} stageWidth={stageWidth} stageHeight={stageHeight}
             renderPage={renderFinishedPage} onClose={() => setReveal(null)}
             primaryLabel={reveal === "checkout" ? "Love it, continue to payment" : "Looks good, go to checkout"}
             onPrimary={reveal === "checkout" ? goToCheckout : () => { setReveal(null); handleCheckoutClick(); }}
@@ -1445,6 +1401,10 @@ export default function PersonalisationPage() {
               </>
             )}
           </div>
+        )}
+
+        {scanOpen && (
+          <ScanDialog initial={readScan(TemplateRenderer, design, nfc, textValues)} draftId={draftId} onSave={handleScanSave} onClose={() => setScanOpen(false)} />
         )}
 
         {linkEditor && (

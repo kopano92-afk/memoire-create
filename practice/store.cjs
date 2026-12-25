@@ -48,8 +48,9 @@ function mergeInto(target, changes) {
 const store = {
   newId,
   get: (p) => docs[p] ?? null,
-  set(p, data, merge) {
-    docs[p] = merge && docs[p] ? mergeInto(docs[p], data) : resolve(data);
+  set(p, data, merge, replaceFields) {
+    if (replaceFields) docs[p] = { ...docs[p], ...resolve(data) };
+    else docs[p] = merge && docs[p] ? mergeInto(docs[p], data) : resolve(data);
     save();
   },
   update(p, data) {
