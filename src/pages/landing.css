@@ -21,8 +21,9 @@
   .lf-bar { max-width: 640px; margin-top: 22px; }
 }
 @media (max-width: 899px) {
-  .lf video { top: -5%; height: 105%; object-position: 50% 0; }
-  .lf::before { content: ""; position: absolute; z-index: 1; inset: 54% 0 0; background: linear-gradient(transparent, var(--g) 24%); }
+  .lf video { top: -10%; height: 100%; object-position: 50% 0; }
+  .lf-in > div:first-child { position: relative; }
+  .lf-in > div:first-child::before { content: ""; position: absolute; z-index: -1; inset: -64px -100vw -100vh; background: linear-gradient(transparent, var(--g) 66px); }
   .lf-in { gap: 14px; }
   .lf-do .mc-chips { flex-wrap: nowrap; gap: 8px; }
   .mc .lf-do .mc-btn { flex: auto; padding: 8px 12px; white-space: nowrap; }
@@ -160,4 +161,9 @@
   .lp-pin .lp-big { font-size: min(8.6vw, 5svh); padding-top: 10px; }
   .lp-ctl { gap: 8px; }
   .lp-ctl > p { display: none; }
+}
+@media (max-width: 899px) and (max-height: 700px) {
+  .lf .mc-eyebrow { display: none; }
+  .lf video { top: -15%; }
+  .lf-do .mc-lead { font-size: 14.5px; }
 }
