@@ -16,6 +16,7 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const admin = require("firebase-admin");
 const crypto = require("crypto");
+const { cleanText, hasLink } = require("./safety");
 
 const INVITES = "magazineInvites";
 const OPEN_DAYS = 30;
@@ -40,15 +41,9 @@ const invites = () => admin.firestore().collection(INVITES);
 const inFuture = (days) => admin.firestore.Timestamp.fromMillis(Date.now() + days * DAY_MS);
 const increment = (n) => admin.firestore.FieldValue.increment(n);
 
-function cleanText(value, max) {
-  if (typeof value !== "string") return "";
-  return value
-    // Drop control and direction-changing characters, keep line breaks.
-    // eslint-disable-next-line no-control-regex
-    .replace(/[\u0000-\u0009\u000B-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g, "")
-    .trim()
-    .slice(0, max)
-    .trim();
+// Names and messages are shown to other people, so they can't carry web addresses.
+function refuseLinks(...texts) {
+  if (texts.some(hasLink)) throw new HttpsError("invalid-argument", "Please leave out web links. They can't be printed.");
 }
 
 function isOpen(invite) {
@@ -112,6 +107,7 @@ exports.saveFriendInvite = onCall({ maxInstances: 10 }, async (request) => {
     if (request.data[key] === undefined) continue;
     changes[key] = cleanText(request.data[key], max).replace(/\s+/g, " ");
     if (!changes[key]) throw new HttpsError("invalid-argument", "Please fill in both names.");
+    refuseLinks(changes[key]);
   }
 
   let ref = existing?.ref;
@@ -245,6 +241,7 @@ exports.addFriendContribution = onCall(
     if (typeof id !== "string" || !ID_RE.test(id)) throw new HttpsError("invalid-argument", "Invalid item.");
     const name = cleanText(request.data.name, MAX_NAME).replace(/\s+/g, " ");
     if (!name) throw new HttpsError("invalid-argument", "Please add your name.");
+    refuseLinks(name);
 
     const ref = snap.ref.collection("contributions").doc(id);
     if ((await ref.get()).exists) return { saved: true };
@@ -260,6 +257,7 @@ exports.addFriendContribution = onCall(
     if (kind === "message") {
       entry.text = cleanText(request.data.text, MAX_MESSAGE);
       if (!entry.text) throw new HttpsError("invalid-argument", "Please write a message.");
+      refuseLinks(entry.text);
     } else if (kind === "photo") {
       const { image } = request.data;
       if (typeof image !== "string" || image.length > Math.ceil(MAX_PHOTO_BYTES / 3) * 4) {

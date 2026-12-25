@@ -41,13 +41,14 @@ service firebase.storage {
 
     // NFC uploads — allow public read so any phone tapping the tag can play the video
     match /nfc-uploads/{userId}/{fileName} {
-      allow read: if true; 
-      allow write: if request.auth != null
+      // "get" opens one known file. Nobody can list what a customer uploaded.
+      allow get: if true;
+      // The types the website offers (src/magazine/nfcUpload.js). No SVG, web
+      // pages or programs, so our storage can't be used to spread them.
+      allow create, update: if request.auth != null
         && request.auth.uid == userId
         && request.resource.size < 300 * 1024 * 1024
-        && (request.resource.contentType.matches('image/.*')
-            || request.resource.contentType.matches('video/.*')
-            || request.resource.contentType.matches('application/octet-stream'));
+        && request.resource.contentType.matches('image/(jpeg|png|gif|webp|heic|heif)|video/(mp4|quicktime|webm|x-m4v)');
       allow delete: if request.auth != null && request.auth.uid == userId;
     }
 

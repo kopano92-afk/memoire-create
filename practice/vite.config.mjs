@@ -33,6 +33,15 @@ function behindTheScenes() {
 <h2>Emails that would have been sent</h2>${list(emails.map((m) => `<li><details><summary>${escape(m.subject)} (to ${escape(m.to)})</summary><iframe sandbox srcdoc="${escape(m.html)}"></iframe></details></li>`))}`;
 }
 
+// The live site does this by itself when a message is saved.
+function answerChat(functions, uid) {
+  const path = `chats/${uid}/messages`;
+  const [last] = store.query(path, [{ kind: "orderBy", field: "createdAt", dir: "desc" }, { kind: "limit", n: 1 }]);
+  const messageId = last.path.split("/").at(-1);
+  functions.supportAiResponder.created({ id: messageId, data: { data: () => last.data }, params: { customerUid: uid, messageId } })
+    .catch((err) => console.error("Support answer failed:", err));
+}
+
 const practice = () => ({
   name: "practice-copy",
   transformIndexHtml: {
@@ -88,7 +97,9 @@ const practice = () => ({
           const fn = functions[data.name]?.call;
           if (!fn) return json({ code: "not-found", message: "Not available in the practice copy." }, 404);
           const auth = data.uid ? { uid: data.uid, token: { email: "you@practice.local" } } : null;
-          return json({ data: await fn({ data: data.data || {}, auth }) });
+          const result = await fn({ data: data.data || {}, auth });
+          if (data.name === "sendChatMessage" && !data.data?.isAdmin) answerChat(functions, data.uid);
+          return json({ data: result });
         }
         return next();
       } catch (err) {

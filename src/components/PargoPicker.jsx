@@ -9,7 +9,7 @@ export default function PargoPicker({ address, onSelect }) {
   useEffect(() => {
     function handleMessage(event) {
       // 1. Block everything that isn't from Pargo
-      if (!event.origin.includes("pargo.co.za")) return;
+      if (!/^https:\/\/([a-z0-9-]+\.)*pargo\.co\.za$/.test(event.origin)) return;
 
       if (!event.data || !event.data.pargoPointCode) return;
 
