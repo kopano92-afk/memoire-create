@@ -29,7 +29,8 @@
 .pc-bow::after { left: 0; transform: rotateX(-50deg) rotate(-20deg) scaleX(-1); }
 .pc.open.gift .pc-mag::after { content: ""; position: absolute; inset: 0 44%; background: var(--g); box-shadow: 0 0 0 0 #000; transform: translateZ(2px); }
 .pc.pack .pc-box { animation: pc-hop 1s 3.1s cubic-bezier(.3, 0, .3, 1); }
-.pc.pack .pc-mag { animation: pc-drop 1.5s .3s cubic-bezier(.4, 0, .5, 1) backwards; }
+.pc.pack .pc-mag { animation: pc-drop 1.5s .3s cubic-bezier(.4, 0, .5, 1) backwards, pc-gone 0s 2.85s forwards; }
+@keyframes pc-gone { to { visibility: hidden; } }
 @keyframes pc-drop { from { transform: translateZ(calc(var(--w) * 2.6)) rotateX(-40deg) rotateZ(-190deg); opacity: 0; } 25% { opacity: 1; } 78% { transform: translateZ(8px); } 88% { transform: translateZ(18px); } to { transform: translateZ(8px); } }
 .pc.pack .pc-lid { transform: translateZ(var(--d)); animation: pc-close 1s 1.9s cubic-bezier(.5, 0, .2, 1) backwards; }
 @keyframes pc-close { from { transform: translateZ(var(--d)) rotateX(-118deg); } }
