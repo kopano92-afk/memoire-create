@@ -12,6 +12,7 @@
 .lp-desk.play .lp-phone video { opacity: 1; }
 .lp-desk.play .lp-phone b { opacity: 0; }
 @media (min-width: 900px) { .lp-desk { height: 640px; max-width: 620px; justify-self: end; } }
+.lp-desk .mag .cv { box-shadow: 0 24px 50px #1a171447; }
 .lp-desk .mag img { display: block; width: 100%; height: 100%; object-fit: cover; box-shadow: 0 24px 50px #1a171447; }
 
 /* The chosen magazine, playing on the phone like a film. */

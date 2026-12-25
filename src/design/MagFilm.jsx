@@ -20,15 +20,15 @@ export default function MagFilm({ template, playing }) {
     return () => clearInterval(turn);
   }, [playing, count]);
 
-  const cover = coverOf(template);
+  const cover = template.baseId ? null : coverOf(template);
   const shown = [at - 1, at, at + 1].filter((n) => n >= 0);
   return (
     <span className="mf" style={{ "--stay": `${STAY}ms` }} aria-hidden="true">
-      <img className="mf-back" src={cover} alt="" />
+      {cover && <img className="mf-back" src={cover} alt="" />}
       <span className="mf-book">
         {shown.map((n) => (
           <span key={n} className={`mf-leaf ${n < at ? "gone" : ""} ${n === at && playing ? "on" : ""}`} style={{ zIndex: n < at ? 3 : n === at ? 2 : 1, "--at": LOOK_AT[n % LOOK_AT.length] }}>
-            <span className="mf-zoom"><MagPage flat templateId={template.id} page={n % count} data={filled?.data} poster={n % count ? undefined : cover} /></span>
+            <span className="mf-zoom"><MagPage flat templateId={template.id} page={n % count} data={filled?.data} poster={n % count ? undefined : cover || undefined} /></span>
           </span>
         ))}
       </span>

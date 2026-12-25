@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { coverOf } from "./covers";
+import Cover from "./Cover";
 import MagFilm from "./MagFilm";
 import "./tapdesk.css";
 
@@ -76,7 +76,7 @@ export default function TapDesk({ choice, coverRef, drawn }) {
 
   return (
     <div ref={desk} className={`lp-desk ${playing ? "play" : ""} ${ping ? "ping" : ""}`}>
-      <div className="mag">{choice ? <img src={coverOf(choice.template)} alt={`The ${choice.template.name} magazine`} /> : <canvas ref={mini} width="600" height="848" />}<i /><i /></div>
+      <div className="mag">{choice ? <Cover eager template={choice.template} label={`The ${choice.template.name} magazine`} /> : <canvas ref={mini} width="600" height="848" />}<i /><i /></div>
       <button
         type="button" ref={phone} className="lp-phone" aria-label="Touch the phone to the magazine to play the video" onClick={click}
         onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY }; moved.current = 0; phone.current.style.transition = "none"; phone.current.setPointerCapture(e.pointerId); }}

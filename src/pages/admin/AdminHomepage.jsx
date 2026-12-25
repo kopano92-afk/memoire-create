@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import AdminNavBar from "../../components/AdminNavBar";
 import { loadSite, saveSite, tapDesign } from "../../data/site";
 import { fetchAllTemplates } from "../../data/templates";
-import { coverOf } from "../../design/covers";
+import Cover from "../../design/Cover";
 import TapDesk from "../../design/TapDesk";
 import { pickFile } from "../../utils/pickFile";
 import { MAX_VIDEO_MB, uploadVideo, VIDEO_TYPES } from "../../utils/uploadVideo";
@@ -19,8 +19,7 @@ export default function AdminHomepage() {
 
   useEffect(() => {
     let on = true;
-    // Designs from the template builder have no sample pages to play.
-    fetchAllTemplates().then((t) => on && setTemplates(t.filter((d) => typeof d.id === "number")));
+    fetchAllTemplates().then((t) => on && setTemplates(t));
     loadSite().then((site) => { if (on) { setSaved(site.tap); setTap(site.tap); } }).catch((err) => {
       console.error("Failed to load the homepage choice:", err);
       if (on) setNote({ bad: true, text: "Could not load what is on the homepage now. Refresh the page before you change anything." });
@@ -119,7 +118,7 @@ export default function AdminHomepage() {
             <div className="ah-grid">
               {list.map((t) => (
                 <button key={t.id} type="button" aria-pressed={t.id === tap?.templateId} disabled={saved === undefined} onClick={() => pick(t.id)}>
-                  <span className="mc-mag flat"><img src={coverOf(t)} alt="" loading="lazy" decoding="async" /></span>
+                  <span className="mc-mag flat"><Cover template={t} /></span>
                   <b>{t.name}</b>
                   {t.id === saved?.templateId && <small>On the homepage</small>}
                 </button>

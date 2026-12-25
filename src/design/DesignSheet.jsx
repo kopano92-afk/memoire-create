@@ -45,9 +45,9 @@ export default function DesignSheet({ template, shop, onUse, onClose }) {
         <div className="ds-pages" tabIndex={0} aria-label="Pages in this design">
           {filled
             ? Array.from({ length: filled.count }, (_, i) => (
-              <MagPage key={i} templateId={template.id} page={i} data={filled.data} poster={i === 0 ? coverOf(template) : undefined} label={i ? `Page ${i + 1}` : "Cover"} />
+              <MagPage key={i} templateId={template.id} page={i} data={filled.data} poster={i === 0 && !template.baseId ? coverOf(template) : undefined} label={i ? `Page ${i + 1}` : "Cover"} />
             ))
-            : <MagPage templateId={template.id} poster={coverOf(template)} label="Cover" />}
+            : <MagPage templateId={template.id} poster={template.baseId ? undefined : coverOf(template)} label="Cover" />}
         </div>
         <div style={{ display: "grid", gap: 16, alignContent: "start" }}>
           <p>{BLURBS[template.id] || template.desc}</p>
@@ -75,7 +75,7 @@ export default function DesignSheet({ template, shop, onUse, onClose }) {
           </fieldset>
           <button type="button" className="mc-btn wide" disabled={!open.length} onClick={() => use(true)}>{open.length ? "Design it for me" : "Sold out for now"}</button>
           <button type="button" className="mc-btn line wide" disabled={!open.length} onClick={() => use(false)}>Fill it in myself</button>
-          <button type="button" className="mc-link" disabled={!open.length || (issue.likes.length >= MAX_LIKES && !liked)} onClick={() => { if (!liked) toggleLike(template.id, issue.likes); onClose(); }}>{liked ? "Keep looking for more to mix" : "I like it, mix it with another"}</button>
+          {!template.baseId && <button type="button" className="mc-link" disabled={!open.length || (issue.likes.length >= MAX_LIKES && !liked)} onClick={() => { if (!liked) toggleLike(template.id, issue.likes); onClose(); }}>{liked ? "Keep looking for more to mix" : "I like it, mix it with another"}</button>}
         </div>
       </div>
     </Dialog>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { EMPTY_BRIEF } from "../magazine/brief";
 import { writeWords } from "../magazine/words";
+import { getDesign } from "../magazine/design";
 import { loadDefaults, useDefaults } from "./MagPage";
 
 // Designs without their own sample photos borrow some from the same occasion.
@@ -15,7 +16,7 @@ export default function useFilled(template, issue) {
 
   useEffect(() => {
     let on = true;
-    import("../templates").then((m) => on && setTemplate(() => m.getTemplateComponent(template.id)));
+    Promise.all([import("../magazine/mix"), loadDefaults(template.id)]).then(([m, d]) => on && setTemplate(() => m.resolveTemplate(template.id, getDesign(d.textStyles))));
     const id = SAMPLES[template.category];
     if (id) loadDefaults(id).then((d) => on && setSamples(Object.values(d.photos || {}).filter((u) => typeof u === "string")));
     return () => { on = false; };
@@ -34,6 +35,7 @@ export default function useFilled(template, issue) {
       photos[el.key] = pool[n % pool.length];
       n += 1;
     });
+    Object.entries(getDesign(own.textStyles).splits).forEach(([key, half]) => { if (!photos[half.key]) photos[half.key] = pool.length ? pool[n++ % pool.length] : photos[key]; });
     const textValues = { ...own.textValues };
     if (issue.name.trim() && Template.PAGES) Object.assign(textValues, writeWords(Template, template.category, { ...EMPTY_BRIEF, names: issue.name }));
     return { data: { ...own, photos, textValues }, count: Template.PAGE_COUNT || Template.PAGES?.length || 1 };

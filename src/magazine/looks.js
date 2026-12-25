@@ -104,8 +104,10 @@ const isPageBackground = (el) =>
 
 function recolourPages(Template, look, make) {
   const colors = {};
-  const repaint = (rgb) => {
+  const repaint = (rgb, page) => {
     const lum = luminance(rgb);
+    // Studio looks may ask for a stronger colour on every other light page.
+    if (look.rich && lum > 0.7 && page % 2 && page !== NFC_PAGE) return tone(look.paper, look.rich);
     // White paper needs to give up a little brightness for a tint to show.
     return tone(look.paper, lum > 0.82 ? Math.min(lum, 0.86) : Math.max(lum, 0.006));
   };
@@ -113,7 +115,7 @@ function recolourPages(Template, look, make) {
     const backgrounds = els.filter(isPageBackground);
     if (!backgrounds.length) {
       const paper = page < (Template.PAGES || []).length ? paperOf(Template, page) : null;
-      if (paper) colors[`page-${page}`] = repaint(parseColor(getComputedStyle(make("", { background: paper })).backgroundColor));
+      if (paper) colors[`page-${page}`] = repaint(parseColor(getComputedStyle(make("", { background: paper })).backgroundColor), page);
       return;
     }
     backgrounds.forEach((el) => {
@@ -121,10 +123,23 @@ function recolourPages(Template, look, make) {
       if (!el.style.background) node.style.removeProperty("background");
       const cs = getComputedStyle(node);
       const rgb = cs.backgroundImage === "none" ? parseColor(cs.backgroundColor) : null;
-      if (rgb) colors[el.key] = repaint(rgb);
+      if (rgb) colors[el.key] = repaint(rgb, page);
     });
   });
+  // Stickers and panels in a bright colour of their own change along with a studio look.
+  if (look.deep) (Template.PAGES || []).flat().filter((el) => el.type === "static" && !isPageBackground(el) && !el.style?.background?.includes?.("url(")).forEach((el) => {
+    const cs = getComputedStyle(make(el.className, { background: el.style?.background || "", backgroundColor: el.style?.backgroundColor || "" }));
+    const rgb = cs.backgroundImage === "none" ? parseColor(cs.backgroundColor) : null;
+    if (rgb && saturation(rgb) > 0.35 && luminance(rgb) > 0.03) colors[el.key] = tone(look.accent, luminance(rgb));
+  });
   return colors;
+}
+
+// The biggest words on a page, usually its title.
+export function biggestText(Template, page) {
+  return withProbe((make) => (Template.PAGES[page] || []).filter((el) => el.type === "text" && /[a-z]{3}/i.test(el.defaultText || ""))
+    .map((el) => ({ el, size: parseFloat(getComputedStyle(make(el.className, designedStyle(el), "x")).fontSize) }))
+    .sort((a, b) => b.size - a.size)[0]?.el);
 }
 
 // ── Looks for a mix ──

@@ -56,6 +56,7 @@ export const TEMPLATE_CANVAS_SIZES = {
 };
 
 export function getCanvasSize(templateId) {
+  if (Number.isNaN(Number(templateId))) return { width: 1000, height: 1414 }; // designs from the studio
   return TEMPLATE_CANVAS_SIZES[Number(templateId)] || { width: A4_W, height: A4_H };
 }
 
