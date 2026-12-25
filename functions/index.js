@@ -4,6 +4,7 @@ const { defineSecret } = require("firebase-functions/params");
 const admin = require("firebase-admin");
 const axios = require("axios");
 const nodemailer = require("nodemailer");
+const { cleanGift, giftSchedule, formatGiftDate } = require("./gift");
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -184,6 +185,12 @@ const STATUS_COPY = {
   dropped_off: { title: "Dropped off at your pickup point", detail: "Your order is ready for collection." },
 };
 
+// Used instead when the parcel goes straight to the person receiving the gift.
+const GIFT_STATUS_COPY = {
+  shipped: { title: "Your gift is on its way", detail: "It has been shipped to the address you gave us." },
+  delivered: { title: "Your gift has arrived", detail: "It has been delivered. We hope they love it!" },
+};
+
 async function sendEmail({ appPassword, to, subject, html }) {
   
   // ── TEMPORARY FREE GMAIL SETUP ──
@@ -272,19 +279,43 @@ function priceRow(label, value, bold) {
     </tr>`;
 }
 
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+}
+
+const giftGoesToRecipient = (order) => order.gift?.sendTo === "recipient";
+
+// Gift summary for the buyer's confirmation email.
+function giftBlockHtml(gift) {
+  if (!gift) return "";
+  const line = (html) => `<p style="font-family:Helvetica,Arial,sans-serif;font-size:13.5px;color:${EMAIL_TEXT};line-height:1.6;margin:0 0 6px;">${html}</p>`;
+  return `
+    <div style="background:#fff8ee;border:1px solid #e8d8b0;border-radius:10px;padding:16px 20px;margin-bottom:20px;">
+      <p style="font-family:Helvetica,Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${EMAIL_GOLD};margin:0 0 8px;">A gift for ${escapeHtml(gift.recipientName || "someone special")}</p>
+      ${gift.arriveBy ? line(`We're aiming for it to arrive by <strong>${formatGiftDate(gift.arriveBy)}</strong>. It may arrive a day or two earlier.`) : ""}
+      ${gift.note ? line(`Your note: <em>${escapeHtml(gift.note).replace(/\n/g, "<br/>")}</em>`) : ""}
+      ${gift.hidePrice ? line("No prices will be included in the parcel. The receipt in this email is only for you.") : ""}
+    </div>`;
+}
+
 // ── BULLETPROOF HTML GENERATORS ──
 
 function orderConfirmationHtml(order) {
   const s = order.shipping || {};
   const p = order.delivery?.pickupPoint || {};
   const doorToDoor = isDoorToDoor(order.delivery?.optionId);
+  const parcelName = giftGoesToRecipient(order) && order.gift.recipientName
+    ? escapeHtml(order.gift.recipientName)
+    : `${s.firstName || ""} ${s.lastName || ""}`;
 
   const deliveryBlock = !doorToDoor && order.delivery?.pickupPoint
     ? `<p style="font-family:Helvetica,Arial,sans-serif;font-size:13.5px;color:${EMAIL_TEXT};line-height:1.6;margin:0;">
          <strong>${p.name || "Pickup Point"}</strong><br/>${p.address || ""}
        </p>`
     : `<p style="font-family:Helvetica,Arial,sans-serif;font-size:13.5px;color:${EMAIL_TEXT};line-height:1.6;margin:0;">
-         ${s.firstName || ""} ${s.lastName || ""}<br/>
+         ${parcelName}<br/>
          ${s.address1 || ""}${s.address2 ? `, ${s.address2}` : ""}<br/>
          ${s.city || ""}, ${s.province || ""} ${s.postalCode || ""}
        </p>`;
@@ -302,6 +333,8 @@ function orderConfirmationHtml(order) {
       <p style="font-family:Georgia,serif;font-size:17px;color:${EMAIL_TEXT};margin:0 0 2px;">${order.template || "Magazine"}</p>
       <p style="font-family:Helvetica,Arial,sans-serif;font-size:12.5px;color:${EMAIL_MUTED};margin:0;">${order.category || "Custom"} · ${order.pageCount || 12} pages</p>
     </div>
+
+    ${giftBlockHtml(order.gift)}
 
     <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:22px;">
       ${priceRow("Magazine", order.originalPrice ? `R${order.originalPrice}` : `R${order.price}`)}
@@ -329,7 +362,21 @@ function orderConfirmationHtml(order) {
     </p>
   `;
 
-  return emailShell({ preheader: `Your Mémoire Create order — R${order.total}`, bodyHtml: body });
+  return emailShell({ preheader: order.gift?.hidePrice ? "Your Mémoire Create order is confirmed" : `Your Mémoire Create order — R${order.total}`, bodyHtml: body });
+}
+
+function adminGiftRows(order) {
+  const gift = order.gift;
+  if (!gift) return "";
+  const schedule = gift.arriveBy ? giftSchedule(gift.arriveBy, order.deliveryOptionId) : null;
+  return [
+    priceRow("Gift for", escapeHtml(gift.recipientName || "—")),
+    priceRow("Arrive by", gift.arriveBy ? formatGiftDate(gift.arriveBy) : "No valid date, please contact the customer"),
+    schedule ? priceRow("Send by", formatGiftDate(schedule.sendBy)) : "",
+    gift.arriveBy && gift.dateAtRisk ? priceRow("Warning", "This date is tighter than our normal times") : "",
+    gift.hidePrice ? priceRow("Parcel", "Do not include any prices") : "",
+    gift.note ? priceRow("Gift note", "Print it from the admin panel") : "",
+  ].join("");
 }
 
 function adminNotificationHtml(order, orderId) {
@@ -344,6 +391,7 @@ function adminNotificationHtml(order, orderId) {
       ${priceRow("Phone", s.phone || "—")}
       ${priceRow("Template", `${order.template || "Magazine"} (${order.pageCount || "?"}pg)`)}
       ${priceRow("Delivery method", order.delivery?.optionId || "—")}
+      ${adminGiftRows(order)}
       ${priceRow("Total", `R${order.total}`, true)}
     </table>
     ${emailButton("View in Admin Panel", "https://memoirecreate.co.za/admin")}
@@ -375,7 +423,8 @@ function statusUpdateHtml(order, status) {
   const s = order.shipping || {};
   const p = order.delivery?.pickupPoint || {};
   const doorToDoor = isDoorToDoor(order.delivery?.optionId);
-  const copy = STATUS_COPY[status] || { title: status, detail: "" };
+  const copy = (giftGoesToRecipient(order) && GIFT_STATUS_COPY[status])
+    || STATUS_COPY[status] || { title: status, detail: "" };
 
   const pickupBlock = !doorToDoor && (status === "ready_for_dropoff" || status === "dropped_off") && order.delivery?.pickupPoint
     ? `<div style="background:${EMAIL_SURFACE};border-radius:10px;padding:16px 20px;margin-top:18px;">
@@ -619,6 +668,7 @@ exports.verifyPaystackPayment = onCall(
     }
 
     const orderRef = admin.firestore().collection("orders").doc();
+    const gift = cleanGift(orderData.gift, deliveryOptionId);
     const totalDiscountAmount = pageDiscountAmount + promoDiscountAmount;
 
     let accountEmail = null;
@@ -661,6 +711,7 @@ exports.verifyPaystackPayment = onCall(
         total: expectedGrandTotal,
         shipping: orderData.shipping,
         delivery: orderData.delivery,
+        gift,
         ...designData,
         status: "paid",
         deliveryStatus: "paid",
@@ -670,7 +721,14 @@ exports.verifyPaystackPayment = onCall(
     });
 
     const order = (await orderRef.get()).data();
-    
+
+    // ── STOP FRIENDS ADDING TO A MAGAZINE THAT IS NOW BEING PRINTED ──
+    try {
+      await friends.closeInvitesForDraft(uid, orderData.draftId);
+    } catch (err) {
+      console.error(`Closing the friends link failed for ${orderRef.id}:`, err.message);
+    }
+
     // ── ISOLATED CUSTOMER EMAIL ──
     try {
       if (order.shipping && order.shipping.email) {
@@ -811,6 +869,9 @@ A: 1–2 business days after the order is placed, before it enters delivery.
 
 Q: What delivery options are available?
 A: Door-to-door (Economy R120, Express R200), Courier Guy locker pickup (R60), or Pargo pickup point (R60).
+
+Q: Can a magazine be sent as a gift?
+A: Yes. Tick "This is a gift" at checkout to choose an arrival date, add a personal note, and keep prices out of the parcel. It can go straight to the recipient. No extra cost. We aim for the chosen date but couriers can't guarantee it.
 
 Q: Do you deliver outside South Africa?
 A: No, South Africa only.
@@ -1449,6 +1510,14 @@ exports.validatePromoCode = onCall(
 );
 
 exports.moderateMagazinePhotos = require("./moderation").moderateMagazinePhotos;
+
+const friends = require("./friends");
+exports.saveFriendInvite = friends.saveFriendInvite;
+exports.listFriendContributions = friends.listFriendContributions;
+exports.removeFriendContribution = friends.removeFriendContribution;
+exports.getFriendInvite = friends.getFriendInvite;
+exports.addFriendContribution = friends.addFriendContribution;
+exports.purgeFriendInvites = friends.purgeFriendInvites;
 
 exports.purgeExpiredDrafts = onSchedule(
   { schedule: "every 24 hours", region: "us-central1", timeoutSeconds: 300 },

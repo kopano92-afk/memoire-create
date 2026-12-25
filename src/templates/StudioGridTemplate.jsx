@@ -2,6 +2,7 @@ import { useState } from "react";
 import "./StudioGridTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
+import { useMagazineDesign } from "../magazine/design";
 
 export const STUDIO_GRID_PAGE_COUNT = 12;
 
@@ -192,10 +193,10 @@ function renderElement(el, ctx) {
           onClick={() => editable && onLinkClick && onLinkClick(el.key, el.label, raw, true)}>
           <div style={{ textAlign: "center", padding: "0 24px" }}>
             <div style={{ fontFamily: "'Montserrat',sans-serif", fontWeight: 800, fontSize: 18, color: "#2f5eff", letterSpacing: "0.04em", marginBottom: 6 }}>))) NFC</div>
-            {isLinked && <div style={{ fontSize: 10, color: "#2f5eff", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ Link connected</div>}
-            {isMediaPending && <div style={{ fontSize: 10, color: "#2f5eff", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>{nfcValue.mediaType} uploaded</div>}
-            {isMediaReady && <div style={{ fontSize: 10, color: "#2f5eff", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ NFC ready</div>}
-            {!connected && <div style={{ fontSize: 10, color: "#2f5eff", textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "'DM Sans', sans-serif" }}>Tap to add media</div>}
+            {editable && isLinked && <div style={{ fontSize: 10, color: "#2f5eff", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ Link connected</div>}
+            {editable && isMediaPending && <div style={{ fontSize: 10, color: "#2f5eff", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>{nfcValue.mediaType} uploaded</div>}
+            {editable && isMediaReady && <div style={{ fontSize: 10, color: "#2f5eff", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ NFC ready</div>}
+            {editable && !connected && <div style={{ fontSize: 10, color: "#2f5eff", textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "'DM Sans', sans-serif" }}>Tap to add media</div>}
           </div>
         </div>
       );
@@ -278,6 +279,7 @@ function StudioGridTemplate({
   if (initialPage === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
   return (
     <div style={{ width: 1000,  height: 1414, position: "relative", backgroundColor: "#ffffff", overflow: "hidden" }}>
@@ -287,4 +289,7 @@ function StudioGridTemplate({
 }
 
 StudioGridTemplate.PAGE_COUNT = STUDIO_GRID_PAGE_COUNT;
+StudioGridTemplate.PAGES = PAGES;
+StudioGridTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
+StudioGridTemplate.PAPER = "#ffffff";
 export default StudioGridTemplate;

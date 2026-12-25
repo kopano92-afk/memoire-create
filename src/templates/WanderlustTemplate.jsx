@@ -3,6 +3,7 @@ import "./WanderlustTemplate.css";
 import ShapeQR from "../components/ShapeQR"; 
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
 import AiTextButton from "../components/AiTextButton"; 
+import { useMagazineDesign } from "../magazine/design";
 
 export const WANDERLUST_PAGE_COUNT = 12;
 
@@ -285,10 +286,10 @@ function QRSlot({ slotKey, textValues, onLinkClick, editable, style, shape = "sq
         onClick={() => editable && onLinkClick && onLinkClick(slotKey, label, raw, true)}>
         <div style={{ textAlign: "center", display:"flex", flexDirection:"column", alignItems:"center", gap:4 }}>
            <div style={{ fontFamily: "'Caveat',cursive", fontWeight: 700, fontSize: 24, color: "#b5651d" }}>))) NFC</div>
-           {isLinked && <div style={{ fontSize: 10, color: "#3a2e1e", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ Link connected</div>}
-           {isMediaPending && <div style={{ fontSize: 10, color: "#3a2e1e", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>{nfcValue.mediaType} uploaded</div>}
-           {isMediaReady && <div style={{ fontSize: 10, color: "#3a2e1e", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ NFC ready</div>}
-           {!connected && <div style={{ fontSize: 10, color: "#9c8a68", textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "'DM Sans', sans-serif" }}>Tap to add media</div>}
+           {editable && isLinked && <div style={{ fontSize: 10, color: "#3a2e1e", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ Link connected</div>}
+           {editable && isMediaPending && <div style={{ fontSize: 10, color: "#3a2e1e", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>{nfcValue.mediaType} uploaded</div>}
+           {editable && isMediaReady && <div style={{ fontSize: 10, color: "#3a2e1e", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ NFC ready</div>}
+           {editable && !connected && <div style={{ fontSize: 10, color: "#9c8a68", textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "'DM Sans', sans-serif" }}>Tap to add media</div>}
         </div>
       </div>
     );
@@ -419,6 +420,7 @@ function WanderlustTemplate({
   if (initialPage === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
   return (
     <div style={{ width: 1000,  height: 1414, position: "relative", backgroundColor: "#f4ecd8", overflow: "hidden" }}>
@@ -436,4 +438,7 @@ function WanderlustTemplate({
 }
 
 WanderlustTemplate.PAGE_COUNT = WANDERLUST_PAGE_COUNT;
+WanderlustTemplate.PAGES = PAGES;
+WanderlustTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
+WanderlustTemplate.PAPER = "#f4ecd8";
 export default WanderlustTemplate;

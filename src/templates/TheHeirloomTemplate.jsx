@@ -3,6 +3,7 @@ import "./TheHorizonTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
 import AiTextButton from "../components/AiTextButton"; 
+import { useMagazineDesign } from "../magazine/design";
 
 export const THE_HORIZON_PAGE_COUNT = 12;
 
@@ -62,36 +63,36 @@ const PAGES = [
     { type:"static", key:"hz1-bg", className:"hz-bg-espresso", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
     { type:"slot", key:"hz1-hero", label:"full page cover photo", style:{ top:0, left:0, width:1000, height:1414, zIndex: 1 } },
     { type:"static", key:"hz1-overlay", className:"hz-cover-overlay", style:{ top:0, left:0, width:1000, height:1414, zIndex: 2 }, content:"" },
-    { type:"text", key:"hz1-sub", defaultText:"VOL. 01 — CLASS OF 2026", className:"hz-sub-center hz-sub-light", style:{ top:1040, left:100, width:800, zIndex: 4 } },
-    { type:"text", key:"hz1-title", defaultText:"THE\nHORIZON", className:"hz-title hz-title-light", style:{ top:1080, left:60, width:880, textAlign:"center", zIndex: 4 } },
+    { type:"text", key:"hz1-sub", defaultText:"VOL. 01 — OUR STORY", className:"hz-sub-center hz-sub-light", style:{ top:1040, left:100, width:800, zIndex: 4 } },
+    { type:"text", key:"hz1-title", defaultText:"THE\nHEIRLOOM", className:"hz-title hz-title-light", style:{ top:1080, left:60, width:880, textAlign:"center", zIndex: 4 } },
   ],
   // PAGE 2 — The Walk
   [
     { type:"static", key:"hz2-bg", className:"hz-bg-sand", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
     { type:"text", key:"hz2-num", defaultText:"01", className:"hz-numeral", style:{ top:60, left:60, width:200, zIndex: 4 } },
-    { type:"text", key:"hz2-heading", defaultText:"THE WALK", className:"hz-heading", style:{ top:120, left:60, width:880, zIndex: 4 } },
-    { type:"slot", key:"hz2-p1", label:"walking onto stage", style:{ top:240, left:60, width:420, height:500, zIndex: 1 } },
-    { type:"slot", key:"hz2-p2", label:"the handshake", style:{ top:240, left:520, width:420, height:500, zIndex: 1 } },
-    { type:"slot", key:"hz2-p3", label:"wide audience shot", style:{ top:780, left:60, width:880, height:460, zIndex: 1 } },
+    { type:"text", key:"hz2-heading", defaultText:"THE VENUE", className:"hz-heading", style:{ top:120, left:60, width:880, zIndex: 4 } },
+    { type:"slot", key:"hz2-p1", label:"the venue", style:{ top:240, left:60, width:420, height:500, zIndex: 1 } },
+    { type:"slot", key:"hz2-p2", label:"arriving guests", style:{ top:240, left:520, width:420, height:500, zIndex: 1 } },
+    { type:"slot", key:"hz2-p3", label:"wide venue shot", style:{ top:780, left:60, width:880, height:460, zIndex: 1 } },
   ],
   // PAGE 3 — The Triumph
   [
     { type:"static", key:"hz3-bg", className:"hz-bg-sand", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
-    { type:"slot", key:"hz3-hero", label:"full length triumph", style:{ top:60, left:60, width:500, height:1213, zIndex: 1 } },
+    { type:"slot", key:"hz3-hero", label:"full length dress", style:{ top:60, left:60, width:500, height:1213, zIndex: 1 } },
     { type:"text", key:"hz3-num", defaultText:"02", className:"hz-numeral", style:{ top:60, left:600, width:200, zIndex: 4 } },
-    { type:"text", key:"hz3-heading", defaultText:"THE\nTRIUMPH", className:"hz-heading", style:{ top:120, left:600, width:340, zIndex: 4 } },
-    { type:"slot", key:"hz3-detail1", label:"holding the degree", style:{ top:340, left:600, width:340, height:410, zIndex: 1 } },
-    { type:"slot", key:"hz3-detail2", label:"smile or detail", style:{ top:790, left:600, width:340, height:483, zIndex: 1 } },
+    { type:"text", key:"hz3-heading", defaultText:"THE\nDRESS", className:"hz-heading", style:{ top:120, left:600, width:340, zIndex: 4 } },
+    { type:"slot", key:"hz3-detail1", label:"dress detail", style:{ top:340, left:600, width:340, height:410, zIndex: 1 } },
+    { type:"slot", key:"hz3-detail2", label:"shoes or rings", style:{ top:790, left:600, width:340, height:483, zIndex: 1 } },
   ],
   // PAGE 4 — The Support
   [
     { type:"static", key:"hz4-bg", className:"hz-bg-espresso", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
-    { type:"slot", key:"hz4-hero", label:"family full bleed", style:{ top:0, left:0, width:1000, height:1414, zIndex: 1 } },
+    { type:"slot", key:"hz4-hero", label:"first look, full bleed", style:{ top:0, left:0, width:1000, height:1414, zIndex: 1 } },
   ],
   // PAGE 5 — Quiet Moment
   [
     { type:"static", key:"hz5-bg", className:"hz-bg-espresso", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
-    { type:"text", key:"hz5-heading", defaultText:"A QUIET MOMENT", className:"hz-heading-center hz-heading-light", style:{ top:80, left:0, width:1000, zIndex: 4 } },
+    { type:"text", key:"hz5-heading", defaultText:"THE CEREMONY", className:"hz-heading-center hz-heading-light", style:{ top:80, left:0, width:1000, zIndex: 4 } },
     { type:"slot", key:"hz5-p1", label:"solo portrait 1", dark:true, style:{ top:180, left:60, width:880, height:500, zIndex: 1 } },
     { type:"slot", key:"hz5-p2", label:"solo portrait 2", dark:true, style:{ top:720, left:60, width:420, height:500, zIndex: 1 } },
     { type:"slot", key:"hz5-p3", label:"details", dark:true, style:{ top:720, left:520, width:420, height:500, zIndex: 1 } },
@@ -100,16 +101,16 @@ const PAGES = [
   [
     { type:"static", key:"hz6-bg", className:"hz-bg-sand", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
     { type:"text", key:"hz6-num", defaultText:"03", className:"hz-numeral", style:{ top:60, left:60, width:200, zIndex: 4 } },
-    { type:"text", key:"hz6-heading", defaultText:"THE CELEBRATION", className:"hz-heading", style:{ top:120, left:60, width:880, zIndex: 4 } },
-    { type:"slot", key:"hz6-photo", label:"celebration wide", style:{ top:240, left:0, width:1000, height:700, zIndex: 1 } },
-    { type:"text", key:"hz6-caption", defaultText:"The hard part is over. Now, we celebrate.", className:"hz-caption-center", style:{ top:1020, left:200, width:600, zIndex: 4 } },
+    { type:"text", key:"hz6-heading", defaultText:"THE VOWS", className:"hz-heading", style:{ top:120, left:60, width:880, zIndex: 4 } },
+    { type:"slot", key:"hz6-photo", label:"the vows, wide", style:{ top:240, left:0, width:1000, height:700, zIndex: 1 } },
+    { type:"text", key:"hz6-caption", defaultText:"Two families, one promise.", className:"hz-caption-center", style:{ top:1020, left:200, width:600, zIndex: 4 } },
   ],
   // PAGE 7 — The Details
   [
     { type:"static", key:"hz7-bg", className:"hz-bg-sand", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
     { type:"text", key:"hz7-heading", defaultText:"THE DETAILS", className:"hz-heading-center", style:{ top:80, left:0, width:1000, zIndex: 4 } },
-    { type:"slot", key:"hz7-p1", label:"cap / gown detail", style:{ top:180, left:60, width:420, height:500, zIndex: 1 } },
-    { type:"slot", key:"hz7-p2", label:"shoes / fit detail", style:{ top:180, left:520, width:420, height:500, zIndex: 1 } },
+    { type:"slot", key:"hz7-p1", label:"rings detail", style:{ top:180, left:60, width:420, height:500, zIndex: 1 } },
+    { type:"slot", key:"hz7-p2", label:"flowers detail", style:{ top:180, left:520, width:420, height:500, zIndex: 1 } },
     { type:"slot", key:"hz7-p3", label:"wide scene detail", style:{ top:720, left:60, width:880, height:500, zIndex: 1 } },
   ],
   // PAGE 8 — The Friends
@@ -126,15 +127,15 @@ const PAGES = [
   [
     { type:"static", key:"hz9-bg", className:"hz-bg-sand", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
     { type:"text", key:"hz9-num", defaultText:"04", className:"hz-numeral", style:{ top:60, left:60, width:200, zIndex: 4 } },
-    { type:"text", key:"hz9-heading", defaultText:"THE FUTURE", className:"hz-heading", style:{ top:120, left:60, width:880, zIndex: 4 } },
-    { type:"slot", key:"hz9-hero", label:"looking ahead portrait", style:{ top:240, left:60, width:880, height:960, zIndex: 1 } },
+    { type:"text", key:"hz9-heading", defaultText:"THE TOAST", className:"hz-heading", style:{ top:120, left:60, width:880, zIndex: 4 } },
+    { type:"slot", key:"hz9-hero", label:"the toast", style:{ top:240, left:60, width:880, height:960, zIndex: 1 } },
   ],
   // PAGE 10 — Closing Portrait
   [
     { type:"static", key:"hz10-bg", className:"hz-bg-espresso", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
     { type:"slot", key:"hz10-photo", label:"closing full bleed photo", style:{ top:0, left:0, width:1000, height:1414, zIndex: 1 } },
     { type:"static", key:"hz10-overlay", className:"hz-cover-overlay", style:{ top:0, left:0, width:1000, height:1414, zIndex: 2 }, content:"" },
-    { type:"text", key:"hz10-caption", defaultText:"WE DID IT.", className:"hz-heading-center hz-heading-light", style:{ top:1160, left:0, width:1000, zIndex: 4 } },
+    { type:"text", key:"hz10-caption", defaultText:"FOREVER.", className:"hz-heading-center hz-heading-light", style:{ top:1160, left:0, width:1000, zIndex: 4 } },
   ],
   // PAGE 11 — Scan & Tap (LOCKED POSITIONS)
   [
@@ -160,7 +161,7 @@ const PAGES = [
     { type:"static", key:"hz12-bg", className:"hz-bg-espresso", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
     { type:"slot", key:"hz12-photo", label:"closing full bleed", style:{ top:0, left:0, width:1000, height:1414, zIndex: 1 } },
     { type:"static", key:"hz12-overlay", className:"hz-cover-overlay", style:{ top:0, left:0, width:1000, height:1414, zIndex: 2 }, content:"" },
-    { type:"text", key:"hz12-title", defaultText:"THE\nHORIZON", className:"hz-title hz-title-light", style:{ top:1080, left:60, width:880, textAlign:"center", zIndex: 4 } },
+    { type:"text", key:"hz12-title", defaultText:"THE\nHEIRLOOM", className:"hz-title hz-title-light", style:{ top:1080, left:60, width:880, textAlign:"center", zIndex: 4 } },
   ],
 ];
 
@@ -294,10 +295,10 @@ function QRSlot({ slotKey, textValues, onLinkClick, editable, style, shapeClass 
         onClick={() => editable && onLinkClick && onLinkClick(slotKey, label, raw, true)}>
         <div style={{ textAlign: "center", display:"flex", flexDirection:"column", alignItems:"center", gap:4 }}>
            <div style={{ fontFamily: "'Montserrat',sans-serif", fontWeight: 800, fontSize: 18, color: connected ? "#1a1510" : "#fff", letterSpacing:"0.1em", marginBottom: 4 }}>))) NFC</div>
-           {isLinked && <div style={{ fontSize: 10, color: "#1a1510", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ Link connected</div>}
-           {isMediaPending && <div style={{ fontSize: 10, color: "#1a1510", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>{nfcValue.mediaType} uploaded</div>}
-           {isMediaReady && <div style={{ fontSize: 10, color: "#1a1510", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ NFC ready</div>}
-           {!connected && <div style={{ fontSize: 10, color: "#cfa670", textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "'DM Sans', sans-serif" }}>Tap to add media</div>}
+           {editable && isLinked && <div style={{ fontSize: 10, color: "#1a1510", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ Link connected</div>}
+           {editable && isMediaPending && <div style={{ fontSize: 10, color: "#1a1510", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>{nfcValue.mediaType} uploaded</div>}
+           {editable && isMediaReady && <div style={{ fontSize: 10, color: "#1a1510", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ NFC ready</div>}
+           {editable && !connected && <div style={{ fontSize: 10, color: "#cfa670", textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "'DM Sans', sans-serif" }}>Tap to add media</div>}
         </div>
       </div>
     );
@@ -436,6 +437,7 @@ function TheHorizonTemplate({
   if (initialPage === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
   return (
     <div style={{ width: 1000,  height: 1414, position: "relative", backgroundColor: "#eae5de", overflow: "hidden" }}>
@@ -453,4 +455,6 @@ function TheHorizonTemplate({
 }
 
 TheHorizonTemplate.PAGE_COUNT = THE_HORIZON_PAGE_COUNT;
+TheHorizonTemplate.PAGES = PAGES;
+TheHorizonTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
 export default TheHorizonTemplate;

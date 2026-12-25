@@ -2,6 +2,7 @@ import { useState } from "react";
 import "./ApertureTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
+import { useMagazineDesign } from "../magazine/design";
 
 export const APERTURE_PAGE_COUNT = 12;
 
@@ -99,7 +100,7 @@ const PAGES = [
 // ── Super Creative Fallback Page (NO background picture upload here) ──
 const GALLERY_FALLBACK_PAGE = [
   { type:"static", key:"ap11-fall-bg", className:"ap-bg", style:{ top:0, left:0, width:1000, height:1414, zIndex: 0 }, content:"" },
-  { type:"text", key:"ap11-fall-heading", defaultText:"Contact Sheet.", className:"ap-cover-title", style:{ top:80, left:60, width:880, zIndex: 5, fontSize: 80, textAlign:"left" } },
+  { type:"text", key:"ap11-fall-heading", defaultText:"Contact Sheet.", className:"ap-heading-center", style:{ top:80, left:60, width:880, zIndex: 5, fontSize: 80, textAlign:"left" } },
   { type:"text", key:"ap11-fall-sub", defaultText:"UNSEEN FRAMES & B-SIDES", className:"ap-eyebrow-center", style:{ top:180, left:60, width:880, zIndex: 5, textAlign:"left" } },
   
   { type:"slot", key:"ap11-fall-1", label:"contact frame 1", style:{ top:260, left:60, width:420, height:480, zIndex: 2 } },
@@ -203,10 +204,10 @@ function renderElement(el, ctx) {
           onClick={() => editable && onLinkClick && onLinkClick(el.key, el.label, raw, true)}>
           <div style={{ textAlign: "center", padding: "0 24px" }}>
             <div style={{ fontFamily: "'Playfair Display',serif", fontSize: 18, color: connected ? "#fff" : "#111", letterSpacing: "0.08em", marginBottom: 4 }}>))) NFC</div>
-            {isLinked && <div style={{ fontSize: 10, color: connected ? "rgba(255,255,255,0.7)" : "#111", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ Link connected</div>}
-            {isMediaPending && <div style={{ fontSize: 10, color: connected ? "rgba(255,255,255,0.7)" : "#666", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>{nfcValue.mediaType} uploaded</div>}
-            {isMediaReady && <div style={{ fontSize: 10, color: connected ? "rgba(255,255,255,0.7)" : "#111", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ NFC ready</div>}
-            {!connected && <div style={{ fontSize: 10, color: "#999", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>Tap to add media</div>}
+            {editable && isLinked && <div style={{ fontSize: 10, color: connected ? "rgba(255,255,255,0.7)" : "#111", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ Link connected</div>}
+            {editable && isMediaPending && <div style={{ fontSize: 10, color: connected ? "rgba(255,255,255,0.7)" : "#666", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>{nfcValue.mediaType} uploaded</div>}
+            {editable && isMediaReady && <div style={{ fontSize: 10, color: connected ? "rgba(255,255,255,0.7)" : "#111", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ NFC ready</div>}
+            {editable && !connected && <div style={{ fontSize: 10, color: "#999", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>Tap to add media</div>}
           </div>
         </div>
       );
@@ -290,6 +291,7 @@ function ApertureTemplate({
   if (initialPage === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
   return (
     <div style={{ width: 1000,  height: 1414, position: "relative", backgroundColor: "#faf8f6", overflow: "hidden" }}>
@@ -299,4 +301,7 @@ function ApertureTemplate({
 }
 
 ApertureTemplate.PAGE_COUNT = APERTURE_PAGE_COUNT;
+ApertureTemplate.PAGES = PAGES;
+ApertureTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
+ApertureTemplate.PAPER = "#faf8f6";
 export default ApertureTemplate;

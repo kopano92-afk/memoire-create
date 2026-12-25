@@ -30,6 +30,7 @@ const TermsPage = lazy(() => import('./pages/TermsPage'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy')); // ── ADDED PRIVACY POLICY ──
 const PrintedGallery = lazy(() => import('./pages/PrintedGallery'));
 const WriteReview = lazy(() => import('./pages/WriteReview'));
+const JoinMagazine = lazy(() => import('./pages/JoinMagazine'));
 
 // Admin Lazy Imports
 const AdminTemplatesList = lazy(() => import('./pages/admin/AdminTemplatesList'));
@@ -102,6 +103,7 @@ export default function App() {
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/privacy" element={<PrivacyPolicy />} /> {/* ── ADDED PRIVACY POLICY ── */}
             <Route path="/gallery" element={<PrintedGallery />} />
+            <Route path="/join/:token" element={<JoinMagazine />} />
             
             {/* Core Flow Routes */}
             <Route path="/templates" element={<TemplateSelection />} />

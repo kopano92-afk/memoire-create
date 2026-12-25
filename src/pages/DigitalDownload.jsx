@@ -3,16 +3,21 @@ import { useParams, useNavigate } from "react-router-dom";
 import { doc, getDoc } from "firebase/firestore";
 import { db, auth } from "../firebase/config"; 
 import { onAuthStateChanged } from "firebase/auth"; 
-import { getTemplateComponent, usesNewContract } from "../templates";
+import { usesNewContract } from "../templates";
 import { getCanvasSize } from "../components/A4Stage";
 import ShapeQR from "../components/ShapeQR";
+import MagazineTemplate from "../components/MagazineTemplate";
+import { useMixOverrides } from "../hooks/useTemplateSetups";
+import { getDesign } from "../magazine/design";
+import { showsScanPage } from "../magazine/scan";
 
 export default function DigitalDownload() {
   const { orderId } = useParams();
   const navigate = useNavigate();
   
   const [data, setData] = useState(null);
-  const [elementsOverrides, setElementsOverrides] = useState({});
+  const [ownOverrides, setElementsOverrides] = useState({});
+  const elementsOverrides = useMixOverrides(data?.textStyles, ownOverrides);
   const [showWatermarkGlobal, setShowWatermarkGlobal] = useState(true);
   
   const [user, setUser] = useState(null);
@@ -135,7 +140,6 @@ export default function DigitalDownload() {
   }
 
   const normalizedTemplateId = typeof data.templateId === "string" && !isNaN(data.templateId) ? Number(data.templateId) : data.templateId;
-  const TemplateRenderer = getTemplateComponent(normalizedTemplateId);
   const isOldContract = typeof normalizedTemplateId === "number" && !usesNewContract(normalizedTemplateId);
 
   if (isOldContract) {
@@ -265,7 +269,7 @@ export default function DigitalDownload() {
     <div style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 100 }}>
       {Object.entries(elementsOverrides).filter(([, el]) => el.page === pageIndex).map(([id, el]) => {
         if (el.type === "qr") {
-          if (data.nfc === false) return null;
+          if (!showsScanPage(getDesign(data.textStyles), data.nfc)) return null;
           return <div key={id} style={{ position: "absolute", left: el.x, top: el.y, width: el.width, height: el.height, borderRadius: el.shape === "circle" ? "50%" : 0, overflow: "hidden" }}><ShapeQR url={el.defaultUrl || "https://vrcollection.com"} color="#17140f" size="100%" /></div>;
         }
         if (el.type === "slot" && data.photos?.[id]) {
@@ -313,15 +317,9 @@ export default function DigitalDownload() {
         {Array.from({ length: totalPages }).map((_, i) => (
           <div key={i} className="print-page-break">
             <div className="scale-wrapper">
-              <TemplateRenderer
-                photos={data.photos || {}}
-                textValues={data.textValues || {}}
-                textStyles={data.textStyles || {}}
-                editable={false}
-                printMode={true}
-                initialPage={i}
-                onPageChange={() => {}}
-                showNfcPage={data.nfc !== false}
+              <MagazineTemplate
+                templateId={normalizedTemplateId} page={i} nfc={data.nfc}
+                photos={data.photos} textValues={data.textValues} textStyles={data.textStyles}
                 bgOpacityOverride={0.15}
               />
               {renderOverridesOverlay(i)}

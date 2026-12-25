@@ -3,12 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { 
   ChevronDown, Check, Radio, Search, ArrowUpDown, 
   Package, Users, LayoutTemplate, Copy, CheckCircle, 
-  ExternalLink, Video, Image as ImageIcon, Filter
+  ExternalLink, Video, Image as ImageIcon, Filter, Gift
 } from 'lucide-react';
 import AdminNavBar from '../../components/AdminNavBar';
 import { collection, query, orderBy, onSnapshot, doc, updateDoc } from 'firebase/firestore';
 import { db, functions } from '../../firebase/config';
 import { httpsCallable } from 'firebase/functions';
+import GiftDetails from '../../components/GiftDetails';
+import { formatGiftDate, giftSchedule } from '../../data/gift';
 import useUserRole from '../../hooks/useUserRole';
 
 const colors = {
@@ -304,6 +306,12 @@ function AdminOrderCard({ order, expanded, onToggle, onAdvance, onManualSet, onP
               <Radio size={11} strokeWidth={2.5} /> {order.nfcProgrammed ? 'NFC Ready' : 'NFC'}
             </span>
           )}
+          {order.gift && (
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 9px', borderRadius: 20, border: `1px solid ${colors.gold}`, color: colors.gold, fontFamily: "'DM Sans', sans-serif", fontSize: 11, fontWeight: 600 }}>
+              <Gift size={11} strokeWidth={2.5} />
+              {order.gift.arriveBy ? `Gift · send by ${formatGiftDate(giftSchedule(order.gift.arriveBy, order.deliveryOptionId).sendBy)}` : 'Gift · no date'}
+            </span>
+          )}
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>
@@ -343,6 +351,8 @@ function AdminOrderCard({ order, expanded, onToggle, onAdvance, onManualSet, onP
       {expanded && (
         <div onClick={(e) => e.stopPropagation()} style={{ borderTop: `1px dashed ${colors.border}`, padding: '20px 20px 22px', background: colors.bg, cursor: 'default' }}>
           
+          {order.gift && <GiftDetails order={order} />}
+
           {hasNfc && nfcData && (
             <div style={{ marginBottom: 24, padding: '16px 20px', background: '#fff8ee', border: `1px solid #e8d8b0`, borderRadius: 12 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
@@ -415,7 +425,7 @@ function AdminOrderCard({ order, expanded, onToggle, onAdvance, onManualSet, onP
           <div style={{ marginBottom: 18 }}>
             <div style={sectionLabelStyle}>Delivery address</div>
             <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13.5, color: colors.text, lineHeight: 1.6, marginTop: 6 }}>
-              {customerName}<br />
+              {(order.gift?.sendTo === 'recipient' && order.gift.recipientName) || customerName}<br />
               {order.shipping?.address1}{order.shipping?.address2 ? `, ${order.shipping.address2}` : ''}<br />
               {order.shipping?.city}, {order.shipping?.province} {order.shipping?.postalCode}
             </div>

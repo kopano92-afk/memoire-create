@@ -3,9 +3,10 @@ import "./GoldenHourTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
 import AiTextButton from "../components/AiTextButton"; 
+import { useMagazineDesign } from "../magazine/design";
 
 const DESIGN_WIDTH = 1000;
-const DESIGN_HEIGHT = 1333;
+const DESIGN_HEIGHT = 1414;
 export const GOLDEN_HOUR_PAGE_COUNT = 12;
 
 const FONTS = [
@@ -281,10 +282,10 @@ function QRSlot({ slotKey, textValues, onLinkClick, editable, style, shapeClass 
         onClick={() => editable && onLinkClick && onLinkClick(slotKey, label, raw, true)}>
         <div style={{ textAlign: "center", display:"flex", flexDirection:"column", alignItems:"center", gap:4 }}>
            <div style={{ fontFamily: "'Playfair Display',serif", fontWeight: 700, fontSize: 18, color: "#33281e", letterSpacing:"0.1em", marginBottom: 4 }}>))) NFC</div>
-           {isLinked && <div style={{ fontSize: 10, color: "#33281e", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ Link connected</div>}
-           {isMediaPending && <div style={{ fontSize: 10, color: "#33281e", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>{nfcValue.mediaType} uploaded</div>}
-           {isMediaReady && <div style={{ fontSize: 10, color: "#33281e", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ NFC ready</div>}
-           {!connected && <div style={{ fontSize: 10, color: "#9c6a4b", textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "'DM Sans', sans-serif" }}>Tap to add media</div>}
+           {editable && isLinked && <div style={{ fontSize: 10, color: "#33281e", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ Link connected</div>}
+           {editable && isMediaPending && <div style={{ fontSize: 10, color: "#33281e", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>{nfcValue.mediaType} uploaded</div>}
+           {editable && isMediaReady && <div style={{ fontSize: 10, color: "#33281e", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ NFC ready</div>}
+           {editable && !connected && <div style={{ fontSize: 10, color: "#9c6a4b", textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "'DM Sans', sans-serif" }}>Tap to add media</div>}
         </div>
       </div>
     );
@@ -424,6 +425,7 @@ function GoldenHourTemplate({
   if (initialPage === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
   return (
     <div style={{ width: DESIGN_WIDTH, height: DESIGN_HEIGHT, position: "relative", backgroundColor: "#f4efe6", overflow: "hidden" }}>
@@ -441,4 +443,6 @@ function GoldenHourTemplate({
 }
 
 GoldenHourTemplate.PAGE_COUNT = GOLDEN_HOUR_PAGE_COUNT;
+GoldenHourTemplate.PAGES = PAGES;
+GoldenHourTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
 export default GoldenHourTemplate;

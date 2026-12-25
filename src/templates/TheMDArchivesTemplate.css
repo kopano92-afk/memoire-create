@@ -13,6 +13,7 @@
 
 /* Typography */
 .vg-title { font-family: 'Oswald', sans-serif; font-size: 160px; font-weight: 700; color: #111; line-height: 0.85; text-transform: uppercase; }
+.vg-title-center { font-family: 'Oswald', sans-serif; font-size: 110px; font-weight: 700; color: #111; line-height: 0.85; text-transform: uppercase; text-align: center; }
 .vg-title-outline { font-family: 'Oswald', sans-serif; font-size: 160px; font-weight: 700; color: transparent; -webkit-text-stroke: 3px #fff; line-height: 0.85; text-transform: uppercase; }
 
 .vg-heading { font-family: 'Oswald', sans-serif; font-size: 84px; font-weight: 700; color: #111; line-height: 1; text-transform: uppercase; }

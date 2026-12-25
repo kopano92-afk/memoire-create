@@ -3,6 +3,7 @@ import "./TheZestTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
 import AiTextButton from "../components/AiTextButton"; 
+import { useMagazineDesign } from "../magazine/design";
 
 export const THE_ZEST_PAGE_COUNT = 12;
 
@@ -92,11 +93,11 @@ const PAGES = [
     
     // Ingredients
     { type:"text", key:"tz4-ing-title", defaultText:"THE GROCERIES", className:"tz-sub", style:{ top:800, left:100, width:350, zIndex:4 } },
-    { type:"text", key:"tz4-ing-list", defaultText:"• 1 lb Rigatoni\n• 1 large shallot, minced\n• 3 cloves garlic, smashed\n• 1/2 cup tomato paste\n• 2 tbsp Calabrian chili paste\n• 2 oz vodka\n• 3/4 cup heavy cream\n• 1/2 cup parmesan, grated\n• Fresh basil", className:"tz-tz-recipe-text", style:{ top:840, left:100, width:350, zIndex:4 } },
+    { type:"text", key:"tz4-ing-list", defaultText:"• 1 lb Rigatoni\n• 1 large shallot, minced\n• 3 cloves garlic, smashed\n• 1/2 cup tomato paste\n• 2 tbsp Calabrian chili paste\n• 2 oz vodka\n• 3/4 cup heavy cream\n• 1/2 cup parmesan, grated\n• Fresh basil", className:"tz-recipe-text", style:{ top:840, left:100, width:350, zIndex:4 } },
     
     // Method
     { type:"text", key:"tz4-meth-title", defaultText:"THE METHOD", className:"tz-sub", style:{ top:800, left:500, width:380, zIndex:4 } },
-    { type:"text", key:"tz4-meth-list", defaultText:"1. Sauté shallot and garlic in olive oil until soft. \n2. Add tomato paste and chili paste. Cook until it darkens in color (about 5 mins). \n3. Deglaze with vodka, stirring until it evaporates completely.\n4. Stir in heavy cream and simmer. \n5. Toss in al dente pasta with 1/2 cup of pasta water. \n6. Kill the heat, aggressively stir in parmesan and basil until glossy.", className:"tz-tz-recipe-text", style:{ top:840, left:500, width:380, zIndex:4 } },
+    { type:"text", key:"tz4-meth-list", defaultText:"1. Sauté shallot and garlic in olive oil until soft. \n2. Add tomato paste and chili paste. Cook until it darkens in color (about 5 mins). \n3. Deglaze with vodka, stirring until it evaporates completely.\n4. Stir in heavy cream and simmer. \n5. Toss in al dente pasta with 1/2 cup of pasta water. \n6. Kill the heat, aggressively stir in parmesan and basil until glossy.", className:"tz-recipe-text", style:{ top:840, left:500, width:380, zIndex:4 } },
   ],
   // PAGE 5 — The Process
   [
@@ -119,10 +120,10 @@ const PAGES = [
     { type:"text", key:"tz6-rdesc", defaultText:"A buttery shortbread crust filled with a zingy yuzu curd and topped with a delicate matcha chantilly cream.", className:"tz-caption", style:{ top:570, left:150, width:700, zIndex:4 } },
     
     { type:"text", key:"tz6-ing-title", defaultText:"INGREDIENTS", className:"tz-sub", style:{ top:660, left:150, width:300, zIndex:4 } },
-    { type:"text", key:"tz6-ing-list", defaultText:"• 1 sweet tart shell (baked)\n• 1/2 cup yuzu juice\n• 3/4 cup sugar\n• 4 large eggs\n• 1/2 cup butter, cubed\n• 1 cup heavy cream\n• 1 tbsp culinary matcha\n• 1 tbsp powdered sugar", className:"tz-tz-recipe-text", style:{ top:700, left:150, width:300, zIndex:4 } },
+    { type:"text", key:"tz6-ing-list", defaultText:"• 1 sweet tart shell (baked)\n• 1/2 cup yuzu juice\n• 3/4 cup sugar\n• 4 large eggs\n• 1/2 cup butter, cubed\n• 1 cup heavy cream\n• 1 tbsp culinary matcha\n• 1 tbsp powdered sugar", className:"tz-recipe-text", style:{ top:700, left:150, width:300, zIndex:4 } },
     
     { type:"text", key:"tz6-meth-title", defaultText:"THE METHOD", className:"tz-sub", style:{ top:660, left:500, width:350, zIndex:4 } },
-    { type:"text", key:"tz6-meth-list", defaultText:"1. Make the curd: Whisk yuzu juice, sugar, and eggs over a double boiler until thickened (170°F). Remove from heat and blend in the butter until perfectly smooth. \n2. Pour into the baked shell and chill for 4 hours until set.\n3. Whip heavy cream, matcha, and powdered sugar until soft peaks form.\n4. Dollop matcha cream over the tart and serve chilled.", className:"tz-tz-recipe-text", style:{ top:700, left:500, width:350, zIndex:4 } },
+    { type:"text", key:"tz6-meth-list", defaultText:"1. Make the curd: Whisk yuzu juice, sugar, and eggs over a double boiler until thickened (170°F). Remove from heat and blend in the butter until perfectly smooth. \n2. Pour into the baked shell and chill for 4 hours until set.\n3. Whip heavy cream, matcha, and powdered sugar until soft peaks form.\n4. Dollop matcha cream over the tart and serve chilled.", className:"tz-recipe-text", style:{ top:700, left:500, width:350, zIndex:4 } },
   ],
   // PAGE 7 — The Spread
   [
@@ -304,10 +305,10 @@ function QRSlot({ slotKey, textValues, onLinkClick, editable, style, shapeClass 
         onClick={() => editable && onLinkClick && onLinkClick(slotKey, label, raw, true)}>
         <div style={{ textAlign: "center", display:"flex", flexDirection:"column", alignItems:"center", gap:4 }}>
            <div style={{ fontFamily: "'Montserrat',sans-serif", fontWeight: 800, fontSize: 26, color: connected ? "#2d2c2a" : "#fff", marginBottom: 4 }}>))) NFC</div>
-           {isLinked && <div style={{ fontSize: 10, color: "#2d2c2a", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ Link connected</div>}
-           {isMediaPending && <div style={{ fontSize: 10, color: "#2d2c2a", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>{nfcValue.mediaType} uploaded</div>}
-           {isMediaReady && <div style={{ fontSize: 10, color: "#2d2c2a", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ NFC ready</div>}
-           {!connected && <div style={{ fontSize: 10, color: "#888", textTransform: "uppercase", letterSpacing: "0.1em", fontFamily: "'DM Sans', sans-serif" }}>Tap to add media</div>}
+           {editable && isLinked && <div style={{ fontSize: 10, color: "#2d2c2a", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ Link connected</div>}
+           {editable && isMediaPending && <div style={{ fontSize: 10, color: "#2d2c2a", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>{nfcValue.mediaType} uploaded</div>}
+           {editable && isMediaReady && <div style={{ fontSize: 10, color: "#2d2c2a", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ NFC ready</div>}
+           {editable && !connected && <div style={{ fontSize: 10, color: "#888", textTransform: "uppercase", letterSpacing: "0.1em", fontFamily: "'DM Sans', sans-serif" }}>Tap to add media</div>}
         </div>
       </div>
     );
@@ -446,6 +447,7 @@ function TheZestTemplate({
   if (initialPage === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
   return (
     <div style={{ width: 1000,  height: 1414, position: "relative", backgroundColor: "#fffcf5", overflow: "hidden" }}>
@@ -463,4 +465,6 @@ function TheZestTemplate({
 }
 
 TheZestTemplate.PAGE_COUNT = THE_ZEST_PAGE_COUNT;
+TheZestTemplate.PAGES = PAGES;
+TheZestTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
 export default TheZestTemplate;

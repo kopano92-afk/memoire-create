@@ -3,6 +3,7 @@ import "./BloomCollageTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
 import AiTextButton from "../components/AiTextButton"; 
+import { useMagazineDesign } from "../magazine/design";
 
 export const BLOOM_COLLAGE_PAGE_COUNT = 12;
 
@@ -390,10 +391,10 @@ function renderElement(el, ctx) {
         style={{ ...el.style, position: "absolute", cursor: editable ? "pointer" : "default", background: connected ? "#111" : "#fafafa", border: connected ? "2px solid #111" : "2px dashed #111", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", transition: "all 0.3s", zIndex: el.style.zIndex || 10, borderRadius: "50%" }} 
         onClick={() => editable && onLinkClick && onLinkClick(el.key, el.label, raw, true)}>
         <div style={{ fontFamily: "'Playfair Display',serif", fontSize: 24, color: connected ? "white" : "#111", letterSpacing: "0.05em", fontWeight:700 }}>))) NFC</div>
-        {isLinked && <div style={{ fontSize: 10, color: "rgba(255,255,255,0.7)", textTransform: "uppercase", letterSpacing: "0.08em", marginTop: 8, fontWeight:700 }}>✓ Link connected</div>}
-        {isMediaPending && <div style={{ fontSize: 10, color: "rgba(255,255,255,0.7)", textTransform: "uppercase", letterSpacing: "0.08em", marginTop: 8, fontWeight:700 }}>{nfcValue.mediaType} uploaded</div>}
-        {isMediaReady && <div style={{ fontSize: 10, color: "rgba(255,255,255,0.7)", textTransform: "uppercase", letterSpacing: "0.08em", marginTop: 8, fontWeight:700 }}>✓ NFC ready</div>}
-        {!connected && <div style={{ fontSize: 10, color: "#666", textTransform: "uppercase", letterSpacing: "0.08em", marginTop: 8, fontWeight:700 }}>Tap to Add Media</div>}
+        {editable && isLinked && <div style={{ fontSize: 10, color: "rgba(255,255,255,0.7)", textTransform: "uppercase", letterSpacing: "0.08em", marginTop: 8, fontWeight:700 }}>✓ Link connected</div>}
+        {editable && isMediaPending && <div style={{ fontSize: 10, color: "rgba(255,255,255,0.7)", textTransform: "uppercase", letterSpacing: "0.08em", marginTop: 8, fontWeight:700 }}>{nfcValue.mediaType} uploaded</div>}
+        {editable && isMediaReady && <div style={{ fontSize: 10, color: "rgba(255,255,255,0.7)", textTransform: "uppercase", letterSpacing: "0.08em", marginTop: 8, fontWeight:700 }}>✓ NFC ready</div>}
+        {editable && !connected && <div style={{ fontSize: 10, color: "#666", textTransform: "uppercase", letterSpacing: "0.08em", marginTop: 8, fontWeight:700 }}>Tap to Add Media</div>}
       </div>
     );
   }
@@ -440,6 +441,7 @@ function BloomCollageTemplate({
   if (initialPage === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
   return (
     <div style={{ width: 1000,  height: 1414, position: "relative", backgroundColor: "#ffffff", overflow: "hidden" }}>
@@ -457,4 +459,7 @@ function BloomCollageTemplate({
 }
 
 BloomCollageTemplate.PAGE_COUNT = BLOOM_COLLAGE_PAGE_COUNT;
+BloomCollageTemplate.PAGES = PAGES;
+BloomCollageTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
+BloomCollageTemplate.PAPER = "#ffffff";
 export default BloomCollageTemplate;

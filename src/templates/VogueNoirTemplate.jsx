@@ -2,6 +2,7 @@ import { useState } from "react";
 import "./VogueNoirTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import AiTextButton from "../components/AiTextButton"; 
+import { useMagazineDesign } from "../magazine/design";
 
 // This is the template's real, native canvas size. Personalisation.jsx's
 // A4Stage reads these off the component (see the static assignment at the
@@ -10,7 +11,7 @@ import AiTextButton from "../components/AiTextButton";
 // ResizeObserver/useScale hook here; that caused a double-scaling bug where
 // the canvas rendered small and stranded in a corner of the page.
 const DESIGN_WIDTH = 1000;
-const DESIGN_HEIGHT = 1333;
+const DESIGN_HEIGHT = 1414;
 export const VOGUE_NOIR_PAGE_COUNT = 12;
 
 const SPIN_STYLE = `@keyframes vn-spin { to { transform: rotate(360deg); } }`;
@@ -292,10 +293,10 @@ function QRSlot({ slotKey, textValues, links, onLinkClick, editable, style, shap
         onClick={() => editable && onLinkClick && onLinkClick(slotKey, label, raw, true)}>
         <div style={{ textAlign: "center", display:"flex", flexDirection:"column", alignItems:"center", gap:4 }}>
            <div style={{ fontFamily: "'Playfair Display',serif", fontWeight: 700, fontSize: 18, color: connected ? "#000" : "#fff", letterSpacing:"0.1em", marginBottom: 4 }}>))) NFC</div>
-           {isLinked && <div style={{ fontSize: 10, color: "#000", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ Link connected</div>}
-           {isMediaPending && <div style={{ fontSize: 10, color: "#000", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>{nfcValue.mediaType} uploaded</div>}
-           {isMediaReady && <div style={{ fontSize: 10, color: "#000", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ NFC ready</div>}
-           {!connected && <div style={{ fontSize: 10, color: "#888", textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "'DM Sans', sans-serif" }}>Tap to add media</div>}
+           {editable && isLinked && <div style={{ fontSize: 10, color: "#000", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ Link connected</div>}
+           {editable && isMediaPending && <div style={{ fontSize: 10, color: "#000", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>{nfcValue.mediaType} uploaded</div>}
+           {editable && isMediaReady && <div style={{ fontSize: 10, color: "#000", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ NFC ready</div>}
+           {editable && !connected && <div style={{ fontSize: 10, color: "#888", textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "'DM Sans', sans-serif" }}>Tap to add media</div>}
         </div>
       </div>
     );
@@ -388,6 +389,7 @@ export default function VogueNoirTemplate({ photos={}, textValues={}, textStyles
   if (page === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, page);
 
   return (
     // Exactly DESIGN_WIDTH x DESIGN_HEIGHT, nothing more — A4Stage sizes its
@@ -413,5 +415,7 @@ export default function VogueNoirTemplate({ photos={}, textValues={}, textStyles
 }
 
 VogueNoirTemplate.PAGE_COUNT = VOGUE_NOIR_PAGE_COUNT;
+VogueNoirTemplate.PAGES = PAGES;
+VogueNoirTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
 VogueNoirTemplate.DESIGN_WIDTH = DESIGN_WIDTH;
 VogueNoirTemplate.DESIGN_HEIGHT = DESIGN_HEIGHT;

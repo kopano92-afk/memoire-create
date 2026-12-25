@@ -2,14 +2,19 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../../firebase/config";
-import { getTemplateComponent, usesNewContract } from "../../templates";
+import { usesNewContract } from "../../templates";
 import { getCanvasSize } from "../../components/A4Stage";
 import ShapeQR from "../../components/ShapeQR"; 
+import MagazineTemplate from "../../components/MagazineTemplate";
+import { useMixOverrides } from "../../hooks/useTemplateSetups";
+import { getDesign } from "../../magazine/design";
+import { showsScanPage } from "../../magazine/scan";
 
 export default function AdminPrintView() {
   const { orderId } = useParams();
   const [data, setData] = useState(null);
-  const [elementsOverrides, setElementsOverrides] = useState({}); 
+  const [ownOverrides, setElementsOverrides] = useState({});
+  const elementsOverrides = useMixOverrides(data?.textStyles, ownOverrides);
   const [isPreparingPrint, setIsPreparingPrint] = useState(false);
   const [printBarcodeColor, setPrintBarcodeColor] = useState("#000000");
   const [showWatermarkGlobal, setShowWatermarkGlobal] = useState(true);
@@ -82,7 +87,6 @@ export default function AdminPrintView() {
     ? Number(data.templateId)
     : data.templateId;
 
-  const TemplateRenderer = getTemplateComponent(normalizedTemplateId);
   const isOldContract = typeof normalizedTemplateId === "number" && !usesNewContract(normalizedTemplateId);
 
   if (isOldContract) {
@@ -178,7 +182,7 @@ export default function AdminPrintView() {
         .map(([id, el]) => {
           
           if (el.type === "qr") {
-            if (data.nfc === false) return null;
+            if (!showsScanPage(getDesign(data.textStyles), data.nfc)) return null;
             const isCircle = el.shape === "circle";
             return (
               <div key={id} style={{ position: "absolute", left: el.x, top: el.y, width: el.width, height: el.height, borderRadius: isCircle ? "50%" : 0, overflow: "hidden" }}>
@@ -375,15 +379,9 @@ export default function AdminPrintView() {
         {Array.from({ length: totalPages }).map((_, i) => (
           <div key={i} className="print-page-break">
             <div className="scale-wrapper">
-              <TemplateRenderer
-                photos={data.photos || {}}
-                textValues={data.textValues || {}}
-                textStyles={data.textStyles || {}}
-                editable={false}
-                printMode={true}
-                initialPage={i}
-                onPageChange={() => {}}
-                showNfcPage={data.nfc !== false}
+              <MagazineTemplate
+                templateId={normalizedTemplateId} page={i} nfc={data.nfc}
+                photos={data.photos} textValues={data.textValues} textStyles={data.textStyles}
                 bgOpacityOverride={0.15}
               />
               {renderOverridesOverlay(i)}

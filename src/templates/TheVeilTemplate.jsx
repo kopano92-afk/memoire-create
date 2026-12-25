@@ -3,6 +3,7 @@ import "./TheVeilTemplate.css";
 import ShapeQR from "../components/ShapeQR";
 import { DraggablePhotoSlot, DraggableText } from "../components/DraggableElements";
 import AiTextButton from "../components/AiTextButton"; 
+import { useMagazineDesign } from "../magazine/design";
 
 export const THE_VEIL_PAGE_COUNT = 12;
 
@@ -59,119 +60,119 @@ function TextFormattingBar({ fieldKey, textStyles, onTextStyleChange, onTextChan
 const PAGES = [
   // PAGE 1 — Cover
   [
-    { type:"static", key:"tvl1-bg", className:"tvl-bg-light", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
+    { type:"static", key:"tvl1-bg", className:"tvv-bg-light", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
     { type:"slot", key:"tvl1-hero", label:"full bleed cover photo", style:{ top:0, left:0, width:1000, height:1414, zIndex: 1 } },
-    { type:"static", key:"tvl1-panel", className:"tvl-solid-panel", style:{ top:440, left:150, width:700, height:450 }, showIf: ["tvl1-sub", "tvl1-title"], content:"" },
-    { type:"text", key:"tvl1-sub", defaultText:"THE WEDDING OF", className:"tvl-sub-center", style:{ top:540, left:150, width:700, zIndex:4 } },
-    { type:"text", key:"tvl1-title", defaultText:"THE VEIL", className:"tvl-title-center", style:{ top:600, left:150, width:700, zIndex:4 } },
+    { type:"static", key:"tvl1-panel", className:"tvv-solid-panel", style:{ top:440, left:150, width:700, height:450 }, showIf: ["tvl1-sub", "tvl1-title"], content:"" },
+    { type:"text", key:"tvl1-sub", defaultText:"THE WEDDING OF", className:"tvv-sub-center", style:{ top:540, left:150, width:700, zIndex:4 } },
+    { type:"text", key:"tvl1-title", defaultText:"THE VEIL", className:"tvv-title-center", style:{ top:600, left:150, width:700, zIndex:4 } },
   ],
   // PAGE 2 — The Details
   [
-    { type:"static", key:"tvl2-bg", className:"tvl-bg-light", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
+    { type:"static", key:"tvl2-bg", className:"tvv-bg-light", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
     { type:"slot", key:"tvl2-hero", label:"full bleed photo", style:{ top:0, left:0, width:1000, height:1414, zIndex: 1 } },
-    { type:"static", key:"tvl2-panel", className:"tvl-solid-panel", style:{ bottom:80, left:80, width:460, height:360 }, showIf: ["tvl2-sub", "tvl2-heading", "tvl2-caption"], content:"" },
-    { type:"text", key:"tvl2-sub", defaultText:"CHAPTER ONE", className:"tvl-sub", style:{ top:950, left:130, width:360, zIndex:4 } },
-    { type:"text", key:"tvl2-heading", defaultText:"The Details", className:"tvl-heading", style:{ top:990, left:130, width:360, zIndex:4 } },
-    { type:"text", key:"tvl2-caption", defaultText:"Every little piece that made the day ours.", className:"tvl-caption", style:{ top:1080, left:130, width:360, zIndex:4 } },
+    { type:"static", key:"tvl2-panel", className:"tvv-solid-panel", style:{ bottom:80, left:80, width:460, height:360 }, showIf: ["tvl2-sub", "tvl2-heading", "tvl2-caption"], content:"" },
+    { type:"text", key:"tvl2-sub", defaultText:"CHAPTER ONE", className:"tvv-sub", style:{ top:950, left:130, width:360, zIndex:4 } },
+    { type:"text", key:"tvl2-heading", defaultText:"The Details", className:"tvv-heading", style:{ top:990, left:130, width:360, zIndex:4 } },
+    { type:"text", key:"tvl2-caption", defaultText:"Every little piece that made the day ours.", className:"tvv-caption", style:{ top:1080, left:130, width:360, zIndex:4 } },
   ],
   // PAGE 3 — The Preparation
   [
-    { type:"static", key:"tvl3-bg", className:"tvl-bg-light", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
+    { type:"static", key:"tvl3-bg", className:"tvv-bg-light", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
     { type:"slot", key:"tvl3-hero", label:"full bleed photo", style:{ top:0, left:0, width:1000, height:1414, zIndex: 1 } },
-    { type:"static", key:"tvl3-panel", className:"tvl-solid-panel", style:{ top:80, right:80, width:460, height:320 }, showIf: ["tvl3-heading", "tvl3-sub"], content:"" },
-    { type:"text", key:"tvl3-heading", defaultText:"The Prep", className:"tvl-heading-center", style:{ top:160, left:460, width:460, zIndex:4 } },
-    { type:"text", key:"tvl3-sub", defaultText:"THE ANTICIPATION", className:"tvl-sub-center", style:{ top:260, left:460, width:460, zIndex:4 } },
+    { type:"static", key:"tvl3-panel", className:"tvv-solid-panel", style:{ top:80, right:80, width:460, height:320 }, showIf: ["tvl3-heading", "tvl3-sub"], content:"" },
+    { type:"text", key:"tvl3-heading", defaultText:"The Prep", className:"tvv-heading-center", style:{ top:160, left:460, width:460, zIndex:4 } },
+    { type:"text", key:"tvl3-sub", defaultText:"THE ANTICIPATION", className:"tvv-sub-center", style:{ top:260, left:460, width:460, zIndex:4 } },
   ],
   // PAGE 4 — First Look
   [
-    { type:"static", key:"tvl4-bg", className:"tvl-bg-light", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
+    { type:"static", key:"tvl4-bg", className:"tvv-bg-light", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
     { type:"slot", key:"tv4-left", label:"left half", style:{ top:0, left:0, width:500, height:1414, zIndex: 1 } },
     { type:"slot", key:"tv4-right", label:"right half", style:{ top:0, left:500, width:500, height:1414, zIndex: 1 } },
-    { type:"static", key:"tv4-panel", className:"tvl-solid-panel", style:{ top:566, left:250, width:500, height:200 }, showIf: ["tv4-heading"], content:"" },
-    { type:"text", key:"tv4-heading", defaultText:"First Look", className:"tvl-heading-center", style:{ top:635, left:250, width:500, zIndex:4 } },
+    { type:"static", key:"tv4-panel", className:"tvv-solid-panel", style:{ top:566, left:250, width:500, height:200 }, showIf: ["tv4-heading"], content:"" },
+    { type:"text", key:"tv4-heading", defaultText:"First Look", className:"tvv-heading-center", style:{ top:635, left:250, width:500, zIndex:4 } },
   ],
   // PAGE 5 — The Ceremony
   [
-    { type:"static", key:"tvl5-bg", className:"tvl-bg-light", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
+    { type:"static", key:"tvl5-bg", className:"tvv-bg-light", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
     { type:"slot", key:"tvl5-hero", label:"full bleed photo", style:{ top:0, left:0, width:1000, height:1414, zIndex: 1 } },
-    { type:"static", key:"tvl5-panel", className:"tvl-solid-panel", style:{ top:1040, left:200, width:600, height:200 }, showIf: ["tvl5-heading"], content:"" },
-    { type:"text", key:"tvl5-heading", defaultText:"The Ceremony", className:"tvl-heading-center", style:{ top:1100, left:200, width:600, zIndex:4 } },
+    { type:"static", key:"tvl5-panel", className:"tvv-solid-panel", style:{ top:1040, left:200, width:600, height:200 }, showIf: ["tvl5-heading"], content:"" },
+    { type:"text", key:"tvl5-heading", defaultText:"The Ceremony", className:"tvv-heading-center", style:{ top:1100, left:200, width:600, zIndex:4 } },
   ],
   // PAGE 6 — The Vows
   [
-    { type:"static", key:"tvl6-bg", className:"tvl-bg-light", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
+    { type:"static", key:"tvl6-bg", className:"tvv-bg-light", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
     { type:"slot", key:"tvl6-hero", label:"full bleed photo", style:{ top:0, left:0, width:1000, height:1414, zIndex: 1 } },
-    { type:"static", key:"tvl6-panel", className:"tvl-solid-panel", style:{ top:466, left:150, width:700, height:400 }, showIf: ["tvl6-hand", "tvl6-caption"], content:"" },
-    { type:"text", key:"tvl6-hand", defaultText:"I promise to...", className:"tvl-handwritten-center", style:{ top:580, left:150, width:700, zIndex:4 } },
-    { type:"text", key:"tvl6-caption", defaultText:"A lifetime of yes, starting right here.", className:"tvl-caption-center", style:{ top:720, left:200, width:600, zIndex:4 } },
+    { type:"static", key:"tvl6-panel", className:"tvv-solid-panel", style:{ top:466, left:150, width:700, height:400 }, showIf: ["tvl6-hand", "tvl6-caption"], content:"" },
+    { type:"text", key:"tvl6-hand", defaultText:"I promise to...", className:"tvv-handwritten-center", style:{ top:580, left:150, width:700, zIndex:4 } },
+    { type:"text", key:"tvl6-caption", defaultText:"A lifetime of yes, starting right here.", className:"tvv-caption-center", style:{ top:720, left:200, width:600, zIndex:4 } },
   ],
   // PAGE 7 — Just Married
   [
-    { type:"static", key:"tvl7-bg", className:"tvl-bg-light", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
+    { type:"static", key:"tvl7-bg", className:"tvv-bg-light", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
     { type:"slot", key:"tvl7-top", label:"top half", style:{ top:0, left:0, width:1000, height:666, zIndex: 1 } },
     { type:"slot", key:"tvl7-bot", label:"bottom half", style:{ top:666, left:0, width:1000, height:667, zIndex: 1 } },
-    { type:"static", key:"tvl7-panel", className:"tvl-solid-panel", style:{ top:566, left:250, width:500, height:200 }, showIf: ["tvl7-heading"], content:"" },
-    { type:"text", key:"tvl7-heading", defaultText:"Just Married", className:"tvl-heading-center", style:{ top:630, left:250, width:500, zIndex:4 } },
+    { type:"static", key:"tvl7-panel", className:"tvv-solid-panel", style:{ top:566, left:250, width:500, height:200 }, showIf: ["tvl7-heading"], content:"" },
+    { type:"text", key:"tvl7-heading", defaultText:"Just Married", className:"tvv-heading-center", style:{ top:630, left:250, width:500, zIndex:4 } },
   ],
   // PAGE 8 — The Reception
   [
-    { type:"static", key:"tvl8-bg", className:"tvl-bg-light", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
+    { type:"static", key:"tvl8-bg", className:"tvv-bg-light", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
     { type:"slot", key:"tvl8-hero", label:"full bleed photo", style:{ top:0, left:0, width:1000, height:1414, zIndex: 1 } },
-    { type:"static", key:"tvl8-panel", className:"tvl-solid-panel", style:{ top:80, left:80, width:400, height:360 }, showIf: ["tvl8-heading", "tvl8-caption"], content:"" },
-    { type:"text", key:"tvl8-heading", defaultText:"The Party", className:"tvl-heading", style:{ top:160, left:130, width:300, zIndex:4 } },
-    { type:"text", key:"tvl8-caption", defaultText:"Good food, great drinks, and the best people.", className:"tvl-caption", style:{ top:260, left:130, width:300, zIndex:4 } },
+    { type:"static", key:"tvl8-panel", className:"tvv-solid-panel", style:{ top:80, left:80, width:400, height:360 }, showIf: ["tvl8-heading", "tvl8-caption"], content:"" },
+    { type:"text", key:"tvl8-heading", defaultText:"The Party", className:"tvv-heading", style:{ top:160, left:130, width:300, zIndex:4 } },
+    { type:"text", key:"tvl8-caption", defaultText:"Good food, great drinks, and the best people.", className:"tvv-caption", style:{ top:260, left:130, width:300, zIndex:4 } },
   ],
   // PAGE 9 — Golden Hour
   [
-    { type:"static", key:"tvl9-bg", className:"tvl-bg-light", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
+    { type:"static", key:"tvl9-bg", className:"tvv-bg-light", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
     { type:"slot", key:"tvl9-hero", label:"full bleed photo", style:{ top:0, left:0, width:1000, height:1414, zIndex: 1 } },
-    { type:"static", key:"tvl9-overlay", className:"tvl-dark-wash", style:{ zIndex:2 }, content:"" },
-    { type:"text", key:"tvl9-hand", defaultText:"Golden Hour.", className:"tvl-handwritten-center", style:{ top:640, left:0, width:1000, zIndex:4, fontSize: 120, color: "#fff" } },
+    { type:"static", key:"tvl9-overlay", className:"tvv-dark-wash", style:{ zIndex:2 }, content:"" },
+    { type:"text", key:"tvl9-hand", defaultText:"Golden Hour.", className:"tvv-handwritten-center", style:{ top:640, left:0, width:1000, zIndex:4, fontSize: 120, color: "#fff" } },
   ],
   // PAGE 10 — Forever
   [
-    { type:"static", key:"tvl10-bg", className:"tvl-bg-light", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
+    { type:"static", key:"tvl10-bg", className:"tvv-bg-light", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
     { type:"slot", key:"tvl10-hero", label:"full bleed photo", style:{ top:0, left:0, width:1000, height:1414, zIndex: 1 } },
-    { type:"static", key:"tvl10-panel", className:"tvl-solid-panel", style:{ top:566, left:250, width:500, height:200 }, showIf: ["tvl10-heading"], content:"" },
-    { type:"text", key:"tvl10-heading", defaultText:"Forever.", className:"tvl-heading-center", style:{ top:630, left:250, width:500, zIndex:4 } },
+    { type:"static", key:"tvl10-panel", className:"tvv-solid-panel", style:{ top:566, left:250, width:500, height:200 }, showIf: ["tvl10-heading"], content:"" },
+    { type:"text", key:"tvl10-heading", defaultText:"Forever.", className:"tvv-heading-center", style:{ top:630, left:250, width:500, zIndex:4 } },
   ],
   // PAGE 11 — Scan & Tap (Editable Background bottom-left, soft wash)
   [
-    { type:"static", key:"tvl11-bg-solid", className:"tvl-bg-light", style:{ top:0, left:0, width:1000, height:1414, zIndex: 0 }, content:"" },
+    { type:"static", key:"tvl11-bg-solid", className:"tvv-bg-light", style:{ top:0, left:0, width:1000, height:1414, zIndex: 0 }, content:"" },
     { type:"slot-locked", key:"tvl11-bg-photo", label:"background photo", isBackground: true, imageOpacity:0.5, style:{ top:0, left:0, width:1000, height:1414, zIndex: 1 } },
     { type:"static", key:"tvl11-wash", style:{ top:0, left:0, width:1000, height:1414, background:"rgba(255,255,255,0.6)", zIndex: 2, pointerEvents: "none" }, content:"" }, 
     
-    { type:"text", key:"tvl11-eyebrow", defaultText:"THE DIGITAL ALBUM", className:"tvl-sub-center", style:{ top:140, left:0, width:1000, zIndex: 10 } },
-    { type:"text", key:"tvl11-heading", defaultText:"Scan & Tap", className:"tvl-heading-center", style:{ top:180, left:0, width:1000, zIndex: 10 } },
-    { type:"text", key:"tvl11-body", defaultText:"Scan to watch the wedding film, or tap the NFC tag below to view the full camera roll.", className:"tvl-caption-center", style:{ top:280, left:200, width:600, zIndex: 10 } },
+    { type:"text", key:"tvl11-eyebrow", defaultText:"THE DIGITAL ALBUM", className:"tvv-sub-center", style:{ top:140, left:0, width:1000, zIndex: 10 } },
+    { type:"text", key:"tvl11-heading", defaultText:"Scan & Tap", className:"tvv-heading-center", style:{ top:180, left:0, width:1000, zIndex: 10 } },
+    { type:"text", key:"tvl11-body", defaultText:"Scan to watch the wedding film, or tap the NFC tag below to view the full camera roll.", className:"tvv-caption-center", style:{ top:280, left:200, width:600, zIndex: 10 } },
     
     { type:"qr", key:"tvl11-qr1", label:"paste video link", style:{ top:460, left:170, width:300, height:300, zIndex: 10 } },
-    { type:"text", key:"tvl11-qr1-label", defaultText:"SCAN FOR VIDEO", className:"tvl-sub-center", style:{ top:795, left:170, width:300, zIndex: 10 } },
+    { type:"text", key:"tvl11-qr1-label", defaultText:"SCAN FOR VIDEO", className:"tvv-sub-center", style:{ top:795, left:170, width:300, zIndex: 10 } },
     
     { type:"qr", key:"tvl11-qr2", label:"paste gallery link", style:{ top:460, left:530, width:300, height:300, zIndex: 10 } },
-    { type:"text", key:"tvl11-qr2-label", defaultText:"SCAN FOR ALBUM", className:"tvl-sub-center", style:{ top:795, left:530, width:300, zIndex: 10 } },
+    { type:"text", key:"tvl11-qr2-label", defaultText:"SCAN FOR ALBUM", className:"tvv-sub-center", style:{ top:795, left:530, width:300, zIndex: 10 } },
     
     { type:"qr", key:"tvl11-nfc", shape:"circle", label:"paste NFC link", style:{ top:880, left:350, width:300, height:300, zIndex: 10 } },
-    { type:"text", key:"tvl11-nfc-label", defaultText:"Tap to unlock the gallery", className:"tvl-handwritten-center", style:{ top:1210, left:100, width:800, fontSize:48, transform:"rotate(0deg)", zIndex: 10 } },
+    { type:"text", key:"tvl11-nfc-label", defaultText:"Tap to unlock the gallery", className:"tvv-handwritten-center", style:{ top:1210, left:100, width:800, fontSize:48, transform:"rotate(0deg)", zIndex: 10 } },
   ],
   // PAGE 12 — Back Cover
   [
-    { type:"static", key:"tvl12-bg", className:"tvl-bg-light", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
+    { type:"static", key:"tvl12-bg", className:"tvv-bg-light", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
     { type:"slot", key:"tvl12-hero", label:"full bleed cover photo", style:{ top:0, left:0, width:1000, height:1414, zIndex: 1 } },
-    { type:"static", key:"tvl12-panel", className:"tvl-solid-panel", style:{ top:516, left:250, width:500, height:300 }, showIf: ["tvl12-title", "tvl12-sub"], content:"" },
-    { type:"text", key:"tvl12-title", defaultText:"THE VEIL", className:"tvl-title-center", style:{ top:600, left:250, width:500, zIndex:4, fontSize: 84 } },
-    { type:"text", key:"tvl12-sub", defaultText:"VOL. 01 — OUR WEDDING", className:"tvl-sub-center", style:{ top:710, left:250, width:500, zIndex:4 } },
+    { type:"static", key:"tvl12-panel", className:"tvv-solid-panel", style:{ top:516, left:250, width:500, height:300 }, showIf: ["tvl12-title", "tvl12-sub"], content:"" },
+    { type:"text", key:"tvl12-title", defaultText:"THE VEIL", className:"tvv-title-center", style:{ top:600, left:250, width:500, zIndex:4, fontSize: 84 } },
+    { type:"text", key:"tvl12-sub", defaultText:"VOL. 01 — OUR WEDDING", className:"tvv-sub-center", style:{ top:710, left:250, width:500, zIndex:4 } },
   ],
 ];
 
 // ── Super Creative Fallback Page (NO background picture upload here) ──
 const GALLERY_FALLBACK_PAGE = [
-  { type:"static", key:"tvl11-fall-bg", className:"tvl-bg-light", style:{ top:0, left:0, width:1000, height:1414, zIndex: 0 }, content:"" },
-  { type:"text", key:"tvl11-fall-heading", defaultText:"Unseen.", className:"tvl-title-center", style:{ top:120, left:0, width:1000, zIndex: 5, fontSize: 120 } },
-  { type:"text", key:"tvl11-fall-sub", defaultText:"BEHIND THE VEIL", className:"tvl-sub-center", style:{ top:260, left:0, width:1000, zIndex: 5 } },
+  { type:"static", key:"tvl11-fall-bg", className:"tvv-bg-light", style:{ top:0, left:0, width:1000, height:1414, zIndex: 0 }, content:"" },
+  { type:"text", key:"tvl11-fall-heading", defaultText:"Unseen.", className:"tvv-title-center", style:{ top:120, left:0, width:1000, zIndex: 5, fontSize: 120 } },
+  { type:"text", key:"tvl11-fall-sub", defaultText:"BEHIND THE VEIL", className:"tvv-sub-center", style:{ top:260, left:0, width:1000, zIndex: 5 } },
   
-  { type:"slot", key:"tvl11-fall-1", label:"tall pill", shapeClass:"tvl-pill", style:{ top:360, left:540, width:380, height:680, zIndex: 1 } },
-  { type:"slot", key:"tvl11-fall-2", label:"overlapping circle", shapeClass:"tvl-circle", style:{ top:480, left:80, width:500, height:500, zIndex: 2 } },
+  { type:"slot", key:"tvl11-fall-1", label:"tall pill", shapeClass:"tvv-pill", style:{ top:360, left:540, width:380, height:680, zIndex: 1 } },
+  { type:"slot", key:"tvl11-fall-2", label:"overlapping circle", shapeClass:"tvv-circle", style:{ top:480, left:80, width:500, height:500, zIndex: 2 } },
   { type:"slot", key:"tvl11-fall-3", label:"wide frame", style:{ top:1040, left:80, width:500, height:220, zIndex: 3 } },
 ];
 
@@ -204,13 +205,13 @@ function PhotoSlot({ slotKey, photos, onPhotoSlotClick, onPhotoFromTray, editabl
           <img src={url} alt={label}
             style={{ width:"100%", height:"100%", objectFit:"cover", objectPosition:`${posX}% ${posY}%`, transform:`scale(${zoom})`, transformOrigin:"center center", transition:"transform 0.15s", opacity: imageOpacity ?? 1 }} />
         ) : (
-          <div className="tvl-slot-empty" onClick={handleClick}>
+          <div className="tvv-slot-empty" onClick={handleClick}>
             {isUploading ? (
-              <><div style={{ width:28, height:28, border:"3px solid rgba(17,17,17,0.2)", borderTopColor:"#111", borderRadius:"50%", animation:"cf-spin 0.8s linear infinite" }} /><span className="tvl-slot-label" style={{ marginTop:8, color:"#111" }}>Uploading…</span></>
+              <><div style={{ width:28, height:28, border:"3px solid rgba(17,17,17,0.2)", borderTopColor:"#111", borderRadius:"50%", animation:"cf-spin 0.8s linear infinite" }} /><span className="tvv-slot-label" style={{ marginTop:8, color:"#111" }}>Uploading…</span></>
             ) : hasError ? (
-              <><span style={{ fontSize:20 }}>⚠️</span><span className="tvl-slot-label" style={{ color:"#c0392b", marginTop:6 }}>Failed — tap to retry</span></>
+              <><span style={{ fontSize:20 }}>⚠️</span><span className="tvv-slot-label" style={{ color:"#c0392b", marginTop:6 }}>Failed — tap to retry</span></>
             ) : (
-              <><span className="tvl-slot-plus">+</span><span className="tvl-slot-label">{label}</span></>
+              <><span className="tvv-slot-plus">+</span><span className="tvv-slot-label">{label}</span></>
             )}
           </div>
         )}
@@ -289,10 +290,10 @@ function QRSlot({ slotKey, textValues, onLinkClick, editable, style, shapeClass 
         onClick={() => editable && onLinkClick && onLinkClick(slotKey, label, raw, true)}>
         <div style={{ textAlign: "center", display:"flex", flexDirection:"column", alignItems:"center", gap:4 }}>
            <div style={{ fontFamily: "'Playfair Display',serif", fontWeight: 700, fontSize: 26, color: connected ? "#111" : "#111", marginBottom: 4 }}>))) NFC</div>
-           {isLinked && <div style={{ fontSize: 10, color: "#111", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ Link connected</div>}
-           {isMediaPending && <div style={{ fontSize: 10, color: "#111", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>{nfcValue.mediaType} uploaded</div>}
-           {isMediaReady && <div style={{ fontSize: 10, color: "#111", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ NFC ready</div>}
-           {!connected && <div style={{ fontSize: 10, color: "#888", textTransform: "uppercase", letterSpacing: "0.1em", fontFamily: "'DM Sans', sans-serif" }}>Tap to add media</div>}
+           {editable && isLinked && <div style={{ fontSize: 10, color: "#111", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ Link connected</div>}
+           {editable && isMediaPending && <div style={{ fontSize: 10, color: "#111", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>{nfcValue.mediaType} uploaded</div>}
+           {editable && isMediaReady && <div style={{ fontSize: 10, color: "#111", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>✓ NFC ready</div>}
+           {editable && !connected && <div style={{ fontSize: 10, color: "#888", textTransform: "uppercase", letterSpacing: "0.1em", fontFamily: "'DM Sans', sans-serif" }}>Tap to add media</div>}
         </div>
       </div>
     );
@@ -431,6 +432,7 @@ function TheVeilTemplate({
   if (initialPage === 10 && showNfcPage === false) {
     elementsToRender = GALLERY_FALLBACK_PAGE;
   }
+  elementsToRender = useMagazineDesign(elementsToRender, initialPage);
 
   return (
     <div style={{ width: 1000,  height: 1414, position: "relative", backgroundColor: "#ffffff", overflow: "hidden" }}>
@@ -448,4 +450,6 @@ function TheVeilTemplate({
 }
 
 TheVeilTemplate.PAGE_COUNT = THE_VEIL_PAGE_COUNT;
+TheVeilTemplate.PAGES = PAGES;
+TheVeilTemplate.NFC_OFF_PAGE = GALLERY_FALLBACK_PAGE;
 export default TheVeilTemplate;

@@ -28,3 +28,22 @@
 /* QR / NFC Box - Glassmorphism effect */
 .th-qr-frame { background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; }
 .th-qr-inner { background: #fff; border-radius: 4px; }
+/* Sand and espresso set used by The Horizon and The Heirloom */
+.hz-bg-espresso { background: #1a1510; }
+.hz-bg-sand { background: #eae5de; }
+.hz-title { font-family: 'Playfair Display', serif; font-size: 130px; font-weight: 400; color: #1f1a17; line-height: 0.95; letter-spacing: 0.02em; white-space: pre-line; }
+.hz-title-light { color: #ffffff; }
+.hz-heading { font-family: 'Playfair Display', serif; font-size: 64px; font-weight: 400; color: #1f1a17; line-height: 1.05; letter-spacing: 0.02em; white-space: pre-line; }
+.hz-heading-center { font-family: 'Playfair Display', serif; font-size: 64px; font-weight: 400; color: #1f1a17; line-height: 1.05; letter-spacing: 0.02em; text-align: center; white-space: pre-line; }
+.hz-heading-light { color: #ffffff; }
+.hz-numeral { font-family: 'Playfair Display', serif; font-size: 40px; font-style: italic; color: #a3825c; line-height: 1; }
+.hz-sub-center { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; letter-spacing: 0.35em; text-transform: uppercase; color: #6b5c4e; text-align: center; }
+.hz-sub-light { color: rgba(255,255,255,0.85); }
+.hz-caption-center { font-family: 'DM Sans', sans-serif; font-size: 15px; color: #54483d; line-height: 1.6; text-align: center; }
+.hz-cover-overlay { background: linear-gradient(to top, rgba(20,15,12,0.8) 0%, rgba(20,15,12,0.3) 40%, transparent 70%); pointer-events: none; }
+.hz-slot-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #ddd2c3; box-sizing: border-box; }
+.hz-slot-empty-dark { background: #2b2420; }
+.hz-slot-plus { font-size: 32px; color: #8a7a69; line-height: 1; font-weight: 300; }
+.hz-slot-plus-dark, .hz-slot-label-dark { color: #a89888; }
+.hz-slot-label { font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: #8a7a69; text-align: center; padding: 0 12px; }
+.hz-qr-frame { background: #ffffff; border: 1px solid rgba(31,26,23,0.12); border-radius: 4px; }

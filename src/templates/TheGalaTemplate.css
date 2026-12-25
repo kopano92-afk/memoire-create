@@ -15,6 +15,7 @@
 
 /* Typography */
 .tg-title { font-family: 'Montserrat', sans-serif; font-size: 120px; font-weight: 800; color: #111; letter-spacing: -1px; line-height: 0.9; text-transform: uppercase; }
+.tg-title-center { font-family: 'Montserrat', sans-serif; font-size: 120px; font-weight: 800; color: #111; letter-spacing: -1px; line-height: 0.9; text-transform: uppercase; text-align: center; }
 .tg-title-light { color: #fff; }
 
 .tg-heading { font-family: 'Montserrat', sans-serif; font-size: 64px; font-weight: 800; color: #111; line-height: 1; text-transform: uppercase; letter-spacing: -1px; }
