@@ -1,8 +1,38 @@
+.lf { position: relative; height: 100svh; min-height: 560px; overflow: clip; background: var(--g); color: var(--i); }
+.lf video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
+.lf::after { content: ""; position: absolute; inset: 0 0 auto; height: 120px; background: linear-gradient(var(--g), transparent); }
+.lf-in { position: relative; z-index: 1; height: 100%; display: grid; grid-template-rows: 1fr auto auto; gap: 18px; padding: 76px var(--pad) calc(14px + env(safe-area-inset-bottom, 0px)); }
+.lf h1 { align-self: end; font-size: min(24vw, 15svh); font-stretch: 58%; line-height: .8; text-wrap: nowrap; }
+.lf h1 span { display: block; }
+.lf-do { display: grid; gap: 18px; align-content: end; }
+.lf-bar { display: flex; align-items: center; gap: 16px; }
+.lf-bar ol { flex: 1; display: flex; gap: 8px; }
+.lf-bar li { flex: 1; min-width: 0; }
+.lf-bar li button { width: 100%; min-height: 48px; padding: 0; border: 0; background: none; color: inherit; font: 700 16px/1.2 var(--text); text-align: left; cursor: pointer; }
+.lf-bar li i { display: block; height: 5px; margin-bottom: 9px; border-radius: 9px; background: color-mix(in srgb, currentColor 26%, transparent); overflow: hidden; }
+.lf-bar li b { display: block; height: 100%; border-radius: 9px; background: currentColor; transform: scaleX(0); transform-origin: left; }
+.lf-bar button[aria-pressed=true] b { animation: lf-run 3s linear forwards; }
+@keyframes lf-run { to { transform: scaleX(1); } }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .lf-in { padding-bottom: 24px; gap: 26px; }
+  .lf h1 { font-size: min(14.6vw, 30svh); }
+  .lf-do { max-width: 470px; }
+  .lf-bar { max-width: 760px; }
+}
+@media (max-width: 899px) {
+  .lf::before { content: ""; position: absolute; z-index: 1; inset: 48% 0 0; background: linear-gradient(transparent, var(--g) 34%); }
+  .lf-do { gap: 12px; }
+  .lf-do .mc-lead { font-size: 17px; }
+  .lf-bar li span { display: none; }
+  .lf-bar li button { min-height: 44px; }
+  .lf-bar li i { margin: 0; }
+}
+
 .lp-stage { position: relative; height: 560svh; background: var(--g); color: var(--i); }
 .lp-pin { position: sticky; top: 0; height: 100svh; min-height: 520px; overflow: clip; display: grid; padding: 60px var(--pad) 16px; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
 .lp-pin canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
-.lp-pin h1 { font-size: min(26.6vw, 17svh); font-stretch: 58%; line-height: .8; padding-top: 8px; transition: opacity .25s; text-wrap: nowrap; }
-.lp-pin h1 span { display: block; }
+.lp-pin .lp-big { font-size: min(26.6vw, 17svh); font-stretch: 58%; line-height: .8; padding-top: 8px; transition: opacity .25s; text-wrap: nowrap; }
+.lp-pin .lp-big span { display: block; }
 .lp-slot { position: relative; z-index: 2; display: grid; place-items: center; margin-top: 4px; touch-action: pan-y; cursor: grab; border: 0; background: none; }
 .lp-slot canvas { position: static; height: 100%; width: auto; max-width: 100%; object-fit: contain; box-shadow: 0 20px 40px #0004; }
 .lp-stage.live .lp-slot canvas { visibility: hidden; }
@@ -22,7 +52,7 @@
 .lp-say div.on { opacity: 1; }
 .lp-say h2 { font-size: clamp(40px, 11.5vw, 92px); font-stretch: 62%; }
 .lp-say p { margin-top: 10px; font-weight: 500; max-width: 34em; }
-.lp-stage.read h1, .lp-stage.read .lp-ctl { opacity: 0; pointer-events: none; }
+.lp-stage.read .lp-big, .lp-stage.read .lp-ctl { opacity: 0; pointer-events: none; }
 .lp-stage.read .lp-ctl { visibility: hidden; }
 .lp-stage.plain { height: auto; }
 .lp-stage.plain .lp-say { display: none; }
@@ -98,7 +128,7 @@
 
 @media (min-width: 900px) {
   .lp-pin { grid-template: minmax(0, 1fr) auto / minmax(0, 1.05fr) minmax(0, .95fr); padding: 72px var(--pad) 40px; column-gap: 3vw; }
-  .lp-pin h1 { font-size: min(14.6vw, 34svh); align-self: center; line-height: .82; }
+  .lp-pin .lp-big { font-size: min(14.6vw, 34svh); align-self: center; line-height: .82; }
   .lp-slot { grid-area: 1 / 2 / 3 / 3; margin: 0; }
   .lp-ctl > p { font-size: 20px; }
   .lp-occ { margin: 0; padding: 3px; flex-wrap: wrap; }
@@ -121,7 +151,7 @@
 @media (min-width: 900px) and (max-height: 640px) { .lp-ctl > p { display: none; } }
 @media (max-width: 899px) and (max-height: 700px) {
   .lp-pin { padding-top: 52px; padding-bottom: 12px; }
-  .lp-pin h1 { font-size: min(26.6vw, 12.6svh); }
+  .lp-pin .lp-big { font-size: min(26.6vw, 12.6svh); }
   .lp-ctl { gap: 8px; }
   .lp-ctl > p { display: none; }
 }

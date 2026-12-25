@@ -5,13 +5,14 @@ import { db } from "../firebase/config";
 import { formatGiftDate, earliestGiftDate } from "../data/gift";
 import { faqs } from "../data/faqs";
 import { pickFile } from "../utils/pickFile";
+import { Pause, Play } from "lucide-react";
 import SiteNav, { SiteFooter } from "../design/SiteNav";
 import Newsstand from "../design/Newsstand";
 import Barcode from "../design/Barcode";
 import Questions from "../design/Questions";
 import useShop from "../design/useShop";
 import { addShots, setIssue, useIssue } from "../design/issue";
-import { COVERS, LOOKS, occOf } from "../design/looks";
+import { COVERS, LOOKS, lookVars, occOf } from "../design/looks";
 import { drawCover, fontsReady, pagesFor } from "../design/cover";
 import "./landing.css";
 
@@ -38,6 +39,75 @@ function useSeen(amount = 0.35) {
     return () => watch.disconnect();
   }, [amount]);
   return [ref, seen];
+}
+
+// Each occasion has three seconds in the film, in this order.
+const WORLDS = ["Birthdays", "Matric Dance", "Graduation", "Wedding", "Fashion & Travel"];
+const WORLD_SECONDS = 3;
+
+// The first screen: covers whose people step off the page. The buttons, the
+// headline and the bar on top take the colours of whichever cover is on.
+function Film({ world, setWorld, onMake, making }) {
+  const film = useRef(null);
+  const [playing, setPlaying] = useState(!calm);
+  const [shape] = useState(() => (window.innerWidth < window.innerHeight * 0.8 ? "tall" : "wide"));
+
+  useEffect(() => {
+    let frame;
+    const el = film.current;
+    const watch = () => {
+      frame = requestAnimationFrame(watch);
+      setWorld(Math.min(WORLDS.length - 1, Math.floor((el.currentTime + 0.02) / WORLD_SECONDS)));
+    };
+    const seen = new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(frame);
+      if (e.isIntersecting) { watch(); if (!calm && el.dataset.held !== "1") el.play().catch(() => {}); } else el.pause();
+    });
+    seen.observe(el);
+    return () => { cancelAnimationFrame(frame); seen.disconnect(); };
+  }, [setWorld]);
+
+  const goTo = (i) => {
+    const el = film.current;
+    el.currentTime = i * WORLD_SECONDS + (el.paused ? 1.4 : 0.05);
+    setWorld(i);
+    setIssue({ category: WORLDS[i] });
+  };
+  const toggle = () => {
+    const el = film.current;
+    el.dataset.held = el.paused ? "" : "1";
+    if (el.paused) el.play().catch(() => {}); else el.pause();
+  };
+  const make = () => { setIssue({ category: WORLDS[world] }); onMake(WORLDS[world]); };
+
+  return (
+    <section className="lf" style={lookVars(WORLDS[world])} data-film="">
+      <video ref={film} muted loop playsInline autoPlay={!calm} preload="auto" aria-hidden="true"
+        poster={`/site/film/${shape}.webp`}
+        onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}>
+        <source src={`/site/film/${shape}.mp4`} type="video/mp4" />
+        <source src={`/site/film/${shape}.webm`} type="video/webm" />
+      </video>
+      <div className="lf-in">
+        <h1 className="mc-h"><span>You’re on</span><span>the cover</span></h1>
+        <div className="lf-do">
+          <p className="mc-lead">Your photos, printed as a real magazine and delivered anywhere in South Africa.</p>
+          <div className="mc-chips">
+            <button type="button" className="mc-btn" onClick={make} disabled={!making}>Make my magazine</button>
+            <a className="mc-btn line" href="#templates">See the designs</a>
+          </div>
+        </div>
+        <div className="lf-bar">
+          <ol aria-label="What is it for?">
+            {WORLDS.map((w, i) => (
+              <li key={w}><button type="button" aria-pressed={i === world} onClick={() => goTo(i)}><i><b key={`${i === world}`} style={{ animationPlayState: playing ? "running" : "paused" }} /></i><span>{LOOKS[w].occ === "because" ? "Just because" : LOOKS[w].label}</span></button></li>
+            ))}
+          </ol>
+          <button type="button" className="mc-round" onClick={toggle} aria-label={playing ? "Pause the film" : "Play the film"}>{playing ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}</button>
+        </div>
+      </div>
+    </section>
+  );
 }
 
 function Stage({ issue, coverRef, onDrawn, onMake, making }) {
@@ -87,6 +157,7 @@ function Stage({ issue, coverRef, onDrawn, onMake, making }) {
 
   useEffect(() => {
     const onScroll = () => {
+      if (!stage.current) return;
       const r = stage.current.getBoundingClientRect();
       const p = Math.min(1, Math.max(0, -r.top / (r.height - window.innerHeight)));
       progress.current = p;
@@ -153,13 +224,13 @@ function Stage({ issue, coverRef, onDrawn, onMake, making }) {
   return (
     <section ref={stage} className={`lp-stage ${mode} ${mode === "live" && line >= 0 ? "read" : ""}`} data-nav="g">
       <div className="lp-pin" ref={pin}>
-        <h1 className="mc-h"><span>You’re on</span><span>the cover</span></h1>
+        <h2 className="mc-h lp-big"><span>Now put</span><span>them on it</span></h2>
         <button type="button" ref={slot} className="lp-slot" aria-label="Open the magazine" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={(e) => { if (e.key === "Enter") openIt(); }}>
           <canvas ref={coverRef} width="1000" height="1414" />
         </button>
         <canvas ref={gl} aria-hidden="true" />
         <div className="lp-ctl">
-          <p>Your photos, printed as a real magazine and delivered anywhere in South Africa.</p>
+          <p>Type a name, add a photo, and turn the magazine around with your finger.</p>
           <div className="lp-occ" role="group" aria-label="What is it for?">
             {Object.entries(LOOKS).map(([key, l]) => (
               <button key={key} type="button" className="mc-chip" aria-pressed={key === category} onClick={() => pick(key)}>{l.label}</button>
@@ -296,6 +367,7 @@ function Tap({ coverRef, drawn }) {
   };
   const mag = () => desk.current.querySelector(".mag");
   const touching = () => {
+    if (!phone.current || !mag()) return;
     const a = phone.current.getBoundingClientRect();
     const b = mag().getBoundingClientRect();
     return a.left + a.width * 0.35 < b.right && a.bottom - a.height * 0.3 > b.top;
@@ -412,6 +484,7 @@ function Masthead({ text }) {
   const word = useRef(null);
   useEffect(() => {
     const fit = () => {
+      if (!svg.current) return;
       const box = svg.current.getBoundingClientRect();
       const want = (box.width / box.height) * 150;
       let best = [Infinity, 100];
@@ -450,13 +523,14 @@ function End({ issue, onMake }) {
 export default function LandingPage() {
   const issue = useIssue();
   const navigate = useNavigate();
-  const { templates, shop, use, surprise } = useShop();
+  const { templates, shop, use, surprise, mix } = useShop();
   const reviews = useReviews();
   const cover = useRef(null);
   const [drawn, setDrawn] = useState(0);
   const [nav, setNav] = useState({});
   const onDrawn = useCallback(() => setDrawn((n) => n + 1), []);
-  const make = () => surprise({ category: issue.category, mood: "bold" });
+  const make = (category) => surprise({ category: typeof category === "string" ? category : issue.category, mood: "bold" });
+  const [world, setWorld] = useState(0);
 
   // The bar on top takes the colour of whatever is under it.
   useEffect(() => {
@@ -464,16 +538,17 @@ export default function LandingPage() {
     const onScroll = () => {
       let tone = "g";
       let bar = {};
-      for (const el of document.querySelectorAll("[data-nav], .ns-shelf")) {
+      for (const el of document.querySelectorAll("[data-nav], [data-film], .ns-shelf")) {
         const r = el.getBoundingClientRect();
         if (r.top <= 32 && r.bottom > 32) {
+          if (el.dataset.film !== undefined) { tone = "film"; bar = null; continue; }
           tone = el.dataset.nav || el.dataset.g;
           bar = { g: ["var(--g)", "var(--i)"], i: ["var(--i)", "var(--g)"], white: ["#fff", "#000"] }[tone] || [el.dataset.g, el.dataset.i];
           bar = { "--navbg": bar[0], "--navc": bar[1] };
         }
       }
-      document.documentElement.classList.toggle("hero", window.scrollY < window.innerHeight * 0.5);
-      const solid = window.scrollY > window.innerHeight * 5;
+      document.documentElement.classList.toggle("hero", window.scrollY < window.innerHeight * 1.6);
+      const solid = window.scrollY > window.innerHeight * 6;
       if (tone + solid === was) return;
       was = tone + solid;
       setNav({ solid, style: bar });
@@ -485,8 +560,9 @@ export default function LandingPage() {
 
   return (
     <div className="mc">
-      <SiteNav over solid={nav.solid} style={nav.style} />
+      <SiteNav over solid={nav.solid} style={nav.style === null ? { "--navbg": "transparent", "--navc": LOOKS[WORLDS[world]].i } : nav.style} />
       <main>
+        <Film world={world} setWorld={setWorld} onMake={make} making={templates.length > 0} />
         <Stage issue={issue} coverRef={cover} onDrawn={onDrawn} onMake={make} making={templates.length > 0} />
         <Sorting onMake={make} />
         <Together />
@@ -494,9 +570,9 @@ export default function LandingPage() {
         <section id="templates">
           <div className="lp-sec head mc-paper" data-nav="white">
             <h2 className="mc-h mc-h2">{templates.length || 49} covers. Pick yours.</h2>
-            <p className="mc-lead">Every design comes with its pages already laid out. Open one to see it with {issue.shots.length ? "your photos" : "photos"} inside.</p>
+            <p className="mc-lead">Every design comes with its pages already laid out. Spin the rack and open one. Like two or more, and we mix them into a new design for you.</p>
           </div>
-          <Newsstand templates={templates} shop={shop} first={issue.category} onUse={use} />
+          <Newsstand templates={templates} shop={shop} first={issue.category} rack onUse={use} onMix={mix} />
         </section>
         <Price shop={shop} />
         {reviews.length > 0 && (

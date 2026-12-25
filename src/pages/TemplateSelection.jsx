@@ -13,7 +13,7 @@ import "./designs.css";
 export default function TemplateSelection() {
   const issue = useIssue();
   const asked = useLocation().state?.templateId;
-  const { templates, shop, use, surprise } = useShop();
+  const { templates, shop, use, surprise, mix } = useShop();
   const [mood, setMood] = useState("bold");
   const [only, setOnly] = useState(null);
   const [adding, setAdding] = useState(false);
@@ -70,7 +70,7 @@ export default function TemplateSelection() {
         <section className="mc-paper" id="templates">
           <div className="dp-head">
             <h2 className="mc-h mc-h2">Or pick your own cover</h2>
-            <p className="mc-lead">Open a design to look through every page{issue.files.length ? " with your photos in it" : ""}.</p>
+            <p className="mc-lead">Open a design to look through every page{issue.files.length ? " with your photos in it" : ""}. Like two or more and we mix them into a new one.</p>
           </div>
           <div className="dp-tabs" role="group" aria-label="Show designs for">
             <button type="button" className="mc-chip" aria-pressed={!only} onClick={() => setOnly(null)}>All {templates.length || ""}</button>
@@ -78,7 +78,7 @@ export default function TemplateSelection() {
               <button key={key} type="button" className="mc-chip" aria-pressed={only === key} onClick={() => setOnly(key)}>{key === "Minimalist" ? "Minimalist" : l.label}</button>
             ))}
           </div>
-          <Newsstand templates={templates} shop={shop} first={issue.category} only={only} startWith={asked} onUse={use} />
+          <Newsstand templates={templates} shop={shop} first={issue.category} only={only} startWith={asked} onUse={use} onMix={(liked) => mix(liked, mood)} />
         </section>
       </main>
       <SiteFooter />

@@ -36,13 +36,13 @@ export default function useShop() {
 
   const shop = useMemo(() => ({ ...pricing, availability }), [pricing, availability]);
 
-  const use = useCallback(({ template, pages, price, guided, mood = "" }) => {
+  const use = useCallback(({ template, pages, price, guided, mood = "", likes }) => {
     track(template);
     if (template.category) setIssue({ category: template.category });
     navigate("/personalise", {
       state: {
         templateId: template.id, pageCount: pages, price,
-        ...(guided ? { brief: { names: getIssue().name, ...(mood && { mood }) } } : {}),
+        ...(guided ? { brief: { names: getIssue().name, ...(mood && { mood }), ...(likes?.length > 1 && { likes }) } } : {}),
       },
     });
   }, [navigate]);
@@ -54,5 +54,12 @@ export default function useShop() {
     if (template) use({ template, pages, price: priceFor(template, pages, shop).price, guided: true, mood });
   }, [templates, availability, shop, use]);
 
-  return { templates, shop, use, surprise, track };
+  // Mixes the designs a visitor liked. The first one they liked gives the cover.
+  const mix = useCallback((liked, mood) => {
+    const [template] = liked;
+    const pages = shop.pageOptions.find((p) => p.pages === 12 && isPageAvailable(availability, template.id, 12))?.pages || shop.pageOptions[0]?.pages || 12;
+    use({ template, pages, price: priceFor(template, pages, shop).price, guided: true, mood, likes: liked.map((t) => t.id) });
+  }, [availability, shop, use]);
+
+  return { templates, shop, use, surprise, mix, track };
 }

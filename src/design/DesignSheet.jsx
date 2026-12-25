@@ -1,3 +1,4 @@
+import { MAX_LIKES, toggleLike } from "./MixTray";
 import { useEffect, useMemo, useState } from "react";
 import { applyDiscountToPrice } from "../data/pricing";
 import { getUnavailableReason, isPageAvailable } from "../data/availability";
@@ -60,6 +61,7 @@ export default function DesignSheet({ template, shop, onUse, onClose }) {
   const [pages, setPages] = useState(open[0]?.pages);
   const [adding, setAdding] = useState(false);
   const { price } = priceFor(template, pages, shop);
+  const liked = issue.likes.includes(template.id);
 
   const add = () => pickFile({
     multiple: true,
@@ -111,6 +113,7 @@ export default function DesignSheet({ template, shop, onUse, onClose }) {
           </fieldset>
           <button type="button" className="mc-btn wide" disabled={!open.length} onClick={() => use(true)}>{open.length ? "Design it for me" : "Sold out for now"}</button>
           <button type="button" className="mc-btn line wide" disabled={!open.length} onClick={() => use(false)}>Fill it in myself</button>
+          <button type="button" className="mc-link" disabled={!open.length || (issue.likes.length >= MAX_LIKES && !liked)} onClick={() => { if (!liked) toggleLike(template.id, issue.likes); onClose(); }}>{liked ? "Keep looking for more to mix" : "I like it, mix it with another"}</button>
         </div>
       </div>
     </Dialog>

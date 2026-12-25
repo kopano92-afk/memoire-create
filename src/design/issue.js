@@ -14,7 +14,7 @@ const read = () => {
   }
 };
 
-let issue = { ...read(), files: [], shots: [] };
+let issue = { ...read(), files: [], shots: [], likes: [] };
 const listeners = new Set();
 applyLook(issue.category);
 
