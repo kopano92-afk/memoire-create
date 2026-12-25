@@ -2,12 +2,13 @@ import { useState, useEffect } from 'react';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '../../firebase/config';
 import AdminNavBar from '../../components/AdminNavBar';
+import AdminHead from "../../components/AdminHead";
 
 const colors = {
   bg: '#faf8f5',
   text: '#1a1714',
   gold: '#c9a96e',
-  muted: '#8a8178',
+  muted: '#756c63',
   border: '#d6cfc7',
   surface: '#ffffff',
   green: '#5f8d6b',
@@ -18,6 +19,7 @@ export default function AdminLegal() {
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
   const [loading, setLoading] = useState(true);
+  const [ready, setReady] = useState(false); // never save over terms that did not load
 
   useEffect(() => {
     const fetchTerms = async () => {
@@ -26,8 +28,10 @@ export default function AdminLegal() {
         if (snap.exists()) {
           setTerms(snap.data().termsAndConditions || "");
         }
+        setReady(true);
       } catch (error) {
         console.error("Failed to load terms:", error);
+        setStatusMsg("⚠ The terms did not load. Refresh the page.");
       } finally {
         setLoading(false);
       }
@@ -43,11 +47,11 @@ export default function AdminLegal() {
         termsAndConditions: terms,
         updatedAt: serverTimestamp() 
       }, { merge: true });
-      setStatusMsg("✓ Legal terms updated securely.");
+      setStatusMsg("Saved. People see the new terms now.");
       setTimeout(() => setStatusMsg(""), 3000);
     } catch (error) {
       console.error(error);
-      setStatusMsg("⚠ Failed to save terms.");
+      setStatusMsg("⚠ Not saved. Check your internet and try again.");
     }
     setSaving(false);
   };
@@ -56,49 +60,39 @@ export default function AdminLegal() {
     <div style={{ background: colors.bg, minHeight: "100vh", fontFamily: "'DM Sans', sans-serif" }}>
       <AdminNavBar />
       
-      <div style={{ maxWidth: 1040, margin: '0 auto', padding: '40px 32px 80px' }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 24 }}>
-          <div>
-            <h1 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 32, color: colors.text, margin: 0 }}>
-              Terms
-            </h1>
-            <p style={{ fontSize: 14, color: colors.muted, margin: '8px 0 0' }}>
-              Update the Terms & Conditions and Refund Policy that users must agree to during account creation.
-            </p>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <span style={{ fontSize: 13, color: statusMsg.includes("⚠") ? "#c0392b" : colors.green, fontWeight: 500 }}>
+      <div style={{ maxWidth: 1000, padding: "44px max(18px, 4.4vw) 100px" }}>
+        <AdminHead title="The" gold="terms" help={"What people agree to when they make an account, and your refund policy."}>
+            <span style={{ fontSize: 14, color: statusMsg.includes("⚠") ? "#c0392b" : colors.green, fontWeight: 500 }}>
               {statusMsg}
             </span>
             <button 
               onClick={saveTerms} 
-              disabled={saving || loading} 
+              disabled={saving || !ready || !terms.trim()} 
               style={{ 
                 padding: "10px 24px", background: colors.text, color: "white", 
-                border: "none", borderRadius: 4, cursor: (saving || loading) ? "not-allowed" : "pointer", 
-                fontWeight: 600, fontSize: 13 
+                border: "none", borderRadius: 2, cursor: (saving || loading) ? "not-allowed" : "pointer", 
+                fontWeight: 500, fontSize: 14 
               }}
             >
-              {saving ? "Saving..." : "Save Live"}
+              {saving ? "Saving..." : "Save"}
             </button>
-          </div>
-        </div>
+        </AdminHead>
 
-        <div style={{ background: colors.surface, border: `1px solid ${colors.border}`, borderRadius: 12, padding: 24 }}>
-          <label style={{ display: "block", fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: colors.muted, fontWeight: 600, marginBottom: 12 }}>
-            Terms & Conditions Content
+        <div style={{ background: colors.surface, border: `1px solid ${colors.border}`, borderRadius: 2, padding: 24 }}>
+          <label style={{ display: "block", fontSize: 12, letterSpacing: "0.1em", textTransform: "uppercase", color: colors.muted, fontWeight: 500, marginBottom: 12 }}>
+            Terms and refund policy
           </label>
           {loading ? (
-            <div style={{ padding: 40, textAlign: "center", color: colors.muted, fontSize: 14 }}>Loading current terms...</div>
+            <div style={{ padding: 40, textAlign: "center", color: colors.muted, fontSize: 15 }}>Loading current terms...</div>
           ) : (
             <textarea 
               value={terms} 
               onChange={(e) => setTerms(e.target.value)}
-              placeholder="Paste your ironclad Terms & Conditions here..."
+              placeholder="Type or paste your terms here"
               style={{ 
                 width: '100%', minHeight: '60vh', padding: 20, 
-                fontFamily: "'DM Sans', sans-serif", fontSize: 14, lineHeight: 1.6, 
-                color: colors.text, border: `1px solid ${colors.border}`, borderRadius: 6,
+                fontFamily: "'DM Sans', sans-serif", fontSize: 15, lineHeight: 1.6, 
+                color: colors.text, border: `1px solid ${colors.border}`, borderRadius: 2,
                 outline: "none", resize: "vertical"
               }}
             />

@@ -18,7 +18,33 @@ export const SPECIAL = {
   tags: { label: "Tags to write", test: (o) => isUnsent(o) && !o.nfcProgrammed && tagTarget(o) },
 };
 
-export const matchesStatus = (order, filter) => (SPECIAL[filter] ? SPECIAL[filter].test(order) : filter === "all" || statusOf(order) === filter);
+// The road of an order, in the order it is walked.
+export const STEPS = [
+  { key: "paid", label: "New", has: ["paid"] },
+  { key: "in_production", label: "Being printed", has: ["in_production"] },
+  { key: "printed", label: "Printed", has: ["printed"] },
+  { key: "waiting", label: "Ready to go", has: ["awaiting_courier_pickup", "ready_for_dropoff"] },
+  { key: "shipped", label: "On the way", has: ["shipped"] },
+  { key: "done", label: "Finished", has: ["delivered", "dropped_off"] },
+];
+
+export const matchesStatus = (order, filter) => {
+  if (SPECIAL[filter]) return SPECIAL[filter].test(order);
+  const step = STEPS.find((s) => s.key === filter);
+  return filter === "all" || (step ? step.has.includes(statusOf(order)) : statusOf(order) === filter);
+};
+
+// What came in on each of the last days, oldest first: { date, orders, rand }.
+export function lastDays(orders, timeOf, now = new Date(), count = 14) {
+  const start = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const days = Array.from({ length: count }, (_, i) => ({ date: new Date(now.getFullYear(), now.getMonth(), now.getDate() - count + 1 + i), orders: 0, rand: 0 }));
+  const at = new Map(days.map((d) => [d.date.getTime(), d]));
+  for (const order of orders) {
+    const day = statusOf(order) !== "cancelled" && at.get(start(new Date(timeOf(order))));
+    if (day) { day.orders += 1; day.rand += Number(order.total) || 0; }
+  }
+  return days;
+}
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import AdminHead from "../../components/AdminHead";
 import AdminNavBar from "../../components/AdminNavBar";
 import { loadSite, saveSite, tapDesign } from "../../data/site";
 import { fetchAllTemplates } from "../../data/templates";
@@ -70,10 +71,7 @@ export default function AdminHomepage() {
       <AdminNavBar />
       <main className="ah">
         <header className="ah-top">
-          <div>
-            <h1 className="mc-h mc-h3">Homepage: tap to unlock</h1>
-            <p className="mc-small">Pick the magazine that shows in this section. When the phone taps it, that magazine starts playing by itself.</p>
-          </div>
+          <AdminHead title="Tap to" gold="unlock" help="Pick the magazine for this part of the homepage. When the phone taps it, that magazine starts playing by itself." />
           <div className="ah-save">
             {note && <span role={note.bad ? "alert" : "status"} className={note.bad ? "mc-bad" : "mc-small"}>{note.text}</span>}
             <button type="button" className="mc-btn small" disabled={!changed || saving || needsVideo || progress !== null} onClick={save}>{saving ? "Saving…" : "Save to homepage"}</button>

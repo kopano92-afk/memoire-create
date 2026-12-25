@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import AdminNavBar from '../../components/AdminNavBar';
+import AdminHead from '../../components/AdminHead';
 import './support.css';
 import { db, auth } from '../../firebase/config';
 import { collection, query, where, orderBy, onSnapshot, doc, updateDoc, serverTimestamp, deleteField } from 'firebase/firestore';
@@ -39,6 +40,7 @@ export default function AdminSupport() {
   const [customerOrders, setCustomerOrders] = useState([]);
   const [loadingOrders, setLoadingOrders] = useState(false);
 
+  const [problem, setProblem] = useState('');
   const [tickets, setTickets] = useState([]);
   const [selectedTicket, setSelectedTicket] = useState(null);
 
@@ -144,12 +146,13 @@ export default function AdminSupport() {
     if (!text.trim() || !selectedChat || sendLockRef.current) return;
     sendLockRef.current = true;
     setSending(true);
+    setProblem('');
     try {
       await sendChatMessage({ text: text.trim(), customerUid: selectedChat.id, isAdmin: true });
       updateDoc(doc(db, 'chats', selectedChat.id), { adminTyping: false }).catch(console.error);
     } catch (error) {
       console.error("Admin reply failed:", error);
-      alert("Failed to send reply. Please check your connection.");
+      setProblem("Your reply was not sent. Check your internet and try again.");
       throw error;
     } finally {
       setSending(false);
@@ -189,6 +192,7 @@ export default function AdminSupport() {
       });
     } catch (err) {
       console.error("Failed to resolve chat:", err);
+      setProblem("That was not saved. Check your internet and try again.");
     }
   };
 
@@ -198,6 +202,7 @@ export default function AdminSupport() {
       await updateDoc(doc(db, 'chats', selectedChat.id), { status: 'open', resolvedAt: deleteField() });
     } catch (err) {
       console.error("Failed to reopen chat:", err);
+      setProblem("That was not saved. Check your internet and try again.");
     }
   };
 
@@ -210,6 +215,7 @@ export default function AdminSupport() {
       });
     } catch (err) {
       console.error("Failed to assign chat:", err);
+      setProblem("That was not saved. Check your internet and try again.");
     }
   };
 
@@ -219,6 +225,7 @@ export default function AdminSupport() {
       await updateDoc(doc(db, 'chats', selectedChat.id), { category: newCategory });
     } catch (err) {
       console.error("Failed to update category:", err);
+      setProblem("That was not saved. Check your internet and try again.");
     }
   };
 
@@ -228,6 +235,7 @@ export default function AdminSupport() {
       await updateDoc(doc(db, 'tickets', selectedTicket.id), { status: 'resolved', resolvedAt: serverTimestamp() });
     } catch (err) {
       console.error("Failed to resolve ticket:", err);
+      setProblem("That was not saved. Check your internet and try again.");
     }
   };
 
@@ -237,6 +245,7 @@ export default function AdminSupport() {
       await updateDoc(doc(db, 'tickets', selectedTicket.id), { status: 'open', resolvedAt: deleteField() });
     } catch (err) {
       console.error("Failed to reopen ticket:", err);
+      setProblem("That was not saved. Check your internet and try again.");
     }
   };
 
@@ -261,19 +270,13 @@ export default function AdminSupport() {
   return (
     <div style={{ minHeight: '100vh', background: '#faf8f5' }}>
     <AdminNavBar />
-    <div className="as" style={{ maxWidth: 1400, margin: '0 auto', padding: '32px 16px', fontFamily: "'DM Sans', sans-serif" }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 24 }}>
-        <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, color: '#1a1714', margin: 0 }}>
-          Messages
-        </h1>
-        {unreadCount > 0 && (
-          <span style={{ background: '#c0392b', color: 'white', fontSize: 12, fontWeight: 700, padding: '2px 9px', borderRadius: 12 }}>
-            {unreadCount} unread
-          </span>
-        )}
-      </div>
+    <div className="as" style={{ padding: '44px max(16px, 4.4vw) 60px', fontFamily: "'DM Sans', sans-serif" }}>
+      <AdminHead title="Your" gold="messages" help="Answer chats and tickets. Customers see your answer straight away.">
+        {unreadCount > 0 && <p>{unreadCount} unread</p>}
+      </AdminHead>
+      {problem && <p role="alert" style={{ margin: '0 0 16px', color: '#b3301e', fontSize: 15 }}>{problem}</p>}
 
-      <div className={`as-cols ${selectedChat || selectedTicket ? 'open' : ''}`} style={{ display: 'flex', height: '75vh', backgroundColor: '#fff', borderRadius: 12, border: '1px solid #d6cfc7', overflow: 'hidden' }}>
+      <div className={`as-cols ${selectedChat || selectedTicket ? 'open' : ''}`} style={{ display: 'flex', height: '75vh', backgroundColor: '#fff', borderRadius: 2, border: '1px solid #d6cfc7', overflow: 'hidden' }}>
 
         {/* --- COLUMN 1: CHAT LIST --- */}
         <div className="as-list" style={{ width: 300, borderRight: '1px solid #d6cfc7', backgroundColor: '#faf8f5', display: 'flex', flexDirection: 'column' }}>
@@ -284,7 +287,7 @@ export default function AdminSupport() {
                 onClick={() => { setTab(t); setSelectedChat(null); setSelectedTicket(null); }}
                 style={{
                   flex: 1, padding: '10px 0', border: 'none', background: 'none', cursor: 'pointer',
-                  fontSize: 12.5, fontWeight: 600, textTransform: 'capitalize',
+                  fontSize: 13.5, fontWeight: 500, textTransform: 'capitalize',
                   color: tab === t ? '#1a1714' : '#a39a8f',
                   borderBottom: tab === t ? '2px solid #c9a96e' : '2px solid transparent',
                 }}
@@ -299,20 +302,20 @@ export default function AdminSupport() {
             <input
               value={search} onChange={(e) => setSearch(e.target.value)}
               placeholder="Search customer…"
-              style={{ border: 'none', outline: 'none', fontSize: 13, width: '100%', fontFamily: "'DM Sans', sans-serif" }}
+              style={{ border: 'none', outline: 'none', fontSize: 14, width: '100%', fontFamily: "'DM Sans', sans-serif" }}
             />
           </div>
 
           <div style={{ overflowY: 'auto', flex: 1 }}>
             {dbError && (
-              <div style={{ padding: 16, backgroundColor: '#fbe9e7', color: '#d32f2f', fontSize: 13, borderBottom: '1px solid #ffcdd2' }}>
+              <div style={{ padding: 16, backgroundColor: '#fbe9e7', color: '#d32f2f', fontSize: 14, borderBottom: '1px solid #ffcdd2' }}>
                 <b>Database Error:</b> {dbError}
               </div>
             )}
 
             {tab === 'tickets' ? (
               filteredTickets.length === 0 ? (
-                <div style={{ padding: 24, textAlign: 'center', color: '#8a8178', fontSize: 14 }}>
+                <div style={{ padding: 24, textAlign: 'center', color: '#756c63', fontSize: 15 }}>
                   No tickets yet.
                 </div>
               ) : (
@@ -327,24 +330,24 @@ export default function AdminSupport() {
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                      <span style={{ fontWeight: 600, color: '#1a1714', fontSize: 15 }}>
+                      <span style={{ fontWeight: 500, color: '#1a1714', fontSize: 15 }}>
                         {ticket.customerName || "Customer"}
                       </span>
                       <span style={{
-                        fontSize: 10.5, fontWeight: 600, padding: '2px 8px', borderRadius: 10,
+                        fontSize: 10.5, fontWeight: 500, padding: '2px 8px', borderRadius: 2,
                         color: ticket.status === 'resolved' ? '#4a8f5f' : '#c9a96e',
                         background: ticket.status === 'resolved' ? 'rgba(74,143,95,0.12)' : 'rgba(201,169,110,0.14)',
                       }}>
                         {ticket.status === 'resolved' ? 'Resolved' : 'Open'}
                       </span>
                     </div>
-                    <div style={{ fontSize: 12, marginBottom: 2, display: 'flex', gap: 6, alignItems: 'center' }}>
+                    <div style={{ fontSize: 13, marginBottom: 2, display: 'flex', gap: 6, alignItems: 'center' }}>
                       <span style={{ color: ticket.category === 'Refund Request' ? '#c0392b' : '#a39a8f', fontWeight: ticket.category === 'Refund Request' ? 700 : 400 }}>
                         {ticket.category || 'General Support'}
                       </span>
                       <span style={{ color: '#a39a8f' }}>· Prefers {ticket.preferredMethod || 'email'}</span>
                     </div>
-                    <div style={{ fontSize: 13, color: '#8a8178', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <div style={{ fontSize: 14, color: '#756c63', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {ticket.details || '—'}
                     </div>
                   </div>
@@ -352,7 +355,7 @@ export default function AdminSupport() {
               )
             ) : (
               !dbError && filteredChats.length === 0 ? (
-                <div style={{ padding: 24, textAlign: 'center', color: '#8a8178', fontSize: 14 }}>
+                <div style={{ padding: 24, textAlign: 'center', color: '#756c63', fontSize: 15 }}>
                   {chatsInTab.length === 0 ? `No ${tab} chats.` : 'No matches.'}
                 </div>
               ) : (
@@ -367,20 +370,20 @@ export default function AdminSupport() {
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                      <span style={{ fontWeight: 600, color: '#1a1714', fontSize: 15 }}>
+                      <span style={{ fontWeight: 500, color: '#1a1714', fontSize: 15 }}>
                         {chat.customerName || "Customer"}
                       </span>
                       {chat.hasUnreadAdmin && (
                         <span style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: '#c9a96e', flexShrink: 0 }} />
                       )}
                     </div>
-                    <div style={{ fontSize: 12, marginBottom: 2, display: 'flex', gap: 6, alignItems: 'center' }}>
+                    <div style={{ fontSize: 13, marginBottom: 2, display: 'flex', gap: 6, alignItems: 'center' }}>
                       <span style={{ color: chat.category === 'Refund Request' ? '#c0392b' : '#a39a8f', fontWeight: chat.category === 'Refund Request' ? 700 : 400 }}>
                         {chat.category || 'General Support'}
                       </span>
                       {chat.assignedToEmail && <span style={{ color: '#c9a96e' }}>· {chat.assignedToEmail.split('@')[0]}</span>}
                     </div>
-                    <div style={{ fontSize: 13, color: '#8a8178', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <div style={{ fontSize: 14, color: '#756c63', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {chat.customerTyping ? <span style={{ fontStyle: 'italic', color: '#c9a96e' }}>Typing…</span> : (chat.lastMessage || '—')}
                     </div>
                   </div>
@@ -395,7 +398,7 @@ export default function AdminSupport() {
           <button type="button" className="as-back" onClick={() => { setSelectedChat(null); setSelectedTicket(null); }}>← All messages</button>
           {tab === 'tickets' ? (
             !selectedTicket ? (
-              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', color: '#8a8178' }}>
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', color: '#756c63' }}>
                 <MessageCircle size={40} color="#d6cfc7" style={{ marginBottom: 12 }} />
                 <p>Select a ticket to view details.</p>
               </div>
@@ -407,7 +410,7 @@ export default function AdminSupport() {
                       {selectedTicket.customerName || "Customer"}
                     </h2>
                     <span style={{
-                      fontSize: 11.5, fontWeight: 600, padding: '3px 10px', borderRadius: 12,
+                      fontSize: 12.5, fontWeight: 500, padding: '3px 10px', borderRadius: 2,
                       color: selectedTicket.status === 'resolved' ? '#4a8f5f' : '#c9a96e',
                       background: selectedTicket.status === 'resolved' ? 'rgba(74,143,95,0.12)' : 'rgba(201,169,110,0.14)',
                     }}>
@@ -415,55 +418,55 @@ export default function AdminSupport() {
                     </span>
                   </div>
                   {selectedTicket.status === 'resolved' ? (
-                    <button onClick={handleReopenTicket} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, fontWeight: 600, color: '#c9a96e', background: 'transparent', border: '1px solid #c9a96e', borderRadius: 20, padding: '6px 12px', cursor: 'pointer' }}>
+                    <button onClick={handleReopenTicket} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12.5, fontWeight: 500, color: '#c9a96e', background: 'transparent', border: '1px solid #c9a96e', borderRadius: 2, padding: '6px 12px', cursor: 'pointer' }}>
                       <RotateCcw size={12} /> Reopen
                     </button>
                   ) : (
-                    <button onClick={handleResolveTicket} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, fontWeight: 600, color: 'white', background: '#4a8f5f', border: 'none', borderRadius: 20, padding: '6px 12px', cursor: 'pointer' }}>
+                    <button onClick={handleResolveTicket} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12.5, fontWeight: 500, color: 'white', background: '#4a8f5f', border: 'none', borderRadius: 2, padding: '6px 12px', cursor: 'pointer' }}>
                       <CheckCircle2 size={12} /> Mark handled
                     </button>
                   )}
                 </div>
 
-                <div style={{ background: '#faf8f5', border: '1px solid #e8e3dc', borderRadius: 10, padding: 20, marginBottom: 20 }}>
-                  <div style={{ fontSize: 11, fontWeight: 600, color: '#a39a8f', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>
+                <div style={{ background: '#faf8f5', border: '1px solid #e8e3dc', borderRadius: 2, padding: 20, marginBottom: 20 }}>
+                  <div style={{ fontSize: 12, fontWeight: 500, color: '#a39a8f', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>
                     Category: <span style={{ color: selectedTicket.category === 'Refund Request' ? '#c0392b' : '#1a1714' }}>{selectedTicket.category || 'General Support'}</span>
                   </div>
-                  <div style={{ fontSize: 11, fontWeight: 600, color: '#a39a8f', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>
+                  <div style={{ fontSize: 12, fontWeight: 500, color: '#a39a8f', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>
                     Contact preference: {selectedTicket.preferredMethod || 'email'}
                   </div>
-                  <p style={{ margin: '0 0 6px', fontSize: 14, color: '#1a1714' }}><strong>Email:</strong> {selectedTicket.customerEmail || '—'}</p>
-                  <p style={{ margin: 0, fontSize: 14, color: '#1a1714' }}><strong>Contact:</strong> {selectedTicket.contact || '—'}</p>
+                  <p style={{ margin: '0 0 6px', fontSize: 15, color: '#1a1714' }}><strong>Email:</strong> {selectedTicket.customerEmail || '—'}</p>
+                  <p style={{ margin: 0, fontSize: 15, color: '#1a1714' }}><strong>Contact:</strong> {selectedTicket.contact || '—'}</p>
                 </div>
 
-                <div style={{ fontSize: 11, fontWeight: 600, color: '#a39a8f', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>
+                <div style={{ fontSize: 12, fontWeight: 500, color: '#a39a8f', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>
                   Message
                 </div>
-                <div style={{ background: '#faf8f5', border: '1px solid #e8e3dc', borderRadius: 10, padding: 20, fontSize: 14, color: '#1a1714', whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>
+                <div style={{ background: '#faf8f5', border: '1px solid #e8e3dc', borderRadius: 2, padding: 20, fontSize: 15, color: '#1a1714', whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>
                   {selectedTicket.details || 'No details provided.'}
                 </div>
 
                 {selectedTicket.createdAt?.toDate && (
-                  <p style={{ fontSize: 11.5, color: '#a39a8f', marginTop: 16 }}>
+                  <p style={{ fontSize: 12.5, color: '#a39a8f', marginTop: 16 }}>
                     Submitted {selectedTicket.createdAt.toDate().toLocaleString('en-ZA')}
                   </p>
                 )}
               </div>
             )
           ) : !selectedChat ? (
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', color: '#8a8178' }}>
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', color: '#756c63' }}>
               <MessageCircle size={40} color="#d6cfc7" style={{ marginBottom: 12 }} />
               <p>Select a conversation to start chatting.</p>
             </div>
           ) : (
             <>
-              <div style={{ padding: '14px 24px', borderBottom: '1px solid #d6cfc7', display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ padding: '14px 24px', borderBottom: '1px solid #d6cfc7', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
                 <div style={{ width: 40, height: 40, borderRadius: '50%', backgroundColor: '#1a1714', color: '#c9a96e', display: 'flex', justifyContent: 'center', alignItems: 'center', fontWeight: 'bold', flexShrink: 0 }}>
                   {(selectedChat.customerName || "C").charAt(0).toUpperCase()}
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }}>
-                  <span style={{ fontWeight: 600, fontSize: 16 }}>{selectedChat.customerName || "Customer"}</span>
-                  <span style={{ fontSize: 12, color: selectedChat.customerTyping ? '#c9a96e' : '#8a8178' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', flex: '1 1 130px', minWidth: 0 }}>
+                  <span style={{ fontWeight: 500, fontSize: 16 }}>{selectedChat.customerName || "Customer"}</span>
+                  <span style={{ fontSize: 13, color: selectedChat.customerTyping ? '#c9a96e' : '#8a8178' }}>
                     {selectedChat.customerTyping ? 'Typing…' : (selectedChat.category || "General Support")}
                   </span>
                 </div>
@@ -472,8 +475,8 @@ export default function AdminSupport() {
                   value={selectedChat.category || "General Support"}
                   onChange={(e) => handleUpdateCategory(e.target.value)}
                   style={{
-                    fontSize: 11.5, fontWeight: 600, color: '#1a1714', background: '#f2ede7',
-                    border: '1px solid #d6cfc7', borderRadius: 20, padding: '5px 12px',
+                    fontSize: 12.5, fontWeight: 500, color: '#1a1714', background: '#f2ede7',
+                    border: '1px solid #d6cfc7', borderRadius: 2, padding: '5px 12px',
                     cursor: 'pointer', outline: 'none'
                   }}
                 >
@@ -486,24 +489,24 @@ export default function AdminSupport() {
                 </select>
 
                 {!selectedChat.assignedTo && (
-                  <button onClick={handleAssignToMe} style={{ fontSize: 11.5, fontWeight: 600, color: '#1a1714', background: '#f2ede7', border: '1px solid #d6cfc7', borderRadius: 20, padding: '6px 12px', cursor: 'pointer' }}>
+                  <button onClick={handleAssignToMe} style={{ fontSize: 12.5, fontWeight: 500, color: '#1a1714', background: '#f2ede7', border: '1px solid #d6cfc7', borderRadius: 2, padding: '6px 12px', cursor: 'pointer' }}>
                     Assign to me
                   </button>
                 )}
 
                 {isResolved ? (
-                  <button onClick={handleReopen} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, fontWeight: 600, color: '#c9a96e', background: 'transparent', border: '1px solid #c9a96e', borderRadius: 20, padding: '6px 12px', cursor: 'pointer' }}>
+                  <button onClick={handleReopen} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12.5, fontWeight: 500, color: '#c9a96e', background: 'transparent', border: '1px solid #c9a96e', borderRadius: 2, padding: '6px 12px', cursor: 'pointer' }}>
                     <RotateCcw size={12} /> Reopen
                   </button>
                 ) : (
-                  <button onClick={handleResolve} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, fontWeight: 600, color: 'white', background: '#4a8f5f', border: 'none', borderRadius: 20, padding: '6px 12px', cursor: 'pointer' }}>
+                  <button onClick={handleResolve} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12.5, fontWeight: 500, color: 'white', background: '#4a8f5f', border: 'none', borderRadius: 2, padding: '6px 12px', cursor: 'pointer' }}>
                     <CheckCircle2 size={12} /> Resolve
                   </button>
                 )}
               </div>
 
               {isResolved && (
-                <div style={{ background: '#eaf4ed', color: '#4a8f5f', fontSize: 12, padding: '8px 24px', textAlign: 'center' }}>
+                <div style={{ background: '#eaf4ed', color: '#4a8f5f', fontSize: 13, padding: '8px 24px', textAlign: 'center' }}>
                   {selectedChat.autoClosed
                     ? "Auto-resolved after 30 minutes of inactivity. It'll reopen automatically if the customer replies."
                     : "This conversation is resolved. It'll reopen automatically if the customer replies."}
@@ -517,12 +520,12 @@ export default function AdminSupport() {
                       backgroundColor: msg.isSystem ? '#e8e3dc' : (msg.isAdmin ? '#1a1714' : '#fff'),
                       color: msg.isSystem ? '#1a1714' : (msg.isAdmin ? '#fff' : '#1a1714'),
                       border: msg.isAdmin || msg.isSystem ? 'none' : '1px solid #d6cfc7',
-                      padding: '12px 16px', borderRadius: 16, fontSize: 14,
+                      padding: '12px 16px', borderRadius: 2, fontSize: 15,
                       whiteSpace: 'pre-wrap'
                     }}>
-                      {msg.isBot && <div style={{ fontSize: 10, color: '#c9a96e', marginBottom: 4, fontWeight: 600, letterSpacing: '0.05em' }}>AI ASSISTANT</div>}
+                      {msg.isBot && <div style={{ fontSize: 10, color: '#c9a96e', marginBottom: 4, fontWeight: 500, letterSpacing: '0.05em' }}>AI ASSISTANT</div>}
                       {msg.isAdmin && !msg.isBot && !msg.isSystem && msg.senderName && (
-                        <div style={{ fontSize: 10, color: '#c9a96e', marginBottom: 4, fontWeight: 600, letterSpacing: '0.05em' }}>{msg.senderName.toUpperCase()}</div>
+                        <div style={{ fontSize: 10, color: '#c9a96e', marginBottom: 4, fontWeight: 500, letterSpacing: '0.05em' }}>{msg.senderName.toUpperCase()}</div>
                       )}
                       {msg.text}
                     </div>
@@ -542,7 +545,7 @@ export default function AdminSupport() {
                     <button
                       key={c.label}
                       onClick={() => handleCannedReply(c.text)}
-                      style={{ fontSize: 11.5, padding: '6px 12px', borderRadius: 16, border: '1px solid #d6cfc7', background: 'white', color: '#1a1714', cursor: 'pointer' }}
+                      style={{ fontSize: 12.5, padding: '6px 12px', borderRadius: 2, border: '1px solid #d6cfc7', background: 'white', color: '#1a1714', cursor: 'pointer' }}
                     >
                       {c.label}
                     </button>
@@ -555,7 +558,7 @@ export default function AdminSupport() {
                   type="button"
                   onClick={() => setShowCanned((s) => !s)}
                   title="Canned replies"
-                  style={{ background: showCanned ? '#f2ede7' : 'transparent', border: '1px solid #d6cfc7', borderRadius: 8, width: 42, cursor: 'pointer', color: '#8a8178', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                  style={{ background: showCanned ? '#f2ede7' : 'transparent', border: '1px solid #d6cfc7', borderRadius: 2, width: 42, cursor: 'pointer', color: '#756c63', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                 >
                   <Zap size={16} />
                 </button>
@@ -565,12 +568,12 @@ export default function AdminSupport() {
                   onChange={handleTyping}
                   disabled={sending}
                   placeholder={`Reply to ${selectedChat.customerName || "Customer"}...`}
-                  style={{ flex: 1, padding: '12px 16px', borderRadius: 8, border: '1px solid #d6cfc7', outline: 'none', fontSize: 14, fontFamily: "'DM Sans', sans-serif", opacity: sending ? 0.6 : 1 }}
+                  style={{ flex: 1, padding: '12px 16px', borderRadius: 2, border: '1px solid #d6cfc7', outline: 'none', fontSize: 15, fontFamily: "'DM Sans', sans-serif", opacity: sending ? 0.6 : 1 }}
                 />
                 <button type="submit" disabled={!replyText.trim() || sending} style={{
                   backgroundColor: replyText.trim() && !sending ? '#c9a96e' : '#e8e3dc', color: '#fff',
-                  border: 'none', borderRadius: 8, padding: '0 20px', cursor: replyText.trim() && !sending ? 'pointer' : 'not-allowed',
-                  display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600
+                  border: 'none', borderRadius: 2, padding: '0 20px', cursor: replyText.trim() && !sending ? 'pointer' : 'not-allowed',
+                  display: 'flex', alignItems: 'center', gap: 8, fontWeight: 500
                 }}>
                   Send <Send size={15} />
                 </button>
@@ -582,34 +585,34 @@ export default function AdminSupport() {
         {/* --- COLUMN 3: ORDER CONTEXT --- */}
         {tab !== 'tickets' && selectedChat && (
           <div className="as-orders" style={{ width: 320, backgroundColor: '#faf8f5', overflowY: 'auto', padding: 20 }}>
-            <h3 style={{ fontSize: 12, fontWeight: 600, color: '#1a1714', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+            <h3 style={{ fontSize: 13, fontWeight: 500, color: '#1a1714', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
               Customer Details
             </h3>
-            <div style={{ marginBottom: 24, fontSize: 13, color: '#8a8178', background: '#fff', border: '1px solid #e8e3dc', borderRadius: 8, padding: 14 }}>
+            <div style={{ marginBottom: 24, fontSize: 14, color: '#756c63', background: '#fff', border: '1px solid #e8e3dc', borderRadius: 2, padding: 14 }}>
               <p style={{ margin: '0 0 6px 0' }}><strong style={{ color: '#1a1714' }}>Name:</strong> {selectedChat.customerName || '—'}</p>
               <p style={{ margin: 0 }}><strong style={{ color: '#1a1714' }}>Email:</strong> {selectedChat.customerEmail || 'Not provided'}</p>
             </div>
 
-            <h3 style={{ fontSize: 12, fontWeight: 600, color: '#1a1714', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+            <h3 style={{ fontSize: 13, fontWeight: 500, color: '#1a1714', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
               Recent Orders
             </h3>
 
             {loadingOrders ? (
-              <div style={{ fontSize: 13, color: '#8a8178' }}>Loading orders…</div>
+              <div style={{ fontSize: 14, color: '#756c63' }}>Loading orders…</div>
             ) : customerOrders.length === 0 ? (
-              <div style={{ fontSize: 13, color: '#8a8178', padding: 12, backgroundColor: '#fff', borderRadius: 8, border: '1px solid #e8e3dc' }}>
+              <div style={{ fontSize: 14, color: '#756c63', padding: 12, backgroundColor: '#fff', borderRadius: 2, border: '1px solid #e8e3dc' }}>
                 No orders found for this customer.
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {customerOrders.map(order => (
-                  <div key={order.id} style={{ backgroundColor: '#fff', padding: 14, borderRadius: 8, border: '1px solid #e8e3dc' }}>
+                  <div key={order.id} style={{ backgroundColor: '#fff', padding: 14, borderRadius: 2, border: '1px solid #e8e3dc' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 6 }}>
-                      <span style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 14.5, color: '#1a1714' }}>
+                      <span style={{ fontFamily: "'Playfair Display', serif", fontWeight: 400, fontSize: 14.5, color: '#1a1714' }}>
                         {order.template || 'Custom Magazine'}
                       </span>
                       <span style={{
-                        fontSize: 11, fontWeight: 600,
+                        fontSize: 12, fontWeight: 500,
                         color: (order.deliveryStatus === 'delivered' || order.deliveryStatus === 'dropped_off') ? '#2e7d32' 
                              : (order.deliveryStatus === 'refund_requested' || order.deliveryStatus === 'cancelled') ? '#c0392b' 
                              : '#c9a96e'
@@ -617,13 +620,13 @@ export default function AdminSupport() {
                         {order.deliveryStatus === 'refund_requested' ? 'Refund Req.' : (order.deliveryStatus || 'Pending')}
                       </span>
                     </div>
-                    <div style={{ fontSize: 11.5, color: '#8a8178', display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+                    <div style={{ fontSize: 12.5, color: '#756c63', display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
                       <span>{order.paystackReference || order.id.slice(0, 8).toUpperCase()}</span>
-                      <span style={{ fontWeight: 600, color: '#1a1714' }}>R{order.total ?? '0.00'}</span>
+                      <span style={{ fontWeight: 500, color: '#1a1714' }}>R{order.total ?? '0.00'}</span>
                     </div>
                     <button
                       onClick={() => navigate(`/admin/print/${order.id}`)}
-                      style={{ width: '100%', padding: '6px 0', fontSize: 11.5, fontWeight: 600, color: '#1a1714', background: 'transparent', border: '1px solid #d6cfc7', borderRadius: 6, cursor: 'pointer' }}
+                      style={{ width: '100%', padding: '6px 0', fontSize: 12.5, fontWeight: 500, color: '#1a1714', background: 'transparent', border: '1px solid #d6cfc7', borderRadius: 2, cursor: 'pointer' }}
                     >
                       View & Print →
                     </button>

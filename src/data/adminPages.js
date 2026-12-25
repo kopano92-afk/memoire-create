@@ -24,7 +24,7 @@ export const ADMIN_GROUPS = [
   ] },
   { label: "Magazines", pages: [
     { path: "/admin/designs", label: "Design studio", what: "Make new designs in seconds", icon: Wand2, who: templates, find: "template new create generate magazine cover" },
-    { path: "/admin/defaults", label: "Sample photos and words", what: "What each design shows before it is filled in", icon: LayoutTemplate, who: templates, find: "template defaults upload picture image cover" },
+    { path: "/admin/defaults", label: "Sample photos", what: "Photos and words in a design before it is filled in", icon: LayoutTemplate, who: templates, find: "template defaults upload picture image cover" },
     { path: "/admin/availability", label: "On or off", what: "Stop or allow orders for a design or size", icon: PackageX, who: (p) => p.canTemplates || p.canOrders, find: "availability stock coming soon pages unavailable paper" },
   ] },
   { label: "Money", pages: [

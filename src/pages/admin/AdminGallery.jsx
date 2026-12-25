@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { addDoc, collection, deleteDoc, doc, getDocs, serverTimestamp, updateDoc } from "firebase/firestore";
 import { Trash2 } from "lucide-react";
 import { db } from "../../firebase/config";
+import AdminHead from "../../components/AdminHead";
 import AdminNavBar from "../../components/AdminNavBar";
 import PhotoDrop from "../../components/PhotoDrop";
 import "./gallery.css";
@@ -70,10 +71,7 @@ export default function AdminGallery() {
     <div className="mc">
       <AdminNavBar />
       <main className="ag">
-        <header>
-          <h1 className="mc-h mc-h3">Printed gallery</h1>
-          <p>Photos of real printed magazines, for the Gallery page. They go on the website as soon as they upload.</p>
-        </header>
+        <AdminHead title="Printed" gold="gallery" help="Photos of real printed magazines, for the Gallery page. They go on the website as soon as they upload." />
         <PhotoDrop folder="gallery" multiple title="Add photos of your magazines" onUploaded={add} />
         {problem && <p role="alert" className="mc-bad">{problem}</p>}
         {items && !items.length && <p className="ag-none">No photos yet. Lay a printed magazine on a clean table near a window, and take the photo from above.</p>}

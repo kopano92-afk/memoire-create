@@ -3,21 +3,22 @@ import { collection, query, where, onSnapshot, doc, updateDoc } from "firebase/f
 import { db, auth } from "../../firebase/config";
 import { getFunctions, httpsCallable } from "firebase/functions";
 import AdminNavBar from "../../components/AdminNavBar";
+import AdminHead from "../../components/AdminHead";
 import { UserPlus, Package, LayoutTemplate, Headphones, X, Check, AlertCircle } from "lucide-react";
 
 const colors = {
   bg: "#faf8f5",
   text: "#1a1714",
   gold: "#c9a96e",
-  muted: "#a39a8f",
-  border: "#ece6dc",
+  muted: "#756c63",
+  border: "#d6cfc7",
   surface: "#ffffff",
   green: "#4a8f5f",
   red: "#c0392b",
   softGold: "#f7f0e3",
 };
 
-const shadow = "0 1px 2px rgba(20,18,15,0.02), 0 12px 32px rgba(20,18,15,0.035)";
+const shadow = "none";
 
 const ROLE_META = {
   orders: { label: "Orders", icon: Package, hint: "Process orders, print, update status" },
@@ -28,7 +29,7 @@ const ALL_ROLES = Object.keys(ROLE_META);
 
 function Card({ children, style }) {
   return (
-    <div style={{ background: colors.surface, border: `1px solid ${colors.border}`, borderRadius: 18, boxShadow: shadow, overflow: "hidden", ...style }}>
+    <div style={{ background: colors.surface, border: `1px solid ${colors.border}`, borderRadius: 2, boxShadow: shadow, overflow: "hidden", ...style }}>
       {children}
     </div>
   );
@@ -43,11 +44,11 @@ function RoleChip({ roleKey, active, onClick, disabled }) {
       disabled={disabled}
       title={meta.hint}
       style={{
-        display: "flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 16,
+        display: "flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 2,
         border: active ? "none" : `1px solid ${colors.border}`,
         background: active ? colors.text : "transparent",
         color: active ? "#fff" : colors.muted,
-        fontSize: 12, fontWeight: 600, cursor: disabled ? "not-allowed" : "pointer",
+        fontSize: 13, fontWeight: 500, cursor: disabled ? "not-allowed" : "pointer",
         opacity: disabled ? 0.5 : 1,
       }}
     >
@@ -83,10 +84,14 @@ export default function AdminStaffManagement() {
       setLoading(false);
     }, (err) => {
       console.error("Failed to load staff:", err);
+      setStatusMsg("Your team did not load. Check your internet and refresh the page.");
+      setStatusTone("red");
       setLoading(false);
     });
     return unsub;
   }, []);
+
+  const fail = (text) => { setStatusMsg(text); setStatusTone("red"); window.scrollTo({ top: 0, behavior: "smooth" }); };
 
   const toggleInviteRole = (r) => {
     setInviteRoles((prev) => (prev.includes(r) ? prev.filter((x) => x !== r) : [...prev, r]));
@@ -104,7 +109,7 @@ export default function AdminStaffManagement() {
       });
     } catch (err) {
       console.error("Failed to update roles:", err);
-      alert("Failed to update roles — check console.");
+      fail("That was not saved. Check your internet and try again.");
     }
   };
 
@@ -114,65 +119,66 @@ export default function AdminStaffManagement() {
       setEditingName(null);
     } catch (err) {
       console.error("Failed to update name:", err);
-      alert("Failed to update name — check console.");
+      fail("The name was not saved. Check your internet and try again.");
     }
   };
 
   const handleRemove = async (member) => {
     if (member.id === auth.currentUser?.uid) {
-      alert("You can't remove your own access from this screen.");
+      fail("You can’t remove yourself.");
       return;
     }
-    if (!window.confirm(`Remove ${member.email} completely? This disables their login immediately.`)) return;
+    if (!window.confirm(`Remove ${member.email}? They can’t sign in any more.`)) return;
     try {
       await removeStaffMemberFn({ uid: member.id });
     } catch (err) {
       console.error("Failed to remove staff:", err);
-      alert(err.message || "Failed to remove access — check console.");
+      fail(err.message || "This person was not removed. Try again.");
     }
   };
 
   const handleInvite = async (e) => {
     e.preventDefault();
     if (!inviteEmail.trim() || inviteRoles.length === 0) return;
+    // An invite replaces what somebody may open, so an owner would lose the owner's access.
+    const email = inviteEmail.trim().toLowerCase();
+    if (email === auth.currentUser?.email?.toLowerCase() || staff.some((m) => m.email?.toLowerCase() === email && m.roles?.includes("owner"))) {
+      fail("This person is an owner and can open everything already.");
+      return;
+    }
 
     setInviting(true);
     setStatusMsg("Sending invite…");
     setStatusTone("neutral");
     try {
       const result = await inviteStaffMember({ email: inviteEmail.trim(), roles: inviteRoles });
-      setStatusMsg(result.data.isNewAccount ? "Invite sent — they'll get an email to set their password." : "Access updated — they've been emailed.");
+      setStatusMsg(result.data.isNewAccount ? "Invite sent. They get an email to set their password." : "Saved. They got an email about it.");
       setStatusTone("green");
       setInviteEmail("");
       setInviteRoles([]);
     } catch (err) {
       console.error("Invite failed:", err);
-      setStatusMsg(err.message || "Invite failed — check console.");
+      setStatusMsg(err.message || "The invite was not sent. Try again.");
       setStatusTone("red");
     } finally {
       setInviting(false);
     }
   };
 
-  if (loading) return <div style={{ minHeight: "100vh", background: colors.bg }} />;
+  if (loading) return <div style={{ minHeight: "100vh", background: colors.bg }}><AdminNavBar /></div>;
 
   return (
     <div style={{ minHeight: "100vh", background: colors.bg, fontFamily: "'DM Sans', sans-serif" }}>
       <AdminNavBar />
 
-      <div style={{ maxWidth: 720, margin: "0 auto", padding: "48px 24px 100px" }}>
-        <h1 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 32, color: colors.text, margin: 0, letterSpacing: "-0.02em" }}>
-          Team
-        </h1>
-        <p style={{ fontSize: 14, color: colors.muted, margin: "12px 0 44px", lineHeight: 1.65, maxWidth: 480 }}>
-          Invite staff by email and control exactly what each person can access. New team members get an email to set their own password.
-        </p>
+      <div style={{ maxWidth: 1000, padding: "44px max(18px, 4.4vw) 100px" }}>
+        <AdminHead title="Your" gold="team" help="Invite people by email and choose what each one may open. They get an email to set their own password." />
 
         {/* ── INVITE FORM ── */}
         <Card style={{ marginBottom: 48 }}>
           <form onSubmit={handleInvite} style={{ padding: "26px 30px" }}>
-            <div style={{ fontSize: 11, letterSpacing: "0.09em", textTransform: "uppercase", color: colors.muted, fontWeight: 700, marginBottom: 14 }}>
-              Invite or update access
+            <div style={{ fontSize: 12, letterSpacing: "0.09em", textTransform: "uppercase", color: colors.muted, fontWeight: 500, marginBottom: 14 }}>
+              Invite someone
             </div>
 
             <input
@@ -182,13 +188,13 @@ export default function AdminStaffManagement() {
               onChange={(e) => setInviteEmail(e.target.value)}
               placeholder="colleague@example.com"
               style={{
-                width: "100%", padding: "11px 14px", borderRadius: 10, border: `1px solid ${colors.border}`,
-                background: colors.bg, color: colors.text, fontSize: 14, fontFamily: "'DM Sans', sans-serif",
+                width: "100%", padding: "11px 14px", borderRadius: 2, border: `1px solid ${colors.border}`,
+                background: colors.bg, color: colors.text, fontSize: 15, fontFamily: "'DM Sans', sans-serif",
                 outline: "none", boxSizing: "border-box", marginBottom: 16,
               }}
             />
 
-            <div style={{ fontSize: 12, color: colors.muted, marginBottom: 8 }}>Grant access to:</div>
+            <div style={{ fontSize: 13, color: colors.muted, marginBottom: 8 }}>What may they open?</div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 20 }}>
               {ALL_ROLES.map((r) => (
                 <RoleChip key={r} roleKey={r} active={inviteRoles.includes(r)} onClick={() => toggleInviteRole(r)} />
@@ -198,7 +204,7 @@ export default function AdminStaffManagement() {
             <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
               {statusMsg && (
                 <span style={{
-                  display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 500,
+                  display: "flex", alignItems: "center", gap: 6, fontSize: 13.5, fontWeight: 500,
                   color: statusTone === "red" ? colors.red : statusTone === "green" ? colors.green : colors.muted,
                 }}>
                   {statusTone === "green" && <Check size={13} strokeWidth={2.5} />}
@@ -212,24 +218,24 @@ export default function AdminStaffManagement() {
                 style={{
                   marginLeft: "auto", display: "flex", alignItems: "center", gap: 7,
                   padding: "11px 22px", background: colors.text, color: "white", border: "none",
-                  borderRadius: 10, cursor: inviting ? "not-allowed" : "pointer", fontWeight: 600, fontSize: 13,
+                  borderRadius: 2, cursor: inviting ? "not-allowed" : "pointer", fontWeight: 500, fontSize: 14,
                   opacity: inviting || !inviteEmail.trim() || inviteRoles.length === 0 ? 0.5 : 1,
                 }}
               >
-                <UserPlus size={14} /> {inviting ? "Sending…" : "Send Invite"}
+                <UserPlus size={14} /> {inviting ? "Sending…" : "Send the invite"}
               </button>
             </div>
           </form>
         </Card>
 
         {/* ── CURRENT STAFF ── */}
-        <div style={{ fontSize: 11, letterSpacing: "0.09em", textTransform: "uppercase", color: colors.muted, fontWeight: 700, marginBottom: 14 }}>
+        <div style={{ fontSize: 12, letterSpacing: "0.09em", textTransform: "uppercase", color: colors.muted, fontWeight: 500, marginBottom: 14 }}>
           Current team ({staff.length})
         </div>
 
         {staff.length === 0 ? (
-          <div style={{ textAlign: "center", padding: "36px 20px", color: colors.muted, fontSize: 13.5, border: `1px dashed ${colors.border}`, borderRadius: 16 }}>
-            No staff accounts yet.
+          <div style={{ textAlign: "center", padding: "36px 20px", color: colors.muted, fontSize: 14.5, border: `1px dashed ${colors.border}`, borderRadius: 2 }}>
+            It is only you for now. Invite someone above.
           </div>
         ) : (
           <Card>
@@ -245,25 +251,25 @@ export default function AdminStaffManagement() {
                           onChange={(e) => setNameInput(e.target.value)}
                           onKeyDown={(e) => { if (e.key === "Enter") saveDisplayName(member); if (e.key === "Escape") setEditingName(null); }}
                           placeholder="Display name customers will see"
-                          style={{ fontSize: 13, padding: "5px 9px", borderRadius: 6, border: `1px solid ${colors.border}`, outline: "none" }}
+                          style={{ fontSize: 14, padding: "5px 9px", borderRadius: 2, border: `1px solid ${colors.border}`, outline: "none" }}
                         />
                         <button onClick={() => saveDisplayName(member)} style={{ background: "none", border: "none", cursor: "pointer", color: colors.green }}><Check size={15} /></button>
                         <button onClick={() => setEditingName(null)} style={{ background: "none", border: "none", cursor: "pointer", color: colors.muted }}><X size={15} /></button>
                       </div>
                     ) : (
                       <span
-                        style={{ fontSize: 14, fontWeight: 600, color: colors.text, cursor: "pointer" }}
+                        style={{ fontSize: 15, fontWeight: 500, color: colors.text, cursor: "pointer" }}
                         onClick={() => { setEditingName(member.id); setNameInput(member.displayName || ""); }}
                         title="Click to set display name"
                       >
                         {member.displayName || member.email}
                         {member.id === auth.currentUser?.uid && <span style={{ color: colors.muted, fontWeight: 400 }}> (you)</span>}
                         {member.roles?.includes("owner") && (
-                          <span style={{ marginLeft: 8, fontSize: 10.5, fontWeight: 700, color: colors.gold, letterSpacing: "0.05em" }}>OWNER</span>
+                          <span style={{ marginLeft: 8, fontSize: 10.5, fontWeight: 500, color: "#96733a", letterSpacing: "0.05em" }}>OWNER</span>
                         )}
                       </span>
                     )}
-                    {member.displayName && <div style={{ fontSize: 11, color: colors.muted, marginTop: 1 }}>{member.email}</div>}
+                    {member.displayName && <div style={{ fontSize: 12, color: colors.muted, marginTop: 1 }}>{member.email}</div>}
                   </div>
                   {member.id !== auth.currentUser?.uid && (
                     <button

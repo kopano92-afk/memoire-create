@@ -295,9 +295,9 @@ export default function AdminWebsite() {
   return (
     <div className="se mc">
       <div className="se-top">
-        <AdminNavBar />
+        <AdminNavBar wide />
         <div className="se-intro">
-          <h1 className="mc-h mc-h3">Edit the website</h1>
+          <h1 className="mc-h mc-h3">Edit the <em>website</em></h1>
           <p>Tap any words or picture below to change them. Nothing goes live until you press Save.</p>
         </div>
       </div>

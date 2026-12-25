@@ -1,6 +1,7 @@
 .ah { display: grid; gap: 28px; padding: 28px var(--pad) 90px; }
 .ah > * { min-width: 0; }
 .ah-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
+.ah-top .an-head { margin: 0; }
 .ah-top p { margin-top: 6px; color: var(--muted); }
 .ah-save { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 .ah-preview { padding: 22px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
