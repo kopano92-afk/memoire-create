@@ -112,7 +112,7 @@ export async function drawDesign(recipe, { templates, pool, own = [] }) {
     }
   }
   const words = wordsFor(Template, mix, templates, category, name);
-  const { colors, styles } = await styleMagazine({ Template, look, layout, textValues: {}, words, lockedText: new Set() });
+  const { colors, styles } = await styleMagazine({ Template, look, layout, textValues: {}, words, lockedText: new Set(), coverRoom: 800 });
 
   const photos = {};
   const uploads = {};

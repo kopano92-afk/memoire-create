@@ -236,15 +236,18 @@ const contrast = (a, b) => {
 
 // Text must take no more room than the words the template was designed with,
 // and must end before the bottom of the page.
-function fitFont(make, el, text, style, hasOwnText) {
+// `room` is the widest a line may be, for covers with a decorated edge.
+function fitFont(make, el, text, style, hasOwnText, room = Infinity) {
   const width = `${el.style.width}px`;
   const before = make(el.className, { width, ...designedStyle(el) }, el.defaultText || "");
   const node = make(el.className, { width, ...designedStyle(el), ...style }, text);
   const size = parseFloat(getComputedStyle(before).fontSize);
   const roomBelow = PAGE_HEIGHT - 20 - el.style.top;
   const allowed = Math.min(Math.max(before.scrollHeight * (hasOwnText ? 1.12 : 1.04), size * 1.2), Math.max(roomBelow, 20));
+  const line = document.createRange();
+  const tooWide = () => { line.selectNodeContents(node); return line.getBoundingClientRect().width > room; };
   let next = size;
-  while ((node.scrollHeight > allowed || node.scrollWidth > node.clientWidth + 1) && next > size * 0.55 && next > 9) {
+  while ((node.scrollHeight > allowed || node.scrollWidth > node.clientWidth + 1 || (room < Infinity && tooWide())) && next > size * 0.55 && next > 9) {
     next -= Math.max(0.5, size * 0.03);
     node.style.fontSize = `${next}px`;
   }
@@ -253,7 +256,7 @@ function fitFont(make, el, text, style, hasOwnText) {
 
 // Builds colours and text styles. `look` null keeps the template's own look and
 // only repairs text that would not fit or could not be read.
-export async function styleMagazine({ Template, look, layout, textValues, words, lockedText }) {
+export async function styleMagazine({ Template, look, layout, textValues, words, lockedText, coverRoom }) {
   try {
     if (look) await Promise.all(look.fonts.map((f) => document.fonts.load(`16px ${f}`)));
     await document.fonts.ready;
@@ -284,7 +287,7 @@ export async function styleMagazine({ Template, look, layout, textValues, words,
       const behind = shown && /[a-z]/i.test(text) ? backdropOf(make, els, el, page, colors, Template, layout) : null;
       if (behind && contrast(shown, behind) < 2) style.color = luminance(behind) > 0.2 ? "#17140f" : "#f6f2ea";
 
-      const size = fitFont(make, el, text, { fontFamily: style.fontFamily || "" }, words[el.key] !== undefined);
+      const size = fitFont(make, el, text, { fontFamily: style.fontFamily || "" }, words[el.key] !== undefined, page === 0 || page === Template.PAGES.length - 1 ? coverRoom : undefined);
       if (size) style.fontSize = size;
       if (Object.keys(style).length) styles[el.key] = style;
     }));
