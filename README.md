@@ -37,7 +37,7 @@ Designed, coded, reviewed and tested by **kop** ([@kopano92-afk](https://github.
 │   ├── utils/        Helpers (cost calculator, bookkeeping, file picking...)
 │   ├── App.jsx       Routes
 │   └── main.jsx      Entry point
-├── public/           Static files served as-is (favicon, NFC video player)
+├── public/           Static files served as-is (icons, share picture, NFC video player)
 ├── functions/        Firebase Cloud Functions (orders, email, payments, moderation, NFC redirect)
 ├── practice/         Practice copy (npm run practice)
 ├── firebase.json     Firebase hosting/functions/storage config
