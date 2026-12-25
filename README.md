@@ -26,6 +26,7 @@ Designed, coded, reviewed and tested by **kop** ([@kopano92-afk](https://github.
 ├── src/
 │   ├── components/   Shared UI (editor pieces, nav bars, chat widget, loaders)
 │   ├── constants/    Theme constants
+│   ├── design/       The look of the site: colours, menu, covers, 3D magazine, cover rack
 │   ├── data/         Template catalogue, pricing, availability
 │   ├── firebase/     Firebase client setup (reads values from .env)
 │   ├── hooks/        Custom React hooks

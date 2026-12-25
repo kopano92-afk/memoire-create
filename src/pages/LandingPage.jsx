@@ -55,16 +55,19 @@ function Film({ world, setWorld, onMake, making }) {
   useEffect(() => {
     let frame;
     const el = film.current;
-    const watch = () => {
-      frame = requestAnimationFrame(watch);
-      setWorld(Math.min(WORLDS.length - 1, Math.floor((el.currentTime + 0.02) / WORLD_SECONDS)));
+    // Where the browser can, follow the frame on screen instead of the clock.
+    const ask = (fn) => (el.requestVideoFrameCallback ? el.requestVideoFrameCallback(fn) : requestAnimationFrame(fn));
+    const stop = () => (el.cancelVideoFrameCallback ? el.cancelVideoFrameCallback(frame) : cancelAnimationFrame(frame));
+    const watch = (now, shown) => {
+      frame = ask(watch);
+      setWorld(Math.min(WORLDS.length - 1, Math.floor(((shown?.mediaTime ?? el.currentTime) + 0.01) / WORLD_SECONDS)));
     };
     const seen = new IntersectionObserver(([e]) => {
-      cancelAnimationFrame(frame);
+      stop();
       if (e.isIntersecting) { watch(); if (!calm && el.dataset.held !== "1") el.play().catch(() => {}); } else el.pause();
     });
     seen.observe(el);
-    return () => { cancelAnimationFrame(frame); seen.disconnect(); };
+    return () => { stop(); seen.disconnect(); };
   }, [setWorld]);
 
   const goTo = (i) => {
@@ -314,8 +317,8 @@ function Sorting({ onMake }) {
 const GIVEN = [
   { img: 0, x: 15.5, y: 6, w: 59, h: 36, f: ["-120%", "-60%", "-20deg"], tag: ["Sipho added a photo", 2, 0] },
   { img: 2, x: 15.5, y: 43.5, w: 28, h: 21, f: ["-160%", "60%", "14deg"], tag: ["Auntie Nomsa added a photo", 0, 61] },
-  { text: "I’ve never seen your father dance like that. Not once in forty years.", by: "Gogo", x: 46, y: 44, w: 29, h: 21, f: ["190%", "20%", "8deg"], tag: ["Gogo wrote you something", 47, 36] },
-  { img: 1, x: 15.5, y: 66, w: 59, h: 17.5, f: ["120%", "160%", "-12deg"], tag: ["Lindiwe added a photo", 52, 82] },
+  { text: "I’ve never seen your father dance like that. Not once in forty years.", by: "Gogo", x: 46, y: 44, w: 29, h: 21, f: ["190%", "20%", "8deg"], tag: ["Gogo wrote you something", 34, 36] },
+  { img: 1, x: 15.5, y: 66, w: 59, h: 17.5, f: ["120%", "160%", "-12deg"], tag: ["Lindiwe added a photo", 40, 82] },
 ];
 
 function Together() {
