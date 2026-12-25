@@ -13,6 +13,7 @@ import { Ask, EditorBar, EditorMore, EditorTools, LinkDialog, PageStrip, PageTur
 import { collectSlots } from "../magazine/layout";
 import { getIssue, setIssue } from "../design/issue";
 import { applyLook } from "../design/looks";
+import { CloseButton } from "../design/SiteNav";
 import { priceFor } from "../design/DesignSheet";
 import useShop from "../design/useShop";
 import { getFunctions, httpsCallable } from "firebase/functions";
@@ -189,6 +190,7 @@ export default function PersonalisationPage() {
   const [linkEditor, setLinkEditor] = useState(null);
   const [trayOpen, setTrayOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [hintGone, setHintGone] = useState(false);
   const [question, setQuestion] = useState(null); // { title, text, yes, onYes }
 
   // The page takes on the colour of the occasion, and the chat bubble moves out of the way.
@@ -979,10 +981,11 @@ export default function PersonalisationPage() {
                     <button type="button" className="mc-btn flip small" onClick={placing ? () => setPlacing(null) : handleUndoPlaced}>{placing ? "Cancel" : "Undo"}</button>
                   </div>
                 )}
-                {canUseMaker && draftLoaded && !placing && !placed && !moderationError && !makerOpen && userPhotosCount === 0 && newPage === 0 && (
+                {canUseMaker && draftLoaded && !placing && !placed && !moderationError && !makerOpen && userPhotosCount === 0 && newPage === 0 && !hintGone && (
                   <div className="ed-note">
                     <span>In a hurry? Give us your photos.</span>
                     <button type="button" className="mc-btn flip small" onClick={() => setMakerOpen(true)}>Design it for me</button>
+                    <CloseButton label="Hide this" onClick={() => setHintGone(true)} />
                   </div>
                 )}
               </div>
