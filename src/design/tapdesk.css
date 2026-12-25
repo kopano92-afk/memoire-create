@@ -1,0 +1,31 @@
+/* The magazine and the phone that touches it. */
+.lp-desk { position: relative; width: 100%; height: min(118vw, 600px); touch-action: pan-y; }
+.lp-desk .mag { position: absolute; left: 0; bottom: 0; width: min(62%, 350px); aspect-ratio: 1 / 1.414; transform: rotate(-7deg); }
+.lp-desk .mag canvas { display: block; width: 100%; height: 100%; box-shadow: 0 24px 50px #1a171447; }
+.lp-desk .mag i { position: absolute; inset: 0; border: 2px solid var(--gold); opacity: 0; pointer-events: none; }
+.lp-desk.ping .mag i { animation: lp-ping .9s ease-out; }
+.lp-desk.ping .mag i + i { animation-delay: .16s; }
+@keyframes lp-ping { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(1.35); } }
+.lp-phone { position: absolute; right: 0; top: 0; width: min(47%, 232px); aspect-ratio: 9 / 18.6; border: 0; border-radius: 34px; background: #1a1714; color: var(--gold-lt); box-shadow: 0 0 0 1px #c9a96e66, 0 30px 60px #1a171440; overflow: hidden; text-align: center; touch-action: none; transition: transform .55s cubic-bezier(.3, 1.3, .5, 1); }
+.lp-phone video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s; }
+.lp-phone b { position: absolute; left: 14px; right: 14px; top: 50%; transform: translateY(-50%); font: italic 400 clamp(21px, 5.6vw, 28px)/1.2 var(--display); }
+.lp-desk.play .lp-phone video { opacity: 1; }
+.lp-desk.play .lp-phone b { opacity: 0; }
+@media (min-width: 900px) { .lp-desk { height: 640px; max-width: 620px; justify-self: end; } }
+.lp-desk .mag img { display: block; width: 100%; height: 100%; object-fit: cover; box-shadow: 0 24px 50px #1a171447; }
+
+/* The chosen magazine, playing on the phone like a film. */
+.mf { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity .35s; background: #1a1714; }
+.lp-desk.play .mf { opacity: 1; }
+.mf-back { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(22px) brightness(.42); }
+.mf-book { position: absolute; left: 0; right: 0; top: 46%; aspect-ratio: 1 / 1.414; transform: translateY(-50%); perspective: 900px; }
+.mf-leaf { position: absolute; inset: 0; transform-origin: 0 50%; backface-visibility: hidden; transition: transform .85s cubic-bezier(.45, .05, .25, 1); }
+.mf-leaf.gone { transform: rotateY(-115deg); }
+.mf-leaf .mc-mag { width: 100%; height: 100%; border-radius: 0; }
+.mf-leaf.on > .mf-zoom { animation: mf-zoom var(--stay) linear both; }
+.mf-zoom { position: absolute; inset: 0; transform-origin: var(--at, 50% 40%); }
+@keyframes mf-zoom { to { transform: scale(1.07); } }
+.mf-name { position: absolute; left: 14px; right: 14px; bottom: 8%; color: #faf8f5; font: italic 400 clamp(16px, 4.6vw, 21px)/1.2 var(--display); }
+.mf-bar { position: absolute; left: 16px; right: 16px; bottom: 5%; height: 2px; background: #faf8f540; overflow: hidden; }
+.mf-bar i { display: block; height: 100%; background: var(--gold); transform-origin: 0 50%; transition: transform var(--stay) linear; }
+@media (prefers-reduced-motion: reduce) { .mf-leaf { transition: none; } .mf-leaf.on > .mf-zoom { animation: none; } }

@@ -8,7 +8,7 @@ import useUserRole from '../hooks/useUserRole';
 import {
   LogOut, Shield, Package, LayoutTemplate, Settings, DollarSign, BookOpen,
   MessageSquare, Users, BarChart3, Tag, ExternalLink, PackageX, Ticket, Clock,
-  Menu, X, ScrollText, Image, Star
+  Menu, X, ScrollText, Image, Star, Smartphone
 } from 'lucide-react';
 
 const colors = {
@@ -104,6 +104,7 @@ export default function AdminNavBar() {
       items: [
         { path: '/admin/templates', label: 'Templates', icon: LayoutTemplate },
         { path: '/admin/defaults', label: 'Defaults', icon: Settings },
+        { path: '/admin/homepage', label: 'Homepage', icon: Smartphone },
         { path: '/admin/gallery', label: 'Gallery', icon: Image },
         { path: '/admin/reviews', label: 'Reviews', icon: Star },
       ],

@@ -4,11 +4,13 @@ import { collection, doc, getDoc, getDocs, query, where } from "firebase/firesto
 import { db } from "../firebase/config";
 import { formatGiftDate, earliestGiftDate } from "../data/gift";
 import { faqs } from "../data/faqs";
+import { tapDesign, useTapChoice } from "../data/homepage";
 import { pickFile } from "../utils/pickFile";
 import SiteNav, { SiteFooter } from "../design/SiteNav";
 import Newsstand from "../design/Newsstand";
 import Barcode from "../design/Barcode";
 import Questions from "../design/Questions";
+import TapDesk from "../design/TapDesk";
 import useShop from "../design/useShop";
 import { addShots, setIssue, useIssue } from "../design/issue";
 import { COVERS, LOOKS, occOf } from "../design/looks";
@@ -350,56 +352,9 @@ function Together() {
   );
 }
 
-function Tap({ coverRef, drawn }) {
-  const desk = useRef(null);
-  const phone = useRef(null);
-  const video = useRef(null);
-  const mini = useRef(null);
-  const drag = useRef(null);
-  const moved = useRef(0);
-  const [playing, setPlaying] = useState(false);
-  const [ping, setPing] = useState(false);
-
-  useEffect(() => {
-    if (drawn) mini.current.getContext("2d").drawImage(coverRef.current, 0, 0, 600, 848);
-  }, [drawn, coverRef]);
-
-  const play = () => {
-    if (playing) return;
-    setPlaying(true);
-    setPing(true);
-    setTimeout(() => setPing(false), 1300);
-    video.current.play().catch(() => {});
-    navigator.vibrate?.(30);
-  };
-  // Shows itself once, the first time it scrolls into view.
-  const show = useRef(null);
-  useEffect(() => { show.current = () => { if (!playing && !drag.current) click(); }; });
-  useEffect(() => {
-    const seen = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      seen.disconnect();
-      show.current();
-    }, { threshold: 0.6 });
-    seen.observe(desk.current);
-    return () => seen.disconnect();
-  }, []);
-  const mag = () => desk.current.querySelector(".mag");
-  const touching = () => {
-    if (!phone.current || !mag()) return;
-    const a = phone.current.getBoundingClientRect();
-    const b = mag().getBoundingClientRect();
-    return a.left + a.width * 0.35 < b.right && a.bottom - a.height * 0.3 > b.top;
-  };
-  const place = (t) => { phone.current.style.transform = t; };
-  const home = () => { drag.current = null; phone.current.style.transition = ""; place(""); };
-  function click() {
-    if (moved.current > 12) return;
-    if (playing) { setPlaying(false); video.current.pause(); video.current.currentTime = 0; return; }
-    place(`translate(${-(phone.current.offsetLeft - mag().offsetWidth * 0.42)}px, ${desk.current.clientHeight - phone.current.offsetHeight - 10}px) rotate(-7deg)`);
-    setTimeout(() => { play(); setTimeout(home, 650); }, calm ? 0 : 480);
-  }
-
+function Tap({ coverRef, drawn, templates }) {
+  const saved = useTapChoice();
+  const choice = useMemo(() => tapDesign(saved, templates), [saved, templates]);
   return (
     <section className="lp-sec lp-tap">
       <div className="words">
@@ -407,25 +362,7 @@ function Tap({ coverRef, drawn }) {
         <h2 className="mc-h mc-h2">Tap to unlock a <em>living memory</em></h2>
         <p className="mc-lead">A chip in your magazine holds a video: the speech, the first dance, a message from Gogo. Touch a phone to it and it starts. No app needed, and it’s free with every order.</p>
       </div>
-      <div ref={desk} className={`lp-desk ${playing ? "play" : ""} ${ping ? "ping" : ""}`}>
-        <div className="mag"><canvas ref={mini} width="600" height="848" /><i /><i /></div>
-        <button
-          type="button" ref={phone} className="lp-phone" aria-label="Touch the phone to the magazine to play the video" onClick={click}
-          onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY }; moved.current = 0; phone.current.style.transition = "none"; phone.current.setPointerCapture(e.pointerId); }}
-          onPointerMove={(e) => {
-            if (!drag.current) return;
-            const x = e.clientX - drag.current.x;
-            const y = e.clientY - drag.current.y;
-            moved.current = Math.max(moved.current, Math.hypot(x, y));
-            place(`translate(${x}px, ${y}px)`);
-            if (moved.current > 12 && touching()) play();
-          }}
-          onPointerUp={home} onPointerCancel={home}
-        >
-          <video ref={video} src="/site/tap.mp4" muted loop playsInline preload="none" />
-          <b>Drag me onto the magazine</b>
-        </button>
-      </div>
+      <TapDesk key={choice?.template.id ?? "own"} choice={choice} coverRef={coverRef} drawn={drawn} />
     </section>
   );
 }
@@ -554,7 +491,7 @@ export default function LandingPage() {
         <Stage issue={issue} coverRef={cover} onDrawn={onDrawn} onMake={make} making={templates.length > 0} />
         <Sorting onMake={make} />
         <Together />
-        <Tap coverRef={cover} drawn={drawn} />
+        <Tap coverRef={cover} drawn={drawn} templates={templates} />
         <section id="templates">
           <div className="lp-sec head mc-paper">
             <p className="mc-eyebrow">Template gallery</p>
