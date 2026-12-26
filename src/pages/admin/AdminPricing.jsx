@@ -2,28 +2,29 @@ import { useState, useEffect } from "react";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../../firebase/config";
 import AdminNavBar from "../../components/AdminNavBar";
+import AdminHead from "../../components/AdminHead";
 import { Tag, Truck, Check, AlertCircle, Percent } from "lucide-react";
 import { DEFAULT_PAGE_OPTIONS, DEFAULT_DELIVERY_OPTIONS } from "../../data/pricing";
 
 const colors = {
-  bg: "#faf8f5", text: "#1a1714", gold: "#c9a96e", muted: "#a39a8f",
-  border: "#ece6dc", surface: "#ffffff", green: "#4a8f5f", red: "#c0392b", softGold: "#f7f0e3",
+  bg: "#faf8f5", text: "#1a1714", gold: "#c9a96e", muted: "#756c63",
+  border: "#d6cfc7", surface: "#ffffff", green: "#4a8f5f", red: "#c0392b", softGold: "#f7f0e3",
 };
-const shadow = "0 1px 2px rgba(20,18,15,0.02), 0 12px 32px rgba(20,18,15,0.035)";
+const shadow = "none";
 
 function Eyebrow({ children }) {
-  return <div style={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: colors.muted, fontWeight: 600, marginBottom: 4 }}>{children}</div>;
+  return <div style={{ fontSize: 12, letterSpacing: "0.1em", textTransform: "uppercase", color: colors.muted, fontWeight: 500, marginBottom: 4 }}>{children}</div>;
 }
 function SectionTitle({ children, icon: Icon }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 24 }}>
       {Icon && <Icon size={16} color={colors.gold} />}
-      <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, fontWeight: 600, color: colors.text }}>{children}</span>
+      <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, fontWeight: 400, color: colors.text }}>{children}</span>
     </div>
   );
 }
 function Card({ children, style }) {
-  return <div style={{ background: colors.surface, border: `1px solid ${colors.border}`, borderRadius: 18, boxShadow: shadow, overflow: "hidden", ...style }}>{children}</div>;
+  return <div style={{ background: colors.surface, border: `1px solid ${colors.border}`, borderRadius: 2, boxShadow: shadow, overflow: "hidden", ...style }}>{children}</div>;
 }
 
 export default function AdminPricing() {
@@ -31,6 +32,7 @@ export default function AdminPricing() {
   const [deliveryPrices, setDeliveryPrices] = useState({});
   const [discounts, setDiscounts] = useState({});
   const [loading, setLoading] = useState(true);
+  const [ready, setReady] = useState(false); // never save over prices that did not load
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
   const [statusTone, setStatusTone] = useState("neutral");
@@ -57,8 +59,11 @@ export default function AdminPricing() {
           ...Object.fromEntries(DEFAULT_PAGE_OPTIONS.map((p) => [p.pages, { type: "percentage", value: 0, active: false }])),
           ...discountData,
         });
+        setReady(true);
       } catch (err) {
         console.error("Failed to load pricing:", err);
+        setStatusMsg("Your prices did not load, so they can’t be changed now. Refresh the page.");
+        setStatusTone("red");
       } finally {
         setLoading(false);
       }
@@ -67,6 +72,13 @@ export default function AdminPricing() {
   }, []);
 
   const handleSave = async () => {
+    const wrong = DEFAULT_PAGE_OPTIONS.find((p) => !(standardPrices[p.pages] > 0));
+    const off = DEFAULT_PAGE_OPTIONS.find((p) => { const d = discounts[p.pages]; return d?.active && (d.type === "percentage" ? d.value >= 100 : d.value >= standardPrices[p.pages]); });
+    if (wrong || off) {
+      setStatusMsg(wrong ? `Give ${wrong.pages} pages a price above R0.` : `The discount on ${off.pages} pages makes it free. Make it smaller.`);
+      setStatusTone("red");
+      return;
+    }
     setSaving(true);
     setStatusMsg("Saving…");
     setStatusTone("neutral");
@@ -82,12 +94,12 @@ export default function AdminPricing() {
           updatedAt: serverTimestamp(),
         }, { merge: true }),
       ]);
-      setStatusMsg("Saved — live everywhere immediately");
+      setStatusMsg("Saved. Customers pay these prices now.");
       setStatusTone("green");
       setTimeout(() => setStatusMsg(""), 3000);
     } catch (err) {
       console.error("Failed to save pricing:", err);
-      setStatusMsg(`Save failed — ${err.code || err.message}`);
+      setStatusMsg("That was not saved. Check your internet and try again.");
       setStatusTone("red");
     } finally {
       setSaving(false);
@@ -95,20 +107,17 @@ export default function AdminPricing() {
   };
 
   const inputStyle = {
-    width: "100%", padding: "10px 12px 10px 28px", borderRadius: 9, border: `1px solid ${colors.border}`,
-    background: colors.bg, color: colors.text, fontSize: 14, fontWeight: 500, outline: "none",
+    width: "100%", padding: "10px 12px 10px 28px", borderRadius: 2, border: `1px solid ${colors.border}`,
+    background: colors.bg, color: colors.text, fontSize: 15, fontWeight: 500, outline: "none",
   };
 
-  if (loading) return <div style={{ minHeight: "100vh", background: colors.bg }} />;
+  if (loading) return <div style={{ minHeight: "100vh", background: colors.bg }}><AdminNavBar /></div>;
 
   return (
     <div style={{ minHeight: "100vh", background: colors.bg, fontFamily: "'DM Sans', sans-serif" }}>
       <AdminNavBar />
-      <div style={{ maxWidth: 720, margin: "0 auto", padding: "48px 24px 100px" }}>
-        <h1 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 32, color: colors.text, margin: 0 }}>Pricing</h1>
-        <p style={{ fontSize: 14, color: colors.muted, margin: "12px 0 40px", lineHeight: 1.65, maxWidth: 480 }}>
-          These are the real prices customers pay — changes take effect immediately across the whole site, with no deploy needed.
-        </p>
+      <div style={{ maxWidth: 1000, padding: "44px max(18px, 4.4vw) 100px" }}>
+        <AdminHead title="Your" gold="prices" help="This is what customers pay. A change shows on the whole site as soon as you save it." />
 
         <SectionTitle icon={Tag}>Magazine price</SectionTitle>
         <Card style={{ marginBottom: 40 }}>
@@ -116,7 +125,7 @@ export default function AdminPricing() {
             <div key={p.pages} style={{ padding: "18px 24px", borderBottom: i < DEFAULT_PAGE_OPTIONS.length - 1 ? `1px solid ${colors.border}` : "none" }}>
               <Eyebrow>{p.pages} pages{p.popular ? " · Popular" : ""}</Eyebrow>
               <div style={{ position: "relative", maxWidth: 220, marginTop: 6 }}>
-                <span style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", fontSize: 14, color: colors.muted }}>R</span>
+                <span style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", fontSize: 15, color: colors.muted }}>R</span>
                 <input
                   type="number" min="0"
                   value={standardPrices[p.pages] ?? p.price}
@@ -134,7 +143,7 @@ export default function AdminPricing() {
             <div key={d.id} style={{ padding: "18px 24px", borderBottom: i < DEFAULT_DELIVERY_OPTIONS.length - 1 ? `1px solid ${colors.border}` : "none" }}>
               <Eyebrow>{d.label}{d.disabled ? " · Currently disabled in checkout" : ""}</Eyebrow>
               <div style={{ position: "relative", maxWidth: 220, marginTop: 6 }}>
-                <span style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", fontSize: 14, color: colors.muted }}>R</span>
+                <span style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", fontSize: 15, color: colors.muted }}>R</span>
                 <input
                   type="number" min="0"
                   value={deliveryPrices[d.id] ?? d.price}
@@ -160,7 +169,7 @@ export default function AdminPricing() {
               <div key={p.pages} style={{ padding: "20px 24px", borderBottom: i < DEFAULT_PAGE_OPTIONS.length - 1 ? `1px solid ${colors.border}` : "none" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
                   <Eyebrow>{p.pages} pages</Eyebrow>
-                  <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 12.5, fontWeight: 600, color: d.active ? colors.green : colors.muted }}>
+                  <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 13.5, fontWeight: 500, color: d.active ? colors.green : colors.muted }}>
                     <input
                       type="checkbox"
                       checked={!!d.active}
@@ -181,7 +190,7 @@ export default function AdminPricing() {
                         border: d.type === t ? `1px solid ${colors.gold}` : `1px solid ${colors.border}`,
                         background: d.type === t ? colors.softGold : "transparent",
                         color: d.type === t ? colors.text : colors.muted,
-                        fontSize: 12.5, fontWeight: 600,
+                        fontSize: 13.5, fontWeight: 500,
                       }}
                     >
                       {t === "percentage" ? "% Percentage" : "R Flat amount"}
@@ -190,7 +199,7 @@ export default function AdminPricing() {
                 </div>
 
                 <div style={{ position: "relative", maxWidth: 220 }}>
-                  <span style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", fontSize: 14, color: colors.muted }}>
+                  <span style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", fontSize: 15, color: colors.muted }}>
                     {d.type === "percentage" ? "%" : "R"}
                   </span>
                   <input
@@ -202,7 +211,7 @@ export default function AdminPricing() {
                 </div>
 
                 {d.active && clampedPreview > 0 && (
-                  <div style={{ marginTop: 10, fontSize: 12.5, color: colors.muted }}>
+                  <div style={{ marginTop: 10, fontSize: 13.5, color: colors.muted }}>
                     R{basePrice} → <strong style={{ color: colors.green }}>R{basePrice - clampedPreview}</strong> (−R{clampedPreview})
                   </div>
                 )}
@@ -213,7 +222,7 @@ export default function AdminPricing() {
 
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           {statusMsg && (
-            <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 500, color: statusTone === "red" ? colors.red : statusTone === "green" ? colors.green : colors.muted }}>
+            <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13.5, fontWeight: 500, color: statusTone === "red" ? colors.red : statusTone === "green" ? colors.green : colors.muted }}>
               {statusTone === "green" && <Check size={13} strokeWidth={2.5} />}
               {statusTone === "red" && <AlertCircle size={13} strokeWidth={2.5} />}
               {statusMsg}
@@ -221,8 +230,8 @@ export default function AdminPricing() {
           )}
           <button
             onClick={handleSave}
-            disabled={saving}
-            style={{ marginLeft: "auto", padding: "12px 26px", background: colors.text, color: "white", border: "none", borderRadius: 12, cursor: saving ? "not-allowed" : "pointer", fontWeight: 600, fontSize: 13, opacity: saving ? 0.6 : 1 }}
+            disabled={saving || !ready}
+            style={{ marginLeft: "auto", padding: "12px 26px", background: colors.text, color: "white", border: "none", borderRadius: 2, cursor: saving ? "not-allowed" : "pointer", fontWeight: 500, fontSize: 14, opacity: saving ? 0.6 : 1 }}
           >
             {saving ? "Saving…" : "Save Pricing"}
           </button>

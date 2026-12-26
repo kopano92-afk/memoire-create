@@ -15,6 +15,7 @@ import { EMPTY_BRIEF, getOccasion } from "../magazine/brief";
 import { mixLooks, pickLook, styleMagazine } from "../magazine/looks";
 import { canMix, getMixTemplate, makeMix, MAX_LIKES, mixDefaults, mixOverrides, resolveTemplate } from "../magazine/mix";
 import { hasBadLink, isScanOn, readScan, scanDesign, scanFields, scanValues, scanWords } from "../magazine/scan";
+import { decorColors } from "../magazine/decor";
 import { loadSetups, useTemplateSetups } from "../hooks/useTemplateSetups";
 import { writeWords } from "../magazine/words";
 import { getFriendPhoto } from "../firebase/friends";
@@ -65,7 +66,7 @@ function useBriefPreview({ on, Template, mix, category, nfc, overrides, brief, q
     if (!on) return;
     let live = true;
     const timer = setTimeout(async () => {
-      const next = await styleMagazine({ Template, look: pickLook(brief.mood), layout: current, textValues, words: {}, lockedText: new Set() }).catch(() => NO_LOOK);
+      const next = await styleMagazine({ Template, look: current.presetId ? current.look : pickLook(brief.mood), layout: current, textValues, words: {}, lockedText: new Set() }).catch(() => NO_LOOK);
       if (live) setMood(next);
     }, 60);
     return () => { live = false; clearTimeout(timer); };
@@ -162,15 +163,16 @@ export default function MagazineMaker({
 
   const questions = [
     { id: "names", title: "Who is it for?" },
-    { id: "mood", title: "What should it feel like?" },
+    // A studio design comes with its own colours.
+    ...(current.presetId ? [] : [{ id: "mood", title: "What should it feel like?" }]),
     { id: "place", title: "When and where was it?" },
     ...occasion.ask.map((q) => ({ ...q, title: q.label })),
     { id: "message", title: "One thing you want to say to them" },
     // Designs already picked on the designs page are not asked for again.
-    ...(canMix(Number(templateId)) && !(initialBrief?.likes?.length > 1) ? [{ id: "likes", title: "Like more than one design?" }] : []),
+    ...(canMix(Number(templateId)) && !current.presetId && !(initialBrief?.likes?.length > 1) ? [{ id: "likes", title: "Like more than one design?" }] : []),
   ];
   // Answers given on the designs page are not asked for again.
-  const [at, setAt] = useState(initialBrief?.names ? (initialBrief.mood ? 2 : 1) : 0);
+  const [at, setAt] = useState(initialBrief?.names ? (initialBrief.mood && !current.presetId ? 2 : 1) : 0);
   const question = questions[Math.min(at, questions.length - 1)];
 
   const libraryRef = useRef([]);
@@ -226,6 +228,7 @@ export default function MagazineMaker({
     setMix(ids.length > 1 ? makeMix(ids, { locked: lockedPages() }) : null);
   };
   const newLook = async (previous) => {
+    if (current.presetId && !previous) return current.look;
     if (!mix) return pickLook(brief.mood, previous);
     if (looksRef.current.likes !== likes.join()) looksRef.current = { likes: likes.join(), looks: await mixLooks(likes.map((id) => resolveTemplate(id))) };
     return pickLook(brief.mood, previous, looksRef.current.looks);
@@ -334,6 +337,11 @@ export default function MagazineMaker({
 
       const design = {
         boxes: layout.boxes, splits: layout.splits, flips: layout.flips, colors, words, brief, scan: scanDesign(scan), ...(usedMix ? { mix: usedMix } : {}),
+        // What makes a studio design its own goes along through every shuffle.
+        ...(current.presetId && {
+          presetId: current.presetId, name: current.name, category: current.category, look: look || current.look,
+          ...(current.decor && { decor: { ...current.decor, colors: decorColors(look || current.look) } }),
+        }),
         styled: Object.fromEntries(Object.keys(styles).map((k) => [k, true])),
         filled: Object.fromEntries([...filledKeys].map((k) => [k, true])),
       };
@@ -378,7 +386,7 @@ export default function MagazineMaker({
   const shufflePhotos = () => arrange({ ...draft, chosen: draft.handPicked ? draft.chosen : freshSet(SHUFFLE), chaos: SHUFFLE });
   const shuffleLayout = () => arrange({ ...draft, layout: null, remix: true, chaos: 0.1 });
   const shuffleLook = () => compose({ ...draft, look: () => newLook(draft.look) });
-  const originalLook = () => compose({ ...draft, look: null });
+  const originalLook = () => compose({ ...draft, look: current.presetId ? current.look : null });
   const redeal = () => {
     if (!mix) return null;
     const next = makeMix(likes, { locked: lockedPages(), previous: mix });
@@ -631,7 +639,7 @@ export default function MagazineMaker({
               {mix && <button type="button" className="mm-secondary" disabled={busy} onClick={shufflePages}>Mix of designs</button>}
               <button type="button" className="mm-secondary" disabled={busy} onClick={shuffleLook}>Colours & fonts</button>
               <button type="button" className="mm-secondary" disabled={busy || coverIsKept || library.length < 2} onClick={changeCover}>Cover</button>
-              {draft.look && <button type="button" className="mm-link" disabled={busy} onClick={originalLook}>{mix ? "Use each design's own colours" : "Use the design's own colours"}</button>}
+              {draft.look && draft.look !== current.look && <button type="button" className="mm-link" disabled={busy} onClick={originalLook}>{mix && !current.presetId ? "Use each design's own colours" : "Use the design's own colours"}</button>}
             </div>
             <div className={`mm-pages ${busy ? "mm-busy" : ""}`}>
               {Array.from({ length: pageCount }).map((_, i) => (

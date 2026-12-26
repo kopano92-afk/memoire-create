@@ -34,14 +34,19 @@ export default function useShop() {
     return () => { on = false; };
   }, []);
 
-  const shop = useMemo(() => ({ ...pricing, availability }), [pricing, availability]);
+  // A studio design is in stock when the design its cover comes from is, and has 12 pages.
+  const stock = useMemo(() => ({
+    ...availability,
+    ...Object.fromEntries(templates.filter((t) => t.baseId).map((t) => [t.id, { ...availability[t.baseId], 24: { available: false, reason: "Coming soon" } }])),
+  }), [availability, templates]);
+  const shop = useMemo(() => ({ ...pricing, availability: stock }), [pricing, stock]);
 
   const use = useCallback(({ template, pages, price, guided, mood = "", likes }) => {
     track(template);
     if (template.category) setIssue({ category: template.category });
     navigate("/personalise", {
       state: {
-        templateId: template.id, pageCount: pages, price,
+        templateId: template.baseId || template.id, presetId: template.baseId ? template.id : null, pageCount: pages, price,
         ...(guided ? { brief: { names: getIssue().name, ...(mood && { mood }), ...(likes?.length > 1 && { likes }) } } : {}),
       },
     });

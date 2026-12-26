@@ -1,0 +1,9 @@
+.as-back { display: none; }
+/* On a phone: the list first, then the conversation, then that customer's orders. */
+@media (max-width: 899px) {
+  .as .as-cols { flex-direction: column; height: auto !important; min-height: 60vh; }
+  .as .as-list, .as .as-orders { width: 100% !important; box-sizing: border-box; }
+  .as .as-cols.open .as-list, .as .as-cols:not(.open) .as-talk { display: none !important; }
+  .as .as-cols.open .as-talk { flex: none !important; height: calc(100dvh - 190px); min-height: 420px; }
+  .as-back { display: block; flex: none; min-height: 46px; padding: 0 16px; border: 0; border-bottom: 1px solid #d6cfc7; background: none; color: #1a1714; font: 500 15px "DM Sans", sans-serif; text-align: left; cursor: pointer; }
+}

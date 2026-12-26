@@ -1,0 +1,13 @@
+.ar { display: grid; gap: 34px; padding: 34px var(--pad) 90px; }
+.ar > * { min-width: 0; }
+.ar header { display: grid; gap: 14px; justify-items: start; }
+.ar-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 30px; }
+.ar-list li { display: grid; gap: 10px; align-content: start; padding-top: 18px; border-top: 1px solid var(--line); }
+.ar-list b { font-weight: 500; }
+.ar-stars { color: var(--gold-dk); letter-spacing: .12em; }
+.ar-list blockquote { font: 400 19px/1.45 var(--display); overflow-wrap: anywhere; }
+.ar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; color: var(--muted); font-size: 14.5px; }
+.ar-row .mc-round { margin-left: auto; }
+.ar form { display: grid; gap: 14px; justify-items: start; padding: 24px; background: var(--surface); border-radius: 2px; }
+.ar form .mc-field { width: 100%; }
+@media (min-width: 900px) { .ar { grid-template-columns: minmax(0, 1fr) 340px; gap: 40px 60px; } .ar header { grid-column: 1 / -1; } .ar form { align-self: start; } }

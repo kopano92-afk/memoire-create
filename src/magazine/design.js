@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo } from "react";
+import { decorElement } from "./decor";
 
 // ── Magazine design ─────────────────────────────────────────────────
 // A customer's version of a template: which photo frames were merged or split,
@@ -12,6 +13,7 @@ export const DESIGN_KEY = "_design";
 export const PAGE_WIDTH = 1000;
 export const PAGE_HEIGHT = 1414;
 export const NFC_PAGE = 10;
+const LAST_PAGE = 11;
 
 export const EMPTY_DESIGN = { boxes: {}, splits: {}, flips: {}, colors: {} };
 
@@ -42,6 +44,13 @@ export function applyDesign(elements, page, design) {
       const { key, ...box } = splits[el.key];
       out.push({ ...next, key, style: { ...next.style, ...box } });
     }
+  }
+
+  const decor = design.decor && decorElement(page, LAST_PAGE, design.decor);
+  if (decor) {
+    // Behind everything but the paper, or over the photo on the covers.
+    const paperAt = out.findLastIndex((el) => el.type === "static" && el.style?.width >= PAGE_WIDTH && el.style?.height >= PAGE_HEIGHT * 0.9 && !(el.style.zIndex > 1));
+    out.splice(decor.over ? out.length : paperAt + 1, 0, decor.el);
   }
 
   if (page === NFC_PAGE && design.scan) return arrangeScanPage(out, design.scan);

@@ -1,15 +1,20 @@
 import { useState, useEffect } from "react";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { db, storage } from "../../firebase/config";
+import { db } from "../../firebase/config";
 import { getTemplateComponent } from "../../templates";
-import { autoFitImage } from "../../components/EditorComponents"; 
 import AdminNavBar from '../../components/AdminNavBar';
+import { CloseButton, Dialog } from "../../design/SiteNav";
 import { Rnd } from "react-rnd";
 import ShapeQR from "../../components/ShapeQR";
 import { TEMPLATES } from "../../data/templates";
 import { A4Stage, getCanvasSize } from "../../components/A4Stage";
-import { pickFile } from "../../utils/pickFile";
+import PhotoDrop from "../../components/PhotoDrop";
+import { collectSlots, choosePhotos, placePhotos } from "../../magazine/layout";
+import { analysePhoto, cropPhoto, markDuplicates, warmUpFaceFinder } from "../../magazine/photoAnalysis";
+import { EMPTY_DESIGN } from "../../magazine/design";
+import { fewAtATime, uploadPicture } from "../../utils/uploadPicture";
+import "../../design/theme.css";
+import "./defaults.css";
 
 const TEMPLATES_BY_CATEGORY = TEMPLATES.reduce((groups, t) => {
   const cat = t.category || "Uncategorized";
@@ -37,7 +42,8 @@ export default function AdminTemplateDefaults() {
 
   // ── PHOTO TRAY & UPLOAD STATES ──
   const [photoTray, setPhotoTray] = useState([]);
-  const [addingToTrayCount, setAddingToTrayCount] = useState(0);
+  const [sorting, setSorting] = useState(""); // what the photo box says while it works
+  const [savedAs, setSavedAs] = useState(null); // everything as it was last saved, to spot changes
   const [activeSlotForModal, setActiveSlotForModal] = useState(null); // Controls the popup
   const [selectedTrayItem, setSelectedTrayItem] = useState(null);     // Controls click-to-place
 
@@ -66,8 +72,21 @@ export default function AdminTemplateDefaults() {
     loadGlobalSettings();
   }, []);
 
+  const asSaved = (o) => JSON.stringify([o.photos, o.textValues, o.textStyles, o.photoBoxOverrides, o.coverImageUrl, o.coverExtrasColor, o.elements]);
+  const now = asSaved({ photos, textValues, textStyles, photoBoxOverrides, coverImageUrl, coverExtrasColor, elements: elementsOverrides });
+  const changed = savedAs !== null && savedAs !== now;
   useEffect(() => {
+    if (!changed) return;
+    const warn = (e) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [changed]);
+  const goTo = (id) => { if (!changed || window.confirm("You have changes that are not saved. Leave them behind?")) setTemplateId(id); };
+
+  useEffect(() => {
+    let on = true;
     const loadDefaults = async () => {
+      setSavedAs(null);
       setPhotos({}); setTextValues({}); setTextStyles({}); setPhotoBoxOverrides({}); setNewPage(0);
       setCoverImageUrl(""); setCoverExtrasColor("#000000");
       setElementsOverrides({}); setSelectedId(null);
@@ -76,9 +95,10 @@ export default function AdminTemplateDefaults() {
       setActiveSlotForModal(null);
       setStatusMsg("Loading...");
       try {
-        const snap = await getDoc(doc(db, "template_defaults", String(templateId)));
+        const [snap, overrideSnap] = await Promise.all(["template_defaults", "template_overrides"].map((c) => getDoc(doc(db, c, String(templateId)))));
+        if (!on) return;
+        const d = snap.data() || {};
         if (snap.exists()) {
-          const d = snap.data();
           if (d.photos) setPhotos(d.photos);
           if (d.textValues) setTextValues(d.textValues);
           if (d.textStyles) setTextStyles(d.textStyles);
@@ -87,18 +107,20 @@ export default function AdminTemplateDefaults() {
           if (d.coverExtrasColor) setCoverExtrasColor(d.coverExtrasColor);
         }
 
-        const overrideSnap = await getDoc(doc(db, "template_overrides", String(templateId)));
         if (overrideSnap.exists()) {
           const od = overrideSnap.data();
           if (od.elements) setElementsOverrides(od.elements);
         }
+        setSavedAs(asSaved({ photos: d.photos || {}, textValues: d.textValues || {}, textStyles: d.textStyles || {}, photoBoxOverrides: d.photoBoxOverrides || {}, coverImageUrl: d.coverImageUrl || "", coverExtrasColor: d.coverExtrasColor || "#000000", elements: overrideSnap.data()?.elements || {} }));
         setStatusMsg("");
       } catch (err) {
+        if (!on) return;
         console.error(err);
-        setStatusMsg("Failed to load defaults");
+        setStatusMsg("⚠ This design did not load. Refresh the page before you change it.");
       }
     };
     loadDefaults();
+    return () => { on = false; };
   }, [templateId]);
 
   const handleToggleGlobalWatermark = async () => {
@@ -109,76 +131,75 @@ export default function AdminTemplateDefaults() {
         showWatermarkGlobal: nextVal,
         updatedAt: serverTimestamp()
       }, { merge: true });
-      setStatusMsg(`✓ Watermark ${nextVal ? "Enabled" : "Disabled"}`);
+      setStatusMsg(nextVal ? "The web address shows on covers" : "The web address is off covers");
       setTimeout(() => setStatusMsg(""), 3000);
     } catch (err) {
       console.error(err);
-      setStatusMsg("⚠ Failed to update global setting");
+      setGlobalWatermark(!nextVal);
+      setStatusMsg("⚠ That did not save. Try again.");
     }
   };
 
   const handleSave = async () => {
     setSaving(true);
-    setStatusMsg("Saving updates...");
+    setStatusMsg("");
     try {
-      await setDoc(doc(db, "template_defaults", String(templateId)), {
-        photos, textValues, textStyles, photoBoxOverrides, coverImageUrl, coverExtrasColor, updatedAt: serverTimestamp()
-      }, { merge: true });
+      // mergeFields replaces each field whole, so a photo you removed stays removed.
+      const fields = { photos, textValues, textStyles, photoBoxOverrides, coverImageUrl, coverExtrasColor, updatedAt: serverTimestamp() };
+      await setDoc(doc(db, "template_defaults", String(templateId)), fields, { mergeFields: Object.keys(fields) });
+      await setDoc(doc(db, "template_overrides", String(templateId)), { elements: elementsOverrides, updatedAt: serverTimestamp() }, { mergeFields: ["elements", "updatedAt"] });
+      setSavedAs(now);
 
-      await setDoc(doc(db, "template_overrides", String(templateId)), {
-        elements: elementsOverrides, updatedAt: serverTimestamp()
-      }, { merge: true });
-
-      setStatusMsg("✓ Saved live for all users");
+      setStatusMsg("Saved. Customers see it now.");
       setTimeout(() => setStatusMsg(""), 3000);
     } catch (err) {
       console.error(err);
-      setStatusMsg("⚠ Save failed");
+      setStatusMsg("⚠ It did not save. Check your internet and try again.");
     } finally {
       setSaving(false);
     }
   };
 
-  const handleCoverImageUpload = () => {
-    pickFile({
-      onFiles: async (fileList) => {
-        const file = fileList[0];
-        if (!file) return;
-        setStatusMsg("Uploading cover image...");
-        try {
-          const { blob } = await autoFitImage(file, 1200, 1600);
-          const storageRef = ref(storage, `template-covers/${templateId}-${Date.now()}.jpg`);
-          await uploadBytes(storageRef, blob);
-          const url = await getDownloadURL(storageRef);
-          setCoverImageUrl(url);
-          setStatusMsg("Cover image ready");
-        } catch (err) {
-          console.error("Cover upload failed:", err);
-          setStatusMsg("⚠ Cover upload failed");
-        }
-      },
-    });
+  // Sorts photos the way it works for customers: finds faces, blurry ones and doubles.
+  const addToTray = async (files) => {
+    warmUpFaceFinder();
+    const list = [...photoTray];
+    let failed = 0;
+    for (let i = 0; i < files.length; i++) {
+      setSorting(`Looking at photo ${i + 1} of ${files.length}`);
+      try { list.push(await analysePhoto(files[i])); } catch { failed += 1; }
+    }
+    setPhotoTray(markDuplicates(list));
+    setSorting("");
+    setStatusMsg(failed ? `⚠ ${failed} ${failed === 1 ? "photo" : "photos"} would not open. Try JPG or PNG.` : "");
   };
 
-  // ── PHOTO TRAY MANAGEMENT ──
-  const handleAddToTray = () => {
-    pickFile({
-      multiple: true,
-      onFiles: (fileList) => {
-        const files = Array.from(fileList);
-        if (files.length === 0) return;
-        setAddingToTrayCount((prev) => prev + files.length);
-        files.forEach((file) => {
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            setPhotoTray((prev) => [...prev, { id: crypto.randomUUID(), dataUrl: ev.target.result, file, name: file.name }]);
-            setAddingToTrayCount((prev) => Math.max(0, prev - 1));
-          };
-          reader.onerror = () => setAddingToTrayCount((prev) => Math.max(0, prev - 1));
-          reader.readAsDataURL(file);
-        });
-      },
+  // Crops the best photos to fit and puts them on every page.
+  const fillPages = async () => {
+    const Template = getTemplateComponent(templateId);
+    const slots = collectSlots(Template, true, EMPTY_DESIGN, elementsOverrides);
+    const good = photoTray.filter((p) => !p.issue);
+    const use = choosePhotos(good.length ? good : photoTray, slots.length, 0.1);
+    const { placements } = placePhotos(use, slots);
+    let done = 0, failed = 0;
+    setSorting(`Placing photo 1 of ${placements.length}`);
+    await fewAtATime(placements, async ({ slot, photo, crop }) => {
+      try {
+        const blob = await cropPhoto(photo.file, crop, 1800, 2400, 0.9);
+        const url = await uploadPicture(new File([blob], photo.name, { type: "image/jpeg" }), { folder: templateId, max: 2400 });
+        setPhotos((prev) => ({ ...prev, [slot.key]: url }));
+        setPhotoBoxOverrides((prev) => { const next = { ...prev }; delete next[slot.key]; return next; });
+      } catch (err) {
+        console.error("Could not place a photo:", err);
+        failed += 1;
+      }
+      done += 1;
+      setSorting(`Placing photo ${Math.min(done + 1, placements.length)} of ${placements.length}`);
     });
+    setSorting("");
+    const left = slots.length - placements.length;
+    setStatusMsg(failed ? `⚠ ${failed} ${failed === 1 ? "photo" : "photos"} did not upload. Try again.`
+      : left > 0 ? `Placed ${placements.length}. ${left} more ${left === 1 ? "space keeps its" : "spaces keep their"} old photo. Check the pages, then save.` : "Every page is filled. Check them, then save.");
   };
 
   const handleRemoveFromTray = (id) => {
@@ -200,49 +221,21 @@ export default function AdminTemplateDefaults() {
     }
   };
 
-  // ── UPLOAD WORKERS ──
-  const triggerDirectUpload = (slotKey) => {
-    setActiveSlotForModal(null);
-    pickFile({
-      onFiles: async (fileList) => {
-        const file = fileList[0];
-        if (!file) return;
-
-        setPhotoUploadStatus(prev => ({ ...prev, [slotKey]: "uploading" }));
-        try {
-          const { blob } = await autoFitImage(file, 2400, 3200);
-          const storageRef = ref(storage, `template-defaults/${templateId}/${slotKey}-${Date.now()}.jpg`);
-          await uploadBytes(storageRef, blob);
-          const url = await getDownloadURL(storageRef);
-
-          setPhotos(prev => ({ ...prev, [slotKey]: url }));
-          setPhotoBoxOverrides(prev => { const next = { ...prev }; delete next[slotKey]; return next; });
-          setPhotoUploadStatus(prev => ({ ...prev, [slotKey]: "done" }));
-        } catch (err) {
-          console.error("Upload failed:", err);
-          setPhotoUploadStatus(prev => ({ ...prev, [slotKey]: "error" }));
-        }
-      },
-    });
-  };
-
-  const handleAssignFromTray = async (slotKey, trayItem) => {
+  // ── ONE PHOTO ON ONE SPOT ──
+  const placeOne = async (slotKey, file) => {
     setActiveSlotForModal(null);
     setPhotoUploadStatus(prev => ({ ...prev, [slotKey]: "uploading" }));
     try {
-      const { blob } = await autoFitImage(trayItem.file, 2400, 3200);
-      const storageRef = ref(storage, `template-defaults/${templateId}/${slotKey}-${Date.now()}.jpg`);
-      await uploadBytes(storageRef, blob);
-      const url = await getDownloadURL(storageRef);
-
+      const url = await uploadPicture(file, { folder: templateId, max: 2800 });
       setPhotos(prev => ({ ...prev, [slotKey]: url }));
       setPhotoBoxOverrides(prev => { const next = { ...prev }; delete next[slotKey]; return next; });
       setPhotoUploadStatus(prev => ({ ...prev, [slotKey]: "done" }));
     } catch (err) {
-      console.error("Tray photo upload failed:", err);
+      setStatusMsg(`⚠ ${err.message}`);
       setPhotoUploadStatus(prev => ({ ...prev, [slotKey]: "error" }));
     }
   };
+  const handleAssignFromTray = (slotKey, trayItem) => placeOne(slotKey, trayItem.file);
 
   // ── OVERLAY MANAGEMENT ──
   const handlePhotoBoxChange = (id, patch) => setPhotoBoxOverrides(prev => ({ ...prev, [id]: { ...(prev[id] || {}), ...patch } }));
@@ -262,7 +255,7 @@ export default function AdminTemplateDefaults() {
       [id]: {
         id, page: newPage, type, shape, 
         x: 340, y: 500, width, height,
-        defaultUrl: type === 'qr' && shape !== 'circle' ? "https://vrcollection.com" : "",
+        defaultUrl: type === 'qr' && shape !== 'circle' ? "https://memoirecreate.co.za" : "",
         defaultText: type === 'text' ? "Add text here" : "",
         label: shape === 'circle' ? "Scan for video" : "Photo",
         fontFamily: "'DM Sans', sans-serif", fontSize: 24, color: "#1a1714", textAlign: "left", zIndex: 100
@@ -319,230 +312,88 @@ export default function AdminTemplateDefaults() {
     <div style={{ background: "#faf8f5", minHeight: "100vh", fontFamily: "'DM Sans', sans-serif" }}>
       <AdminNavBar />
 
-      {/* ── MODAL: TRAY SELECTION / DIRECT UPLOAD ── */}
       {activeSlotForModal && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 9999, background: "rgba(26,23,20,0.8)", display: "flex", alignItems: "center", justifyContent: "center", backdropFilter: "blur(4px)" }} onClick={() => setActiveSlotForModal(null)}>
-          <div style={{ background: "white", padding: 30, borderRadius: 8, width: 440, maxWidth: "90%", boxShadow: "0 24px 48px rgba(0,0,0,0.2)" }} onClick={e => e.stopPropagation()}>
-            <h3 style={{ margin: "0 0 8px 0", fontFamily: "'Playfair Display', serif", fontSize: 24, color: "#1a1714" }}>Select Photo</h3>
-            <p style={{ margin: "0 0 20px 0", fontSize: 13, color: "#8a8178" }}>Upload a new file from your device, or choose one from your tray.</p>
-            
-            <button onClick={() => triggerDirectUpload(activeSlotForModal)} style={{ width: "100%", padding: "14px", background: "#1a1714", color: "white", border: "none", borderRadius: 4, cursor: "pointer", fontWeight: 600, fontSize: 13, marginBottom: 20 }}>
-              + Upload from Device
-            </button>
-
-            {photoTray.length > 0 && (
-              <>
-                <div style={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "#8a8178", marginBottom: 12, fontWeight: 600, borderTop: "1px solid #d6cfc7", paddingTop: 20 }}>
-                  Or choose from Tray
-                </div>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, maxHeight: 300, overflowY: "auto", paddingRight: 4 }}>
-                  {photoTray.map(item => (
-                    <img 
-                      key={item.id} 
-                      src={item.dataUrl} 
-                      onClick={() => handleAssignFromTray(activeSlotForModal, item)} 
-                      alt="tray"
-                      style={{ width: "100%", aspectRatio: "1/1", objectFit: "cover", cursor: "pointer", borderRadius: 4, border: "1px solid #d6cfc7" }} 
-                    />
-                  ))}
-                </div>
-              </>
-            )}
-
-            <div style={{ marginTop: 24, textAlign: "center" }}>
-              <button onClick={() => setActiveSlotForModal(null)} style={{ padding: "8px 24px", background: "transparent", color: "#8a8178", border: "none", cursor: "pointer", fontWeight: 600, fontSize: 13, textDecoration: "underline" }}>Cancel</button>
-            </div>
+        <Dialog onClose={() => setActiveSlotForModal(null)} aria-labelledby="td-pick">
+          <div className="td-pick">
+            <header><h2 className="mc-h mc-h3" id="td-pick">Change this photo</h2><CloseButton onClick={() => setActiveSlotForModal(null)} /></header>
+            <PhotoDrop onFiles={([file]) => placeOne(activeSlotForModal, file)} title="Add a photo" />
+            {photoTray.length > 0 && <>
+              <p className="mc-label">Or use one you already added</p>
+              <div className="td-tray">{photoTray.map((item) => <button key={item.id} type="button" onClick={() => handleAssignFromTray(activeSlotForModal, item)}><img src={item.thumb} alt={item.name} /></button>)}</div>
+            </>}
           </div>
-        </div>
+        </Dialog>
       )}
 
-      {/* TOP SETTINGS BAR */}
-      <div style={{ padding: "12px 24px", background: "white", borderBottom: "1px solid #d6cfc7", display: "flex", alignItems: "center", justifyContent: "space-between", position: "sticky", top: 65, zIndex: 99, flexWrap: "wrap", gap: 12 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <h2 style={{ fontSize: 16, margin: 0, fontWeight: 600 }}>Master Editor</h2>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, borderLeft: "1px solid #d6cfc7", paddingLeft: 16 }}>
-            <div onClick={handleCoverImageUpload} style={{ width: 40, height: 52, borderRadius: 3, border: "1px solid #d6cfc7", backgroundImage: coverImageUrl ? `url(${coverImageUrl})` : "none", backgroundSize: "cover", backgroundPosition: "center", backgroundColor: "#f2ede7", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, color: "#8a8178" }}>
-              {!coverImageUrl && "+"}
-            </div>
-            <button onClick={handleCoverImageUpload} style={{ padding: "8px 12px", border: "1px solid #d6cfc7", background: "white", borderRadius: 4, fontSize: 12, cursor: "pointer", color: "#1a1714" }}>
-              {coverImageUrl ? "Change cover" : "Set cover image"}
-            </button>
-          </div>
-          <select value={templateId} onChange={e => setTemplateId(Number(e.target.value))} style={{ padding: "8px 12px", border: "1px solid #d6cfc7", borderRadius: 4, fontFamily: "'DM Sans', sans-serif", fontSize: 13, maxWidth: 260 }}>
-            {SORTED_CATEGORIES.map(cat => (
-              <optgroup key={cat} label={cat}>
-                {TEMPLATES_BY_CATEGORY[cat].map(t => (
-                  <option key={t.id} value={t.id}>{t.name}</option>
-                ))}
-              </optgroup>
-            ))}
+      <header className="mc td-top">
+        <div className="td-title">
+          <h1 className="mc-h mc-h3">Sample photos <em>and words</em></h1>
+          <p className="mc-small">What people see before they add their own. Tap a photo or any words on the page to change them.</p>
+        </div>
+        <label className="td-which"><span className="mc-label">Design</span>
+          <select className="mc-input" value={templateId} onChange={(e) => goTo(Number(e.target.value))}>
+            {SORTED_CATEGORIES.map((cat) => <optgroup key={cat} label={cat}>{TEMPLATES_BY_CATEGORY[cat].map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</optgroup>)}
           </select>
+        </label>
+        <div className="td-save">
+          <span role="status" className={statusMsg.includes("⚠") ? "mc-bad" : "mc-small"}>{statusMsg.replace("⚠ ", "") || (changed ? "Not saved yet" : "")}</span>
+          <button type="button" className="mc-btn" onClick={handleSave} disabled={saving || !!sorting || !changed}>{saving ? "Saving" : "Save"}</button>
         </div>
+      </header>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 8, background: "#f2ede7", padding: "6px 12px", borderRadius: 6 }}>
-          <span style={{ fontSize: 12, fontWeight: 600, color: "#1a1714" }}>Global Watermark:</span>
-          <button 
-            onClick={handleToggleGlobalWatermark}
-            style={{ padding: "4px 10px", borderRadius: 4, border: "none", background: globalWatermark ? "#27ae60" : "#c0392b", color: "white", fontSize: 11, fontWeight: 600, cursor: "pointer" }}
-          >
-            {globalWatermark ? "ON (All Templates)" : "OFF"}
-          </button>
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 10, background: "#f2ede7", padding: 4, borderRadius: 6 }}>
-          <button onClick={() => { setEditMode("content"); setSelectedId(null); }} style={{ padding: "8px 14px", border: "none", borderRadius: 4, background: editMode === "content" ? "white" : "transparent", color: editMode === "content" ? "#1a1714" : "#8a8178", fontSize: 12, fontWeight: 600, cursor: "pointer", boxShadow: editMode === "content" ? "0 2px 8px rgba(0,0,0,0.05)" : "none" }}>
-            1. Edit Base Defaults
-          </button>
-          <button onClick={() => setEditMode("overlay")} style={{ padding: "8px 14px", border: "none", borderRadius: 4, background: editMode === "overlay" ? "white" : "transparent", color: editMode === "overlay" ? "#1a1714" : "#8a8178", fontSize: 12, fontWeight: 600, cursor: "pointer", boxShadow: editMode === "overlay" ? "0 2px 8px rgba(0,0,0,0.05)" : "none" }}>
-            2. Add Layout Overlays
-          </button>
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, paddingRight: 16, borderRight: "1px solid #d6cfc7" }}>
-            <span style={{ fontSize: 12, fontWeight: 600, color: "#1a1714" }}>Color:</span>
-            <input type="color" value={coverExtrasColor} onChange={e => setCoverExtrasColor(e.target.value)} style={{ width: 28, height: 28, border: "none", cursor: "pointer", background: "transparent", padding: 0 }} />
+      <div className="td-body">
+        <aside className="mc td-side">
+          <div className="mc-chips" role="group" aria-label="What to change">
+            <button type="button" className="mc-chip" aria-pressed={editMode === "content"} onClick={() => { setEditMode("content"); setSelectedId(null); }}>Photos and words</button>
+            <button type="button" className="mc-chip" aria-pressed={editMode === "overlay"} onClick={() => setEditMode("overlay")}>Extra boxes</button>
           </div>
-          <span style={{ fontSize: 13, color: statusMsg.includes("⚠") ? "#c0392b" : "#5f8d6b", fontWeight: 500 }}>{statusMsg}</span>
-          <button onClick={handleSave} disabled={saving} style={{ padding: "9px 20px", background: "#1a1714", color: "white", border: "none", borderRadius: 3, cursor: saving ? "not-allowed" : "pointer", fontWeight: 600, fontSize: 13 }}>
-            {saving ? "Saving..." : "Save Template Live"}
-          </button>
-        </div>
-      </div>
-
-      <div style={{ display: "flex", alignItems: "flex-start", padding: "30px", gap: 30, justifyContent: "center" }}>
-        
-        {/* ── LEFT SIDEBAR: PHOTO TRAY (Only in Content Mode) ── */}
-        {editMode === "content" && (
-          <div style={{ width: 280, background: "white", border: "1px solid #d6cfc7", borderRadius: 6, padding: 20, flexShrink: 0, position: "sticky", top: 140, maxHeight: "calc(100vh - 160px)", display: "flex", flexDirection: "column" }}>
-            <div style={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "#8a8178", marginBottom: 16, fontWeight: 600, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              Photo Tray
-              {photoTray.length > 0 && (
-                <button onClick={() => { setPhotoTray([]); setSelectedTrayItem(null); }} style={{ background: "transparent", border: "none", color: "#c0392b", fontSize: 10, cursor: "pointer", fontWeight: 600, padding: 0 }}>Clear All</button>
-              )}
-            </div>
-            
-            <button onClick={handleAddToTray} disabled={addingToTrayCount > 0} style={{ padding: "10px", border: "1px dashed #b6874a", background: "#fdfaf5", color: "#b6874a", borderRadius: 4, cursor: addingToTrayCount > 0 ? "not-allowed" : "pointer", fontSize: 13, fontWeight: 500, width: "100%", marginBottom: 16, flexShrink: 0 }}>
-              {addingToTrayCount > 0 ? `Adding ${addingToTrayCount}...` : "+ Select Photos"}
-            </button>
-
-            <div style={{ overflowY: "auto", flex: 1, paddingRight: 4 }}>
-              {photoTray.length === 0 && addingToTrayCount === 0 ? (
-                <div style={{ fontSize: 12, color: "#8a8178", textAlign: "center", marginTop: 20, lineHeight: 1.5 }}>
-                  Click <strong>+ Select Photos</strong> to load images into the tray.<br/><br/>Then, click any tray image to select it, and tap an empty slot on the canvas to place it instantly!
-                </div>
-              ) : (
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                  {photoTray.map(item => {
-                    const isSelected = selectedTrayItem?.id === item.id;
-                    return (
-                      <div 
-                        key={item.id} 
-                        style={{ 
-                          position: "relative", width: "100%", aspectRatio: "1 / 1", cursor: "pointer",
-                          border: isSelected ? "3px solid #c9a96e" : "1px solid #d6cfc7", borderRadius: 4,
-                          boxShadow: isSelected ? "0 4px 12px rgba(201,169,110,0.4)" : "none",
-                          transform: isSelected ? "scale(1.02)" : "scale(1)", transition: "all 0.1s"
-                        }}
-                        onClick={() => setSelectedTrayItem(isSelected ? null : item)}
-                      >
-                        <img src={item.dataUrl} alt="tray" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 2 }} />
-                        <button onClick={(e) => { e.stopPropagation(); handleRemoveFromTray(item.id); }} style={{ position: "absolute", top: -6, right: -6, width: 22, height: 22, borderRadius: "50%", background: "#1a1714", color: "white", border: "none", fontSize: 11, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 4px rgba(0,0,0,0.2)" }}>✕</button>
-                      </div>
-                    );
-                  })}
-                  {Array.from({ length: addingToTrayCount }).map((_, i) => (
-                    <div key={i} style={{ width: "100%", aspectRatio: "1 / 1", borderRadius: 4, border: "1px dashed #d6cfc7", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, color: "#8a8178", background: "#faf8f5" }}>...</div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        <div className="admin-stage-wrap" style={{ display: "flex", flexDirection: "column", alignItems: "center", minHeight: "80vh", width: "100%", maxWidth: 900 }} onClick={() => setSelectedId(null)}>
-          <A4Stage pageWidth={stageWidth} pageHeight={stageHeight}>
-            <div style={{ position: "absolute", inset: 0, pointerEvents: editMode === "content" ? "auto" : "none", opacity: editMode === "content" ? 1 : 0.4, transition: "opacity 0.2s" }}>
-              <TemplateRenderer
-                photos={photos} textValues={textValues} textStyles={textStyles} editable={true} initialPage={newPage} onPageChange={setNewPage}
-                photoUploadStatus={photoUploadStatus} 
-                onPhotoSlotClick={handlePhotoSlotClick} // WE INTERCEPT THIS!
-                onTextChange={(key, val) => setTextValues(prev => ({ ...prev, [key]: val }))}
-                onTextStyleChange={(key, val) => setTextStyles(prev => ({ ...prev, [key]: { ...prev[key], ...val } }))}
-                photoBoxOverrides={photoBoxOverrides} onPhotoBoxChange={handlePhotoBoxChange} onRemovePhotoBox={handleRemovePhotoBox}
-              />
-            </div>
-
-            <div style={{ position: "absolute", inset: 0, pointerEvents: editMode === "overlay" ? "auto" : "none" }}>
-              {Object.entries(elementsOverrides).filter(([, el]) => el.page === newPage).map(([id, el]) => {
-                let isLinked = false;
-                if (el.type === "qr" && el.shape === "circle") {
-                  try { const val = JSON.parse(el.defaultUrl); isLinked = val?.type === "link" && val.url; } catch { /* not JSON: treat as plain value */ }
-                }
-
-                return (
-                  <Rnd
-                    key={id} size={{ width: el.width, height: el.height }} position={{ x: el.x, y: el.y }}
-                    onDragStop={(e, d) => handleOverrideChange(id, { x: d.x, y: d.y })}
-                    onResizeStop={(e, dir, ref, delta, pos) => handleOverrideChange(id, { width: parseInt(ref.style.width), height: parseInt(ref.style.height), ...pos })}
-                    bounds="parent" dragHandleClassName="ovr-drag"
-                    style={{ zIndex: el.zIndex || 100, border: selectedId === id ? "2px solid #1a1714" : "1px dashed #c9a96e", borderRadius: el.shape === "circle" ? "50%" : 0 }}
-                    onClick={(e) => { e.stopPropagation(); setSelectedId(id); setEditMode("overlay"); }}
-                  >
-                    {selectedId === id && <div className="ovr-drag" style={{ position: "absolute", top: -22, left: "50%", transform: "translateX(-50%)", background: "#1a1714", color: "white", padding: "2px 10px", fontSize: 10, cursor: "grab", borderRadius: "3px 3px 0 0" }}>MOVE</div>}
-                    {selectedId === id && <button onMouseDown={e => e.stopPropagation()} onClick={() => handleRemoveOverride(id)} style={{ position: "absolute", top: -10, right: -10, width: 22, height: 22, borderRadius: "50%", background: "#c0392b", color: "white", border: "none", fontSize: 11, cursor: "pointer", zIndex: 10 }}>✕</button>}
-
-                    {el.type === "qr" && el.shape !== "circle" && (
-                      <div style={{ width: "100%", height: "100%", background: "#fff", padding: 6, borderRadius: 4, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                        <ShapeQR url={el.defaultUrl || "https://vrcollection.com"} color="#111" size="100%" bgColor="#ffffff" />
-                      </div>
-                    )}
-                    {el.type === "qr" && el.shape === "circle" && (
-                      <div style={{ width: "100%", height: "100%", background: isLinked ? "#fff" : "rgba(0,0,0,0.03)", borderRadius: "50%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", border: isLinked ? "2px solid #111" : "2px dashed #999" }}>
-                        <span style={{ fontFamily:"'Playfair Display', serif", fontWeight:900, fontSize:20, color:"#111", letterSpacing:"0.04em" }}>))) NFC</span>
-                      </div>
-                    )}
-                    {el.type === "slot" && <div style={{ width: "100%", height: "100%", background: "rgba(201,169,110,0.15)", border: "1px solid #c9a96e", borderRadius: el.shape === "circle" ? "50%" : 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, color: "#1a1714", fontWeight: 600 }}>{el.label || "Photo Slot"}</div>}
-                    {el.type === "text" && <div style={{ width: "100%", height: "100%", background: "rgba(26,23,20,0.05)", border: "1px solid #1a1714", padding: 8, fontSize: el.fontSize, fontFamily: el.fontFamily, color: el.color, textAlign: el.textAlign, whiteSpace: "pre-wrap" }}>{el.defaultText || "Text block"}</div>}
-                  </Rnd>
-                );
-              })}
-            </div>
-            {renderCoverExtras(newPage)}
-          </A4Stage>
-
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 18, marginTop: 24 }}>
-            <button onClick={() => setNewPage(p => Math.max(0, p - 1))} disabled={newPage <= 0} style={{ width: 42, height: 42, borderRadius: "50%", border: "1px solid #d6cfc7", background: "white", color: "#1a1714", fontSize: 16, cursor: newPage <= 0 ? "not-allowed" : "pointer", opacity: newPage <= 0 ? 0.4 : 1 }}>‹</button>
-            <span style={{ fontSize: 13, color: "#1a1714", fontWeight: 500, minWidth: 90, textAlign: "center" }}>Page {newPage + 1} of {TemplateRenderer.PAGE_COUNT || 10}</span>
-            <button onClick={() => setNewPage(p => Math.min((TemplateRenderer.PAGE_COUNT || 10) - 1, p + 1))} disabled={newPage >= (TemplateRenderer.PAGE_COUNT || 10) - 1} style={{ width: 42, height: 42, borderRadius: "50%", border: "1px solid #d6cfc7", background: "white", color: "#1a1714", fontSize: 16, cursor: newPage >= (TemplateRenderer.PAGE_COUNT || 10) - 1 ? "not-allowed" : "pointer", opacity: newPage >= (TemplateRenderer.PAGE_COUNT || 10) - 1 ? 0.4 : 1 }}>›</button>
-          </div>
-        </div>
-
-        {/* ── RIGHT SIDEBAR: OVERLAY TOOLS (Only in Overlay Mode) ── */}
-        {editMode === "overlay" && (
-          <div style={{ width: 260, background: "white", border: "1px solid #d6cfc7", borderRadius: 6, padding: 20, flexShrink: 0, position: "sticky", top: 140 }}>
-            <div style={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "#8a8178", marginBottom: 16, fontWeight: 600 }}>Add Overlay</div>
+          {editMode === "content" && <>
+            <PhotoDrop multiple onFiles={addToTray} busy={sorting} title="Add many photos" hint="We sort them, crop them and put them on the pages, like we do for customers" />
+            {photoTray.length > 0 && <>
+              <button type="button" className="mc-btn wide" disabled={!!sorting} onClick={fillPages}>Fill every page</button>
+              <p className="mc-small">{selectedTrayItem ? "Now tap the spot on the page where it goes." : "Or tap one here, then tap its spot on the page."}</p>
+              <div className="td-tray">
+                {photoTray.map((item) => (
+                  <div key={item.id} className={item.issue ? "aside" : ""}>
+                    <button type="button" aria-pressed={selectedTrayItem?.id === item.id} title={item.issue ? `Left out: ${item.issue}` : item.name} onClick={() => setSelectedTrayItem(selectedTrayItem?.id === item.id ? null : item)}><img src={item.thumb} alt={item.name} /></button>
+                    <button type="button" className="td-x" aria-label={`Remove ${item.name}`} onClick={() => handleRemoveFromTray(item.id)}>✕</button>
+                  </div>
+                ))}
+              </div>
+              <button type="button" className="mc-link" onClick={() => { setPhotoTray([]); setSelectedTrayItem(null); }}>Clear these photos</button>
+            </>}
+            <details>
+              <summary>Shop picture and cover details</summary>
+              {coverImageUrl && <img className="td-cover" src={coverImageUrl} alt="The shop picture now" />}
+              <PhotoDrop folder={templateId} max={1600} onUploaded={(url) => setCoverImageUrl(url)} title={coverImageUrl ? "Change the shop picture" : "Add a shop picture"} hint="Without one, we show the cover itself" />
+              {coverImageUrl && <button type="button" className="mc-link" onClick={() => setCoverImageUrl("")}>Use the cover itself</button>}
+              <label className="td-line"><input type="color" value={coverExtrasColor} onChange={(e) => setCoverExtrasColor(e.target.value)} /> Colour of the barcode</label>
+              <label className="td-line"><input type="checkbox" checked={globalWatermark} onChange={handleToggleGlobalWatermark} /> Print our web address on every cover, for all designs</label>
+            </details>
+          </>}
+          {editMode === "overlay" && <div>
+            <div style={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "#8a8178", marginBottom: 16, fontWeight: 600 }}>Add a box</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 24 }}>
-              <button onClick={() => handleAddOverride("qr")} style={actionBtn}>+ QR Code</button>
-              <button onClick={() => handleAddOverride("slot", "circle")} style={actionBtn}>+ NFC Circle Slot</button>
-              <button onClick={() => handleAddOverride("slot", "square")} style={actionBtn}>+ Photo Box</button>
-              <button onClick={() => handleAddOverride("text")} style={actionBtn}>+ Text Box</button>
+              <button onClick={() => handleAddOverride("qr")} style={actionBtn}>+ QR code</button>
+              <button onClick={() => handleAddOverride("slot", "circle")} style={actionBtn}>+ Round tap spot</button>
+              <button onClick={() => handleAddOverride("slot", "square")} style={actionBtn}>+ Photo</button>
+              <button onClick={() => handleAddOverride("text")} style={actionBtn}>+ Words</button>
             </div>
 
             {selectedOverride && (
               <div style={{ borderTop: "1px dashed #d6cfc7", paddingTop: 20 }}>
-                <div style={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "#8a8178", marginBottom: 16, fontWeight: 600 }}>Edit Selected</div>
+                <div style={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "#8a8178", marginBottom: 16, fontWeight: 600 }}>Change this one</div>
 
                 {selectedOverride.type === "qr" && (
                   <div style={{ marginBottom: 14 }}>
-                    <label style={labelStyle}>Default URL</label>
+                    <label style={labelStyle}>Where the code goes</label>
                     <input value={selectedOverride.defaultUrl || ""} onChange={e => handleOverrideChange(selectedId, { defaultUrl: e.target.value })} style={inputStyle} />
                   </div>
                 )}
 
                 {selectedOverride.type === "slot" && (
                   <div style={{ marginBottom: 14 }}>
-                    <label style={labelStyle}>Placeholder Label</label>
+                    <label style={labelStyle}>Name shown in the empty box</label>
                     <input value={selectedOverride.label || ""} onChange={e => handleOverrideChange(selectedId, { label: e.target.value })} style={inputStyle} />
                   </div>
                 )}
@@ -550,7 +401,7 @@ export default function AdminTemplateDefaults() {
                 {selectedOverride.type === "text" && (
                   <>
                     <div style={{ marginBottom: 14 }}>
-                      <label style={labelStyle}>Text Content</label>
+                      <label style={labelStyle}>Words</label>
                       <textarea value={selectedOverride.defaultText || ""} onChange={e => handleOverrideChange(selectedId, { defaultText: e.target.value })} style={{...inputStyle, resize: "vertical"}} rows={3} />
                     </div>
 
@@ -593,12 +444,71 @@ export default function AdminTemplateDefaults() {
                   <div style={{ flex: 1 }}><label style={labelStyle}>Height</label><input type="number" value={Math.round(selectedOverride.height)} onChange={e => handleOverrideChange(selectedId, { height: Number(e.target.value) })} style={inputStyle} /></div>
                 </div>
 
-                <button onClick={() => handleRemoveOverride(selectedId)} style={{ width: "100%", padding: "8px 0", background: "#c0392b", color: "white", border: "none", borderRadius: 3, cursor: "pointer", fontSize: 12, marginTop: 8 }}>Delete Overlay</button>
+                <button onClick={() => handleRemoveOverride(selectedId)} style={{ width: "100%", padding: "8px 0", background: "#c0392b", color: "white", border: "none", borderRadius: 3, cursor: "pointer", fontSize: 12, marginTop: 8 }}>Remove it</button>
               </div>
             )}
-            {!selectedOverride && <div style={{ fontSize: 12, color: "#9a9186", fontStyle: "italic", borderTop: "1px dashed #d6cfc7", paddingTop: 20 }}>Select an element on the canvas to edit its properties.</div>}
+            {!selectedOverride && <div style={{ fontSize: 12, color: "#9a9186", fontStyle: "italic", borderTop: "1px dashed #d6cfc7", paddingTop: 20 }}>Tap a box on the page to change it.</div>}
+          </div>}
+        </aside>
+
+        <div className="td-stage" onClick={() => setSelectedId(null)}>
+          <A4Stage pageWidth={stageWidth} pageHeight={stageHeight}>
+            <div style={{ position: "absolute", inset: 0, pointerEvents: editMode === "content" ? "auto" : "none", opacity: editMode === "content" ? 1 : 0.4, transition: "opacity 0.2s" }}>
+              <TemplateRenderer
+                photos={photos} textValues={textValues} textStyles={textStyles} editable={true} initialPage={newPage} onPageChange={setNewPage}
+                photoUploadStatus={photoUploadStatus} 
+                onPhotoSlotClick={handlePhotoSlotClick} // WE INTERCEPT THIS!
+                onTextChange={(key, val) => setTextValues(prev => ({ ...prev, [key]: val }))}
+                onTextStyleChange={(key, val) => setTextStyles(prev => ({ ...prev, [key]: { ...prev[key], ...val } }))}
+                photoBoxOverrides={photoBoxOverrides} onPhotoBoxChange={handlePhotoBoxChange} onRemovePhotoBox={handleRemovePhotoBox}
+              />
+            </div>
+
+            <div style={{ position: "absolute", inset: 0, pointerEvents: editMode === "overlay" ? "auto" : "none" }}>
+              {Object.entries(elementsOverrides).filter(([, el]) => el.page === newPage).map(([id, el]) => {
+                let isLinked = false;
+                if (el.type === "qr" && el.shape === "circle") {
+                  try { const val = JSON.parse(el.defaultUrl); isLinked = val?.type === "link" && val.url; } catch { /* not JSON: treat as plain value */ }
+                }
+
+                return (
+                  <Rnd
+                    key={id} size={{ width: el.width, height: el.height }} position={{ x: el.x, y: el.y }}
+                    onDragStop={(e, d) => handleOverrideChange(id, { x: d.x, y: d.y })}
+                    onResizeStop={(e, dir, ref, delta, pos) => handleOverrideChange(id, { width: parseInt(ref.style.width), height: parseInt(ref.style.height), ...pos })}
+                    bounds="parent" dragHandleClassName="ovr-drag"
+                    style={{ zIndex: el.zIndex || 100, border: selectedId === id ? "2px solid #1a1714" : "1px dashed #c9a96e", borderRadius: el.shape === "circle" ? "50%" : 0 }}
+                    onClick={(e) => { e.stopPropagation(); setSelectedId(id); setEditMode("overlay"); }}
+                  >
+                    {selectedId === id && <div className="ovr-drag" style={{ position: "absolute", top: -22, left: "50%", transform: "translateX(-50%)", background: "#1a1714", color: "white", padding: "2px 10px", fontSize: 10, cursor: "grab", borderRadius: "3px 3px 0 0" }}>MOVE</div>}
+                    {selectedId === id && <button onMouseDown={e => e.stopPropagation()} onClick={() => handleRemoveOverride(id)} style={{ position: "absolute", top: -10, right: -10, width: 22, height: 22, borderRadius: "50%", background: "#c0392b", color: "white", border: "none", fontSize: 11, cursor: "pointer", zIndex: 10 }}>✕</button>}
+
+                    {el.type === "qr" && el.shape !== "circle" && (
+                      <div style={{ width: "100%", height: "100%", background: "#fff", padding: 6, borderRadius: 4, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                        <ShapeQR url={el.defaultUrl || "https://memoirecreate.co.za"} color="#111" size="100%" bgColor="#ffffff" />
+                      </div>
+                    )}
+                    {el.type === "qr" && el.shape === "circle" && (
+                      <div style={{ width: "100%", height: "100%", background: isLinked ? "#fff" : "rgba(0,0,0,0.03)", borderRadius: "50%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", border: isLinked ? "2px solid #111" : "2px dashed #999" }}>
+                        <span style={{ fontFamily:"'Playfair Display', serif", fontWeight:900, fontSize:20, color:"#111", letterSpacing:"0.04em" }}>))) NFC</span>
+                      </div>
+                    )}
+                    {el.type === "slot" && <div style={{ width: "100%", height: "100%", background: "rgba(201,169,110,0.15)", border: "1px solid #c9a96e", borderRadius: el.shape === "circle" ? "50%" : 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, color: "#1a1714", fontWeight: 600 }}>{el.label || "Photo Slot"}</div>}
+                    {el.type === "text" && <div style={{ width: "100%", height: "100%", background: "rgba(26,23,20,0.05)", border: "1px solid #1a1714", padding: 8, fontSize: el.fontSize, fontFamily: el.fontFamily, color: el.color, textAlign: el.textAlign, whiteSpace: "pre-wrap" }}>{el.defaultText || "Text block"}</div>}
+                  </Rnd>
+                );
+              })}
+            </div>
+            {renderCoverExtras(newPage)}
+          </A4Stage>
+
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 18, marginTop: 24 }}>
+            <button onClick={() => setNewPage(p => Math.max(0, p - 1))} disabled={newPage <= 0} style={{ width: 42, height: 42, borderRadius: "50%", border: "1px solid #d6cfc7", background: "white", color: "#1a1714", fontSize: 16, cursor: newPage <= 0 ? "not-allowed" : "pointer", opacity: newPage <= 0 ? 0.4 : 1 }}>‹</button>
+            <span style={{ fontSize: 13, color: "#1a1714", fontWeight: 500, minWidth: 90, textAlign: "center" }}>Page {newPage + 1} of {TemplateRenderer.PAGE_COUNT || 10}</span>
+            <button onClick={() => setNewPage(p => Math.min((TemplateRenderer.PAGE_COUNT || 10) - 1, p + 1))} disabled={newPage >= (TemplateRenderer.PAGE_COUNT || 10) - 1} style={{ width: 42, height: 42, borderRadius: "50%", border: "1px solid #d6cfc7", background: "white", color: "#1a1714", fontSize: 16, cursor: newPage >= (TemplateRenderer.PAGE_COUNT || 10) - 1 ? "not-allowed" : "pointer", opacity: newPage >= (TemplateRenderer.PAGE_COUNT || 10) - 1 ? 0.4 : 1 }}>›</button>
           </div>
-        )}
+        </div>
+
       </div>
     </div>
   );
