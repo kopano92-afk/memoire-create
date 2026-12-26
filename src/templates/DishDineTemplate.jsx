@@ -342,7 +342,7 @@ const PAGES = [
   [
     { type:"slot", key:"dd9-photo3", label:"photo three", rounded:400, style:{ top:60, left:60, width:400, height:400 } },
     { type:"slot", key:"dd9-photo4", label:"photo four", rounded:400, style:{ top:60, left:530, width:400, height:400 } },
-    { type:"text", key:"dd9-h3", defaultText:"NADEEM EATERY", className:"dd-restaurant-heading", style:{ top:500, left:60, width:350 } },
+    { type:"text", key:"dd9-h3", defaultText:"CORNER EATERY", className:"dd-restaurant-heading", style:{ top:500, left:60, width:350 } },
     { type:"text", key:"dd9-n3", defaultText:"3", className:"dd-restaurant-num", style:{ top:500, left:410, width:50 } },
     { type:"text", key:"dd9-b3", defaultText:"A magazine is a periodical publication, which can either be printed or published electronically. It contains a variety of content.", className:"dd-body-sm", style:{ top:550, left:60, width:400 } },
     { type:"text", key:"dd9-h4", defaultText:"IKIGAI SUSHI AND RAMEN", className:"dd-restaurant-heading", style:{ top:500, left:530, width:420 } },

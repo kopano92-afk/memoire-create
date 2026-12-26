@@ -73,7 +73,7 @@ const PAGES = [
   ],
   // PAGE 2 — Planner
   [
-    { type:"text", key:"w1-name", defaultText:"Olivia Wilson", className:"w-planner-name", style:{ top:120, left:0, width:1000, zIndex: 4 } },
+    { type:"text", key:"w1-name", defaultText:"Your Name Here", className:"w-planner-name", style:{ top:120, left:0, width:1000, zIndex: 4 } },
     { type:"text", key:"w1-role", defaultText:"WEDDING PLANNER", className:"w-planner-role", style:{ top:190, left:0, width:1000, zIndex: 4 } },
     { type:"text", key:"w1-loc", defaultText:"ANY CITY, ST", className:"w-planner-loc", style:{ top:240, left:0, width:1000, zIndex: 4 } },
     { type:"slot", key:"w1-photoA", label:"photo left", className:"w-mono", style:{ top:330, left:75, width:410, height:780, zIndex: 1 } },
@@ -113,7 +113,7 @@ const PAGES = [
     { type:"text", key:"w4-heading", defaultText:"We said \"YES\"", className:"w-yes-heading", style:{ top:90, left:0, width:1000, zIndex: 4 } },
     { type:"text", key:"w4-date", defaultText:"12\n22", className:"w-yes-date", style:{ top:1060, left:680, width:250, zIndex: 4 } },
     { type:"text", key:"w4-year", defaultText:"2026", className:"w-yes-year", style:{ top:990, left:780, width:125, zIndex: 4 } },
-    { type:"text", key:"w4-names", defaultText:"Ryuhei and Sara", className:"w-yes-names", style:{ top:1060, left:950, width:50, zIndex: 4 } },
+    { type:"text", key:"w4-names", defaultText:"The two of us", className:"w-yes-names", style:{ top:1060, left:950, width:50, zIndex: 4 } },
   ],
   // PAGE 6 — This is it
   [
@@ -155,7 +155,7 @@ const PAGES = [
     { type:"static", key:"w9-bg", className:"w-engaged-bg", style:{ top:0, left:0, width:1000, height:1414, zIndex: 0 }, content:"" },
     { type:"text", key:"w9-heading", defaultText:"Engaged", className:"w-engaged-heading", style:{ top:90, left:0, width:1000, zIndex: 4 } },
     { type:"text", key:"w9-date", defaultText:"01.02.2026", className:"w-engaged-date", style:{ top:200, left:0, width:1000, zIndex: 4 } },
-    { type:"text", key:"w9-names", defaultText:"Jake & Amy", className:"w-engaged-names", style:{ top:230, left:350, width:300, zIndex: 4 } },
+    { type:"text", key:"w9-names", defaultText:"You & Me", className:"w-engaged-names", style:{ top:230, left:350, width:300, zIndex: 4 } },
     { type:"slot", key:"w9-p1", label:"tall photo", style:{ top:350, left:75, width:410, height:610, zIndex: 1 } },
     { type:"slot", key:"w9-p2", label:"big photo", style:{ top:350, left:515, width:410, height:610, zIndex: 1 } },
     { type:"slot", key:"w9-p3", label:"small photo", style:{ top:1000, left:75, width:410, height:310, zIndex: 1 } },

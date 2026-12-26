@@ -327,7 +327,7 @@ const PAGES = [
     { type:"text", key:"fm2-3-num", defaultText:"01", className:"fm2-circle-num", style:{ top:170, left:750, width:200 } },
     { type:"text", key:"fm2-3-kicker", defaultText:"A short intro or kicker of the article will go here. This part acts as a bridge between the headline and the article itself.", className:"fm2-small-bold", style:{ top:420, left:60, width:600 } },
     { type:"slot", key:"fm2-3-photo", label:"dessert photo", style:{ top:520, left:60, width:880, height:540 } },
-    { type:"text", key:"fm2-3-byline", defaultText:"BY MARGARITA PEREZ.\nPHOTOGRAPHY BY FRANCOIS MERCER", className:"fm2-byline", style:{ top:1090, left:60, width:700 } },
+    { type:"text", key:"fm2-3-byline", defaultText:"WORDS AND RECIPES\nPHOTOGRAPHY", className:"fm2-byline", style:{ top:1090, left:60, width:700 } },
   ],
   // PAGE 4
   [
@@ -338,8 +338,8 @@ const PAGES = [
   ],
   // PAGE 5
   [
-    { type:"text", key:"fm2-5-heading", defaultText:"TRISTAN CLOUSSO", className:"fm2-heading-wide", style:{ top:80, left:60, width:900 } },
-    { type:"text", key:"fm2-5-byline", defaultText:"BY NOAH SCHUMACHER\nPHOTOGRAPHY BY FRANCISCO ANDRADE", className:"fm2-byline", style:{ top:230, left:60, width:700 } },
+    { type:"text", key:"fm2-5-heading", defaultText:"THE PASTRY CHEF", className:"fm2-heading-wide", style:{ top:80, left:60, width:900 } },
+    { type:"text", key:"fm2-5-byline", defaultText:"THE INTERVIEW\nIN THE KITCHEN", className:"fm2-byline", style:{ top:230, left:60, width:700 } },
     { type:"slot", key:"fm2-5-photo", label:"portrait photo", style:{ top:330, left:60, width:880, height:520 } },
     { type:"static", key:"fm2-5-circle", className:"fm2-circle-outline", style:{ top:900, left:60, width:200, height:200 }, content:"" },
     { type:"text", key:"fm2-5-num", defaultText:"02", className:"fm2-circle-num", style:{ top:950, left:60, width:200 } },
@@ -348,19 +348,19 @@ const PAGES = [
   // PAGE 6
   [
     { type:"slot", key:"fm2-6-photo", label:"full bleed texture photo", style:{ top:0, left:0, width:1000, height:1414 } },
-    { type:"text", key:"fm2-6-byline-top", defaultText:"BY ROSA MARIA AGUADO", className:"fm2-byline-overlay-center", style:{ top:110, left:0, width:1000 } },
+    { type:"text", key:"fm2-6-byline-top", defaultText:"THE SWEET STORY", className:"fm2-byline-overlay-center", style:{ top:110, left:0, width:1000 } },
     { type:"static", key:"fm2-6-circle", className:"fm2-circle-outline-dark", style:{ top:270, left:400, width:200, height:200 }, content:"" },
     { type:"text", key:"fm2-6-num", defaultText:"03", className:"fm2-circle-num", style:{ top:320, left:400, width:200 } },
-    { type:"text", key:"fm2-6-heading", defaultText:"INSIDE THE\nBELLARMINE\nICE CREAM CO.", className:"fm2-heading-huge-center", style:{ top:530, left:100, width:800 } },
-    { type:"text", key:"fm2-6-byline-bottom", defaultText:"PHOTOGRAPHY BY HANNAH MORALES", className:"fm2-byline-overlay-center", style:{ top:960, left:0, width:1000 } },
+    { type:"text", key:"fm2-6-heading", defaultText:"INSIDE THE\nCORNER\nICE CREAM CO.", className:"fm2-heading-huge-center", style:{ top:530, left:100, width:800 } },
+    { type:"text", key:"fm2-6-byline-bottom", defaultText:"ONE SCOOP AT A TIME", className:"fm2-byline-overlay-center", style:{ top:960, left:0, width:1000 } },
   ],
   // PAGE 7
   [
     { type:"static", key:"fm2-7-circle", className:"fm2-circle-outline", style:{ top:80, left:60, width:200, height:200 }, content:"" },
     { type:"text", key:"fm2-7-num", defaultText:"04", className:"fm2-circle-num", style:{ top:130, left:60, width:200 } },
     { type:"slot", key:"fm2-7-photo", label:"brownie stack photo", style:{ top:80, left:340, width:600, height:560 } },
-    { type:"text", key:"fm2-7-heading", defaultText:"THE BIG BAKE:\nDUBOIS BROWNIES", className:"fm2-heading-large", style:{ top:670, left:60, width:880 } },
-    { type:"text", key:"fm2-7-byline", defaultText:"BY CARLY FERRIS\nPHOTOGRAPHY BY HANNAH MORALES", className:"fm2-byline", style:{ top:900, left:60, width:700 } },
+    { type:"text", key:"fm2-7-heading", defaultText:"THE BIG BAKE:\nBAKERY BROWNIES", className:"fm2-heading-large", style:{ top:670, left:60, width:880 } },
+    { type:"text", key:"fm2-7-byline", defaultText:"THE RECIPE\nSTRAIGHT FROM THE OVEN", className:"fm2-byline", style:{ top:900, left:60, width:700 } },
   ],
   // PAGE 8
   [
@@ -373,7 +373,7 @@ const PAGES = [
     { type:"slot", key:"fm2-9-photo", label:"knife spread full bleed", style:{ top:0, left:480, width:520, height:1414 } },
     { type:"text", key:"fm2-9-heading", defaultText:"SPREAD\nOF THE\nMONTH", className:"fm2-heading-huge", style:{ top:100, left:60, width:400 } },
     { type:"text", key:"fm2-9-kicker", defaultText:"A short intro or kicker of the article will go here. This part acts as a bridge between the headline and the article itself.", className:"fm2-small-bold", style:{ top:560, left:60, width:400 } },
-    { type:"text", key:"fm2-9-byline", defaultText:"BY PHYLLIS SCHWAIGER\nPHOTOGRAPHY BY JIN AE SOO", className:"fm2-byline", style:{ top:1100, left:60, width:400 } },
+    { type:"text", key:"fm2-9-byline", defaultText:"THE TABLE\nSET FOR SHARING", className:"fm2-byline", style:{ top:1100, left:60, width:400 } },
   ],
   // PAGE 10
   [
@@ -406,7 +406,7 @@ const PAGES = [
   // PAGE 12
   [
     { type:"text", key:"fm2-12-heading", defaultText:"FOOLPROOF\nCHOCOLATE CAKE", className:"fm2-heading-large", style:{ top:80, left:60, width:600 } },
-    { type:"text", key:"fm2-12-byline", defaultText:"BY AARON LOEB\nPHOTOGRAPHY BY\nJIN AE SOO", className:"fm2-byline", style:{ top:340, left:60, width:400 } },
+    { type:"text", key:"fm2-12-byline", defaultText:"THE METHOD\nSTEP BY STEP", className:"fm2-byline", style:{ top:340, left:60, width:400 } },
     { type:"slot", key:"fm2-12-photo", label:"cake photo", style:{ top:390, left:520, width:420, height:560 } },
     { type:"text", key:"fm2-12-ingredients-heading", defaultText:"INGREDIENTS:", className:"fm2-small-heading", style:{ top:640, left:60, width:400 } },
     { type:"text", key:"fm2-12-ingredients", defaultText:"1 kg main ingredient\n1 1/2 l superior stock\n2 Tbsp secret sauce\n1/4 c garnish\nA dash of seasoning", className:"fm2-body-serif", style:{ top:700, left:60, width:400 } },

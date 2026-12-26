@@ -106,10 +106,10 @@ const PAGES = [
     { type:"static", key:"be4-bg", className:"be-bg-blueprint", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
     { type:"static", key:"be4-rule-top", className:"be-grid-line-light", style:{ top:500, left:200, width:600, height:1, zIndex:4 }, content:"" },
     
-    { type:"text", key:"be4-quote", defaultText:"“Leadership is the capacity to translate vision into reality.”", className:"be-quote be-heading-light", style:{ top:560, left:100, width:800, zIndex:4, textAlign: "center", fontSize: 56 } },
+    { type:"text", key:"be4-quote", defaultText:"“Say where you are going, then go there first.”", className:"be-quote be-heading-light", style:{ top:560, left:100, width:800, zIndex:4, textAlign: "center", fontSize: 56 } },
     
     { type:"static", key:"be4-rule-bot", className:"be-grid-line-light", style:{ top:760, left:200, width:600, height:1, zIndex:4 }, content:"" },
-    { type:"text", key:"be4-author", defaultText:"— WARREN BENNIS", className:"be-sub-center be-sub-light", style:{ top:840, left:0, width:1000, zIndex:4 } },
+    { type:"text", key:"be4-author", defaultText:"THE LONG VIEW", className:"be-sub-center be-sub-light", style:{ top:840, left:0, width:1000, zIndex:4 } },
   ],
   // PAGE 5 — The Profile
   [

@@ -157,7 +157,8 @@ export function drawOwnPage(i, { shots }) {
   return canvas;
 }
 
+// Browsers keep pictures for a year, so changed pages need a new ?v= number.
 export async function pagesFor({ category, shots }) {
   if (shots.length) return Array.from({ length: 11 }, (_, k) => drawOwnPage(k + 1, { shots }));
-  return Promise.all(Array.from({ length: 11 }, (_, k) => loadImage(`/site/issues/${occOf(category)}/${String(k + 1).padStart(2, "0")}.webp`)));
+  return Promise.all(Array.from({ length: 11 }, (_, k) => loadImage(`/site/issues/${occOf(category)}/${String(k + 1).padStart(2, "0")}.webp?v=2`)));
 }

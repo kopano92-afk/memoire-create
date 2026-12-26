@@ -16,13 +16,15 @@ export const FALLBACK = "Matric Dance";
 export const lookOf = (category) => LOOKS[category] || (category?.startsWith("Food") ? LOOKS.Food : LOOKS.Minimalist);
 
 // Occasions with a photographed cover on the homepage.
+// name: the magazine title until the visitor types their own. Never a person's
+// name: samples only show titles. The film in public/site/film shows them too.
 // m: masthead colour on the cover.
 export const COVERS = {
-  birthday: { category: "Birthdays", name: "Lerato", m: "#ffffff", lines: ["The birthday issue", "Cake first,\nquestions later"] },
-  matric: { category: "Matric Dance", name: "Ayanda", m: "#e8d5b0", lines: ["The matric dance issue", "The dress, the car,\nthe entrance"] },
-  graduation: { category: "Graduation", name: "Zinhle", m: "#e8d5b0", lines: ["The graduation issue", "All those nights.\nNow this day."] },
+  birthday: { category: "Birthdays", name: "Celebrate", m: "#ffffff", lines: ["The birthday issue", "Cake first,\nquestions later"] },
+  matric: { category: "Matric Dance", name: "Send-Off", m: "#e8d5b0", lines: ["The matric dance issue", "The dress, the car,\nthe entrance"] },
+  graduation: { category: "Graduation", name: "The Grad", m: "#e8d5b0", lines: ["The graduation issue", "All those nights.\nNow this day."] },
   wedding: { category: "Wedding", name: "Forever", m: "#ffffff", lines: ["The wedding issue", "The vows, the veil,\nthe dance floor"] },
-  because: { category: "Fashion & Travel", name: "Naledi", m: "#1a1714", light: true, lines: ["The no-reason issue", "Some people belong\non a cover"] },
+  because: { category: "Fashion & Travel", name: "Studio", m: "#1a1714", light: true, lines: ["The no-reason issue", "Some people belong\non a cover"] },
 };
 export const occOf = (category) => lookOf(category).occ || "because";
 

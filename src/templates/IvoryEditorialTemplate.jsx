@@ -95,9 +95,9 @@ const PAGES = [
   [
     { type:"static", key:"ie5-bg", className:"ie-bg-mocha", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
     { type:"static", key:"ie5-rule-top", className:"ie-fine-border-dark", style:{ top:500, left:200, width:600, height:1, zIndex:4 }, content:"" },
-    { type:"text", key:"ie5-quote", defaultText:"“Art is the elimination of the unnecessary.”", className:"ie-quote ie-heading-light", style:{ top:560, left:100, width:800, zIndex:4 } },
+    { type:"text", key:"ie5-quote", defaultText:"“Leave room, and the picture will fill it.”", className:"ie-quote ie-heading-light", style:{ top:560, left:100, width:800, zIndex:4 } },
     { type:"static", key:"ie5-rule-bot", className:"ie-fine-border-dark", style:{ top:760, left:200, width:600, height:1, zIndex:4 }, content:"" },
-    { type:"text", key:"ie5-author", defaultText:"— PABLO PICASSO", className:"ie-sub-center", style:{ top:840, left:0, width:1000, zIndex:4 } },
+    { type:"text", key:"ie5-author", defaultText:"ON EMPTY SPACE", className:"ie-sub-center", style:{ top:840, left:0, width:1000, zIndex:4 } },
   ],
   // PAGE 6 — Wide Stagger
   [

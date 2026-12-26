@@ -40,7 +40,7 @@ export default function TemplateSelection() {
               <p className="mc-lead" style={{ marginTop: 14 }}><T k="dp.text" /></p>
             </div>
             <label className="mc-field" style={{ maxWidth: 440 }}>
-              <span className="mc-label">Name on the cover</span>
+              <span className="mc-label">Name or title on the cover</span>
               <input className="mc-input" value={issue.name} maxLength={40} placeholder={COVERS[occOf(issue.category)].name} autoComplete="off" onChange={(e) => setIssue({ name: e.target.value })} />
             </label>
             <div role="group" aria-labelledby="dp-occ">

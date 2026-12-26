@@ -81,10 +81,10 @@ function Film({ world, setWorld, onMake, making }) {
   return (
     <section className="lf">
       <video key={own || shape} ref={film} data-film="" muted loop playsInline autoPlay preload="auto" aria-hidden="true"
-        poster={own ? undefined : `/site/film/${shape}.webp`} src={own}
+        poster={own ? undefined : `/site/film/titles-${shape}.webp`} src={own}
         onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}>
-        {!own && <source src={`/site/film/${shape}.mp4`} type="video/mp4" />}
-        {!own && <source src={`/site/film/${shape}.webm`} type="video/webm" />}
+        {!own && <source src={`/site/film/titles-${shape}.mp4`} type="video/mp4" />}
+        {!own && <source src={`/site/film/titles-${shape}.webm`} type="video/webm" />}
       </video>
       <div className="lf-in">
         <div>
@@ -237,8 +237,8 @@ function Stage({ issue, coverRef, onDrawn, onMake, making }) {
             ))}
           </div>
           <div className="lp-row">
-            <label className="lp-name"><span>Name</span>
-              <input value={name} maxLength={24} autoComplete="off" spellCheck="false" enterKeyHint="done" placeholder={COVERS[occOf(category)].name}
+            <label className="lp-name"><span>Title</span>
+              <input value={name} maxLength={24} autoComplete="off" spellCheck="false" enterKeyHint="done" placeholder="Type yours"
                 onChange={(e) => setIssue({ name: e.target.value })} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
             </label>
             <button type="button" className="mc-btn line" onClick={add} disabled={adding}>{adding ? "Opening…" : shots.length ? "Change photos" : "Add photos"}</button>
