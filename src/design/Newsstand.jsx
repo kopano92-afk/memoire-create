@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Heart } from "lucide-react";
 import { isTemplateFullyUnavailable } from "../data/availability";
-import { coverOf } from "./covers";
+import DesignCover from "./DesignCover";
 import { LOOKS, lookOf } from "./looks";
 import DesignSheet from "./DesignSheet";
 import MixTray, { MAX_LIKES, toggleLike } from "./MixTray";
@@ -31,11 +31,11 @@ function Shelf({ category, designs, shop, onPick }) {
           return (
             <div className="ns-item" key={t.id}>
               <button type="button" onClick={() => onPick(t)}>
-                <span className="mc-mag"><img loading="lazy" decoding="async" alt="" src={coverOf(t)} /></span>
+                <span className="mc-mag"><DesignCover template={t} /></span>
                 <b>{t.name}</b>
-                {gone && <small>Sold out for now</small>}
+                {gone ? <small>Sold out for now</small> : t.baseId && <small>New</small>}
               </button>
-              {!gone && (
+              {!gone && !t.baseId && (
                 <button type="button" className="mc-round ns-like" aria-label={`Like ${t.name}`} aria-pressed={likes.includes(t.id)} disabled={likes.length >= MAX_LIKES && !likes.includes(t.id)} onClick={() => toggleLike(t.id, likes)}>
                   <Heart size={22} strokeWidth={1.75} fill={likes.includes(t.id) ? "currentColor" : "none"} />
                 </button>
@@ -62,10 +62,11 @@ export default function Newsstand({ templates, shop, first, only, startWith, rac
     return [...by.entries()].filter(([c]) => !only || c === only).sort(([a], [b]) => rank(a) - rank(b));
   }, [templates, first, only]);
 
+  const rackDesigns = useMemo(() => templates.filter((t) => !t.baseId), [templates]); // it spins pictures, not drawn pages
   const design = picked === undefined ? templates.find((t) => t.id === startWith) : picked;
   return (
     <div className="ns">
-      {rack && <Rack templates={templates} onPick={setPicked} />}
+      {rack && <Rack templates={rackDesigns} onPick={setPicked} />}
       {shelves.map(([category, designs]) => (
         <Shelf key={category} category={category} designs={designs} shop={shop} onPick={setPicked} />
       ))}

@@ -53,6 +53,23 @@ TensorFlow.js, Apache 2.0). No photo is sent to an AI service, so it costs nothi
 per customer. A customer's version of a template is saved in `textStyles._design`,
 which orders already copy, so the print view always matches.
 
+## Running the site from the admin pages
+
+`/admin` opens on what needs doing today, with a search over every admin page.
+`src/data/adminPages.js` lists those pages; the menu and the search follow it.
+
+- **Edit the website** (`/admin/website`): words, pictures, film, announcement,
+  questions, and which parts of the homepage show. Everything is saved in one
+  document, `template_defaults/homepage` (`src/data/site.js`), which visitors may
+  already read. A word that was never changed keeps coming from
+  `src/data/siteWords.js`.
+- **Tap to unlock** (`/admin/homepage`): the magazine or film on the phone.
+- **Design studio** (`/admin/designs`): makes new designs in the browser from the
+  existing templates, colour sets, fonts and drawn decoration
+  (`src/magazine/studio.js`, `decor.js`). No AI service is used. A saved design is
+  `templates/{id}` with `kind: "studio"`; an order for one carries the number of
+  the template its cover comes from, so prices, stock and printing work as usual.
+
 ## Getting started
 
 ```bash

@@ -1,20 +1,25 @@
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentCreated, onDocumentUpdated } = require("firebase-functions/v2/firestore");
+const { setGlobalOptions } = require("firebase-functions/v2");
 const { defineSecret } = require("firebase-functions/params");
 const admin = require("firebase-admin");
 const axios = require("axios");
 const nodemailer = require("nodemailer");
 const { cleanGift, giftSchedule, formatGiftDate } = require("./gift");
+const safety = require("./safety");
+const { escapeHtml, escapeAll, cleanLine, cleanText, cleanEmail, isId, requireTurn, takeTurn } = safety;
+const ai = require("./ai");
+const moderation = require("./moderation");
+
+// A ceiling on how many copies of each function can run at once, so a flood of
+// requests slows down instead of running up a bill.
+setGlobalOptions({ maxInstances: 10 });
 
 admin.initializeApp();
 const db = admin.firestore();
 
 const GROQ_API_KEY = defineSecret("GROQ_API_KEY");
 const GEMINI_API_KEY = defineSecret("GEMINI_API_KEY");
-
-const DAILY_CAP = 30;
-const MAX_PROMPT_WORDS = 50;
-const MAX_OUTPUT_WORDS = 80;
 
 const paystackSecretKey = defineSecret("PAYSTACK_SECRET_KEY");
 
@@ -73,7 +78,8 @@ function applyDiscount(basePrice, pageCount, discounts) {
 }
 
 function normalizePromoCode(code) {
-  return (code || "").trim().toUpperCase();
+  const id = typeof code === "string" ? code.trim().toUpperCase() : "";
+  return id.length <= 60 && !/[/\s]/.test(id) && !/^\.+$/.test(id) ? id : "";
 }
 
 async function getPromoCode(code) {
@@ -278,12 +284,6 @@ function priceRow(label, value, bold) {
     </tr>`;
 }
 
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (c) => (
-    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
-  ));
-}
-
 const giftGoesToRecipient = (order) => order.gift?.sendTo === "recipient";
 
 // Gift summary for the buyer's confirmation email.
@@ -301,7 +301,17 @@ function giftBlockHtml(gift) {
 
 // ── BULLETPROOF HTML GENERATORS ──
 
-function orderConfirmationHtml(order) {
+// Customers type their own names, addresses and design titles, so all of it is
+// made safe before it goes into an email. The gift is left as it is, because
+// the gift blocks do that themselves.
+const forEmail = (order) => ({
+  ...order,
+  ...Object.fromEntries(["shipping", "delivery", "template", "category", "pageCount", "promoCode", "accountEmail", "paystackReference"]
+    .map((key) => [key, escapeAll(order[key])])),
+});
+
+function orderConfirmationHtml(rawOrder) {
+  const order = forEmail(rawOrder);
   const s = order.shipping || {};
   const p = order.delivery?.pickupPoint || {};
   const doorToDoor = isDoorToDoor(order.delivery?.optionId);
@@ -378,7 +388,17 @@ function adminGiftRows(order) {
   ].join("");
 }
 
-function adminNotificationHtml(order, orderId) {
+function safetyRows({ safety: found }) {
+  return [
+    found?.testPayment ? priceRow("Warning", "Test payment. No money was received.") : "",
+    found?.photos === "flagged" ? priceRow("Warning", "The photo check found something that should not be printed") : "",
+    found?.photos === "unchecked" ? priceRow("Please check", "Some photos could not be checked. Look at them before printing.") : "",
+    found?.removed ? priceRow("Please check", "Links or photos that were not safe were left out") : "",
+  ].join("");
+}
+
+function adminNotificationHtml(rawOrder, orderId) {
+  const order = forEmail(rawOrder);
   const s = order.shipping || {};
   const body = `
     <h2 style="font-family:Georgia,serif;font-size:19px;color:${EMAIL_TEXT};margin:0 0 16px;">New order received</h2>
@@ -391,6 +411,7 @@ function adminNotificationHtml(order, orderId) {
       ${priceRow("Template", `${order.template || "Magazine"} (${order.pageCount || "?"}pg)`)}
       ${priceRow("Delivery method", order.delivery?.optionId || "—")}
       ${adminGiftRows(order)}
+      ${safetyRows(rawOrder)}
       ${priceRow("Total", `R${order.total}`, true)}
     </table>
     ${emailButton("View in Admin Panel", "https://memoirecreate.co.za/admin")}
@@ -412,13 +433,14 @@ function staffInviteHtml({ email, roles, resetLink, isNewAccount }) {
     ${emailButton(isNewAccount ? "Set your password" : "Reset your password", resetLink)}
     
     <p style="font-family:Helvetica,Arial,sans-serif;font-size:11.5px;color:${EMAIL_MUTED};text-align:center;">
-      Log in with ${email}
+      Log in with ${escapeHtml(email)}
     </p>
   `;
   return emailShell({ preheader: "Your Mémoire Create staff access", bodyHtml: body });
 }
 
-function statusUpdateHtml(order, status) {
+function statusUpdateHtml(rawOrder, status) {
+  const order = forEmail(rawOrder);
   const s = order.shipping || {};
   const p = order.delivery?.pickupPoint || {};
   const doorToDoor = isDoorToDoor(order.delivery?.optionId);
@@ -483,10 +505,15 @@ exports.searchCourierGuyPickupPoints = onCall(
       throw new HttpsError("unauthenticated", "You must be signed in.");
     }
 
-    const { address, type } = request.data;
+    const address = cleanLine(request.data?.address, 250);
+    const type = request.data?.type === "counter" ? "counter" : "locker";
     if (!address) {
       throw new HttpsError("invalid-argument", "Address is required.");
     }
+    await requireTurn([
+      { key: `lockers:${request.auth.uid}`, max: 40, per: "day" },
+      { key: "lockers", max: 1000, per: "day" },
+    ], "You've searched a lot of addresses today. Please try again tomorrow.");
 
     let geoRes;
     try {
@@ -510,7 +537,7 @@ exports.searchCourierGuyPickupPoints = onCall(
       const cgRes = await axios.get(
         "https://api.portal.thecourierguy.co.za/pickup-points",
         {
-          params: { lat, lng, order_closest: true, type: type || "locker" },
+          params: { lat, lng, order_closest: true, type },
           headers: { Authorization: `Bearer ${courierGuyApiKey.value()}` },
         }
       );
@@ -543,10 +570,14 @@ exports.verifyPaystackPayment = onCall(
     }
     const uid = request.auth.uid;
 
-    const { reference, orderData } = request.data;
-    if (!reference || !orderData) {
+    const { reference, orderData } = request.data || {};
+    if (typeof reference !== "string" || !/^[A-Za-z0-9=-][A-Za-z0-9.=-]{0,99}$/.test(reference) || !orderData || typeof orderData !== "object") {
       throw new HttpsError("invalid-argument", "Missing payment reference or order data.");
     }
+    if (!isId(String(orderData.templateId)) || !Number.isInteger(Number(orderData.pageCount))) {
+      throw new HttpsError("invalid-argument", "Invalid magazine.");
+    }
+    await requireTurn([{ key: `pay:${uid}`, max: 30, per: "hour" }], "Too many tries. Please wait an hour, or email support@memoirecreate.co.za.");
 
     let paystackRes;
     try {
@@ -562,6 +593,10 @@ exports.verifyPaystackPayment = onCall(
     const data = paystackRes.data?.data;
     if (!data || data.status !== "success") {
       throw new HttpsError("failed-precondition", "Payment was not successful.");
+    }
+    // The browser picks the currency, and 319 of another one is not R319.
+    if (data.currency !== "ZAR") {
+      throw new HttpsError("failed-precondition", "Payment was not made in rand.");
     }
 
     const { standardPrices, deliveryPrices } = await getPricing();
@@ -635,36 +670,26 @@ exports.verifyPaystackPayment = onCall(
       throw new HttpsError("already-exists", "This payment has already been recorded.");
     }
 
-    let designData = {
-      photos: {}, textValues: {}, textStyles: {},
-      customTextBoxes: {}, customPhotoBoxes: {},
-      photoBoxOverrides: {}, textBoxOverrides: {},
-    };
-    if (orderData.draftId) {
+    const draftId = isId(orderData.draftId) ? orderData.draftId : null;
+    let draft = {};
+    if (draftId) {
       try {
-        const draftSnap = await admin.firestore().collection("drafts").doc(orderData.draftId).get();
-        if (draftSnap.exists) {
-          const d = draftSnap.data();
-          if (d.userId === uid) {
-            designData = {
-              photos: d.photos || {},
-              textValues: d.textValues || {},
-              textStyles: d.textStyles || {},
-              customTextBoxes: d.customTextBoxes || {},
-              customPhotoBoxes: d.customPhotoBoxes || {},
-              photoBoxOverrides: d.photoBoxOverrides || {},
-              textBoxOverrides: d.textBoxOverrides || {},
-            };
-          } else {
-            console.warn("Draft userId mismatch — skipping design copy for draft", orderData.draftId);
-          }
-        } else {
-          console.warn("No draft found for id:", orderData.draftId);
-        }
+        const draftSnap = await admin.firestore().collection("drafts").doc(draftId).get();
+        if (!draftSnap.exists) console.warn("No draft found for id:", draftId);
+        else if (draftSnap.data().userId === uid) draft = draftSnap.data();
+        else console.warn("Draft userId mismatch — skipping design copy for draft", draftId);
       } catch (err) {
         console.error("Failed to load draft for order:", err.message);
       }
     }
+    // The customer has paid, so nothing here blocks the order. What isn't safe is
+    // left out, and `safety` tells the team what to look at before printing.
+    const { design: designData, removed } = safety.cleanDesign(draft, uid);
+    const orderSafety = {
+      photos: draftId ? await moderation.photoStatus(draftId, designData, uid) : "ok",
+      removed,
+      testPayment: data.domain === "test",
+    };
 
     const orderRef = admin.firestore().collection("orders").doc();
     const gift = cleanGift(orderData.gift, deliveryOptionId);
@@ -678,7 +703,12 @@ exports.verifyPaystackPayment = onCall(
       console.warn("Could not fetch user account email", e);
     }
 
+    const samePayment = admin.firestore().collection("orders").where("paystackReference", "==", reference).limit(1);
     await admin.firestore().runTransaction(async (tx) => {
+      // Checked again here, so sending one payment twice at once can't make two orders.
+      if (!(await tx.get(samePayment)).empty) {
+        throw new HttpsError("already-exists", "This payment has already been recorded.");
+      }
       if (promo) {
         const promoRef = admin.firestore().collection("promoCodes").doc(promo.id);
         const promoSnap = await tx.get(promoRef);
@@ -696,10 +726,10 @@ exports.verifyPaystackPayment = onCall(
         userId: uid,
         accountEmail: accountEmail,
         templateId: orderData.templateId,
-        template: orderData.template,
-        category: orderData.category,
+        template: cleanLine(orderData.template, 100) || "Magazine",
+        category: cleanLine(orderData.category, 60) || "Custom",
         pageCount: orderData.pageCount,
-        nfc: orderData.nfc || false,
+        nfc: orderData.nfc === true,
         price: finalPrice,
         originalPrice: totalDiscountAmount > 0 ? expectedTotal : null,
         discountAmount: totalDiscountAmount,
@@ -708,10 +738,11 @@ exports.verifyPaystackPayment = onCall(
         deliveryPrice,
         nfcPrice: 0,
         total: expectedGrandTotal,
-        shipping: orderData.shipping,
-        delivery: orderData.delivery,
+        shipping: safety.cleanShipping(orderData.shipping, accountEmail),
+        delivery: safety.cleanDelivery(orderData.delivery, deliveryOptionId),
         gift,
         ...designData,
+        safety: orderSafety,
         status: "paid",
         deliveryStatus: "paid",
         paystackReference: reference,
@@ -723,7 +754,7 @@ exports.verifyPaystackPayment = onCall(
 
     // ── STOP FRIENDS ADDING TO A MAGAZINE THAT IS NOW BEING PRINTED ──
     try {
-      await friends.closeInvitesForDraft(uid, orderData.draftId);
+      await friends.closeInvitesForDraft(uid, draftId);
     } catch (err) {
       console.error(`Closing the friends link failed for ${orderRef.id}:`, err.message);
     }
@@ -782,8 +813,8 @@ exports.updateOrderStatus = onCall(
     if (!canUpdateOrders) {
       throw new HttpsError("permission-denied", "You don't have permission to update orders.");
     }
-    const { orderId, status } = request.data;
-    if (!orderId || !STATUS_LABELS[status]) {
+    const { orderId, status } = request.data || {};
+    if (!isId(orderId) || !Object.hasOwn(STATUS_LABELS, status)) {
       throw new HttpsError("invalid-argument", "Invalid order or status.");
     }
 
@@ -824,136 +855,6 @@ exports.updateOrderStatus = onCall(
   }
 );
 
-function countWords(str) {
-  return str.trim().split(/\s+/).filter(Boolean).length;
-}
-
-function todayKey() {
-  return new Date().toISOString().slice(0, 10);
-}
-
-const FAQ_CONTEXT = `
-ORDERING & TEMPLATES
-Q: How do I create my magazine?
-A: Choose a template, personalise every page with your own photos and text, choose 12 or 24 pages, then check out. Customers can preview before paying.
-
-Q: Can customers use their own photos?
-A: Yes — every photo is the customer's own. Uploaded directly on the personalisation page, JPG/PNG/HEIC supported.
-
-Q: Can customers design their own layout?
-A: Each template has a fixed but fully personalisable design — customers control every photo and word, and can drag/resize/rotate on templates that support it. We don't accept pre-made PDF designs.
-
-Q: How many pages can a magazine have?
-A: 12 pages or 24 pages.
-
-Q: Can customers preview before paying?
-A: Yes, via "Preview magazine" during personalisation.
-
-PRICING & PAYMENT
-Q: How much does a magazine cost?
-A: R259 for 12 pages, R459 for 24 pages. Delivery is calculated separately at checkout.
-
-Q: Does the NFC video add-on cost extra?
-A: No — included at no extra cost.
-
-Q: How do customers pay?
-A: Securely through Paystack — card, EFT, or bank transfer.
-
-Q: Is there a design fee?
-A: No — personalisation is included in the template price.
-
-PRINTING & DELIVERY
-Q: How long does printing take?
-A: 1–2 business days after the order is placed, before it enters delivery.
-
-Q: What delivery options are available?
-A: Door-to-door (Economy R120, Express R200), Courier Guy locker pickup (R60), or Pargo pickup point (R60).
-
-Q: Can a magazine be sent as a gift?
-A: Yes. Tick "This is a gift" at checkout to choose an arrival date, add a personal note, and keep prices out of the parcel. It can go straight to the recipient. No extra cost. We aim for the chosen date but couriers can't guarantee it.
-
-Q: Do you deliver outside South Africa?
-A: No, South Africa only.
-
-Q: Can customers track their order?
-A: Yes — status updates automatically and is visible on their dashboard under "My Orders." We also email at each step.
-
-DESIGN & PRIVACY
-Q: Can a customer download or screenshot their magazine before printing?
-A: No — Mémoire Create magazines are print-only, preview on-screen only, not downloadable.
-
-Q: Can customers make changes after paying?
-A: Once paid, the design is locked and sent to production. Urgent changes should go to support@memoirecreate.co.za, but can't be guaranteed.
-
-Q: Is a customer's design saved if they don't finish?
-A: Yes — personalisation autosaves as they work.
-
-Q: Do customers need an account to order?
-A: Yes — needed to save designs, show order history, and send delivery updates.
-`.trim();
-
-const SYSTEM_PROMPT =
-  "You write personalized text for a photobook/magazine — think warm, specific, and a little vivid, " +
-  "never generic greeting-card language. Always weave in the specific details, names, and memories " +
-  "the person gives you — don't discard them for something safer. Match the requested tone fully: " +
-  "if it's funny, actually be funny (a joke, a wink, playful exaggeration); if it's heartfelt, let it " +
-  "feel earned, not templated. Aim for 40-70 words unless told otherwise — enough room to say something " +
-  "real, not just one flat sentence. No quotation marks, no preamble, no generic phrases like " +
-  "'incredible' or 'amazing' unless the person used them first — just the finished text.";
-
-async function callGroq(prompt, apiKey) {
-  const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model: "llama-3.3-70b-versatile",
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT },
-        { role: "user", content: prompt },
-      ],
-      max_tokens: 280,
-      temperature: 0.9,
-    }),
-  });
-  if (!res.ok) {
-    const err = new Error(`Groq error ${res.status}`);
-    err.status = res.status;
-    throw err;
-  }
-  const data = await res.json();
-  return data.choices?.[0]?.message?.content?.trim();
-}
-
-async function callGemini(prompt, apiKey) {
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: `${SYSTEM_PROMPT}\n\n${prompt}` }] }],
-        generationConfig: {
-          maxOutputTokens: 300,
-          temperature: 0.9,
-          thinkingConfig: { thinkingBudget: 0 },
-        },
-      }),
-    }
-  );
-  if (!res.ok) {
-    const err = new Error(`Gemini error ${res.status}`);
-    err.status = res.status;
-    throw err;
-  }
-  const data = await res.json();
-  const parts = data.candidates?.[0]?.content?.parts || [];
-  const text = parts.filter(p => !p.thought).map(p => p.text).join(" ").trim();
-  return text;
-}
-
 async function getNotificationEmail() {
   try {
     const snap = await admin.firestore().collection("settings").doc("notifications").get();
@@ -966,76 +867,65 @@ async function getNotificationEmail() {
 
 exports.nfcRedirect = require("./nfcRedirect").nfcRedirect;
 
+const aiKeys = () => ({ groq: GROQ_API_KEY.value(), gemini: GEMINI_API_KEY.value() });
+
 exports.generateAiText = onCall(
-  { secrets: [GROQ_API_KEY, GEMINI_API_KEY] },
+  { secrets: [GROQ_API_KEY, GEMINI_API_KEY], maxInstances: 5 },
   async (request) => {
     const uid = request.auth?.uid;
     if (!uid) {
       throw new HttpsError("unauthenticated", "You must be logged in to use AI text generation.");
     }
 
-    const prompt = (request.data?.prompt || "").trim();
-    if (!prompt) {
-      throw new HttpsError("invalid-argument", "Prompt is required.");
+    const wanted = ai.readWritingRequest(request.data);
+    if (!wanted.prompt) {
+      throw new HttpsError("invalid-argument", "Tell us what to write first.");
     }
-    if (countWords(prompt) > MAX_PROMPT_WORDS) {
-      throw new HttpsError("invalid-argument", `Keep your prompt under ${MAX_PROMPT_WORDS} words.`);
-    }
-
-    const usageRef = db.collection("users").doc(uid).collection("aiUsage").doc(todayKey());
-    const usageSnap = await usageRef.get();
-    const currentCount = usageSnap.exists ? (usageSnap.data().count || 0) : 0;
-
-    if (currentCount >= DAILY_CAP) {
-      throw new HttpsError(
-        "resource-exhausted",
-        `You've reached today's limit of ${DAILY_CAP} AI generations. Try again tomorrow.`
-      );
+    if (wanted.prompt.length > ai.MAX_PROMPT_CHARS || ai.wordCount(wanted.prompt) > ai.MAX_PROMPT_WORDS) {
+      throw new HttpsError("invalid-argument", `Please describe it in under ${ai.MAX_PROMPT_WORDS} words.`);
     }
 
-    let text, provider;
-    try {
-      text = await callGroq(prompt, GROQ_API_KEY.value());
-      provider = "groq";
-    } catch (err) {
-      console.warn("Groq failed, falling back to Gemini:", err.message);
-      try {
-        text = await callGemini(prompt, GEMINI_API_KEY.value());
-        provider = "gemini";
-      } catch (err2) {
-        console.error("Gemini also failed:", err2.message);
-        throw new HttpsError("unavailable", "AI text generation is temporarily unavailable. Try again shortly.");
-      }
+    const { writePerUserMinute, writePerUserDay, writePerSiteDay } = ai.LIMITS;
+    const turn = await takeTurn([
+      { key: `ai-write:${uid}`, max: writePerUserDay, per: "day" },
+      { key: `ai-write-minute:${uid}`, max: writePerUserMinute, per: "minute" },
+      { key: "ai-write", max: writePerSiteDay, per: "day" },
+    ]);
+    if (!turn.ok) {
+      throw new HttpsError("resource-exhausted",
+        turn.full === `ai-write:${uid}` ? `You've used all ${writePerUserDay} AI texts for today. You can write your own, or come back tomorrow.`
+          : turn.full === "ai-write" ? "Our AI writer has had a very busy day. You can write your own words, or try again tomorrow."
+            : "One moment, that was quick. Try again in a minute.");
     }
 
-    if (!text) {
-      throw new HttpsError("internal", "AI did not return any text. Please try again.");
+    const result = await ai.write(wanted, aiKeys());
+    if (result.declined) {
+      throw new HttpsError("failed-precondition", "The AI only writes words for your magazine. Tell it who it's for and a memory or two.");
     }
-
-    const words = text.split(/\s+/);
-    if (words.length > MAX_OUTPUT_WORDS) {
-      text = words.slice(0, MAX_OUTPUT_WORDS).join(" ") + "…";
+    if (result.failed) {
+      throw new HttpsError("unavailable", "The AI writer isn't available right now. Please try again in a little while.");
     }
-
-    await usageRef.set(
-      { count: currentCount + 1, updatedAt: admin.firestore.FieldValue.serverTimestamp() },
-      { merge: true }
-    );
-
-    return { text, provider, remaining: DAILY_CAP - (currentCount + 1) };
+    return { text: result.text, remaining: turn.left[0], limit: writePerUserDay };
   }
 );
+
+const HUMAN_ACTIVE_MS = 15 * 60 * 1000;
 
 exports.supportAiResponder = onDocumentCreated(
   {
     document: "chats/{customerUid}/messages/{messageId}",
     region: "africa-south1",
-    secrets: [GROQ_API_KEY, GEMINI_API_KEY, PURELYMAIL_APP_PASSWORD]
+    secrets: [GROQ_API_KEY, GEMINI_API_KEY, PURELYMAIL_APP_PASSWORD],
+    maxInstances: 5,
   },
   async (event) => {
     const message = event.data.data();
+    const customerUid = event.params.customerUid;
 
-    if (message.isAdmin || message.isSystem || message.isBot) return;
+    // Only the customer's own messages get an automatic answer.
+    if (message.isAdmin || message.isSystem || message.isBot || message.senderId !== customerUid) return;
+    const question = cleanText(message.text, 2000);
+    if (!question) return;
 
     const dedupeRef = db.collection("_processedEvents").doc(event.id);
     const alreadyHandled = await db.runTransaction(async (tx) => {
@@ -1049,124 +939,74 @@ exports.supportAiResponder = onDocumentCreated(
       return;
     }
 
-    const customerUid = event.params.customerUid;
     const chatRef = db.collection("chats").doc(customerUid);
-    const chatSnap = await chatRef.get();
+    const [chatSnap, recentSnap] = await Promise.all([
+      chatRef.get(),
+      chatRef.collection("messages").orderBy("createdAt", "desc").limit(8).get(),
+    ]);
     const chatData = chatSnap.data() || {};
+    const recent = recentSnap.docs.filter((d) => d.id !== event.params.messageId).map((d) => d.data());
 
-    const autoCategories = ["Printing & Quality", "General Support", "Order Status", "Refund Request"];
-    if (!autoCategories.includes(chatData.category)) return;
+    // A person on the team is already talking to this customer.
+    if (recent.some((m) => m.isAdmin && !m.isBot && !m.isSystem && Date.now() - (m.createdAt?.toMillis?.() || 0) < HUMAN_ACTIVE_MS)) return;
 
-    await chatRef.update({ adminTyping: true });
-
-    let orderContext = "The customer has no orders on file.";
-    let hasEligibleRefund = false;
-    
+    let orders;
     try {
       const ordersSnap = await db.collection("orders")
         .where("userId", "==", customerUid)
         .orderBy("createdAt", "desc")
         .limit(5)
         .get();
-
-      if (!ordersSnap.empty) {
-        const summaries = ordersSnap.docs.map((d) => {
-          const o = d.data();
-          if (o.deliveryStatus === "paid") hasEligibleRefund = true;
-          return `- ${o.template || "Magazine"} (${o.pageCount || "?"}pg): status is "${STATUS_LABELS[o.deliveryStatus] || o.deliveryStatus || "unknown"}"`;
-        });
-        orderContext = `The customer's recent orders:\n${summaries.join("\n")}`;
-      }
+      orders = ordersSnap.docs.map((d) => ({ ref: d.ref, ...d.data() }));
     } catch (err) {
-      console.error("Order lookup for AI context failed:", err.message);
-      orderContext = "Order lookup temporarily unavailable.";
+      console.error("Order lookup for the support chat failed:", err.message);
+      orders = null;
     }
-
-    let legalContext = "No legal terms provided. Do not offer refunds.";
-    try {
-      const legalSnap = await db.collection("settings").doc("legal").get();
-      if (legalSnap.exists && legalSnap.data().termsAndConditions) {
-        legalContext = legalSnap.data().termsAndConditions;
-      }
-    } catch (err) {
-      console.error("Failed to fetch legal terms for AI context:", err.message);
-    }
-
-    const supportPrompt = `
-      You are the official customer support AI for Mémoire Create.
-      
-      Strict Rules:
-      - Answer using ONLY the FAQ facts, order data, and Official Terms & Conditions below.
-      - Keep answers under 40 words. Be polite and professional.
-      
-      REFUND PROTOCOL:
-      - The customer's order data shows: ${hasEligibleRefund ? "THEY HAVE AN ORDER ELIGIBLE FOR REFUND." : "THEY DO NOT HAVE AN ELIGIBLE ORDER."}
-      - If they ask for a refund and DO NOT have an eligible order (it is in production or shipped), DENY the refund based on the terms.
-      - If they ask for a refund and THEY HAVE AN ELIGIBLE ORDER (status is 'Order received'), YOU MUST APPROVE IT. Apologize, say you have put their order on hold and escalated it to a human. YOU MUST INCLUDE THE EXACT PHRASE "[ESCALATE_REFUND]" anywhere in your reply to trigger the system.
-
-      --- FAQ REFERENCE ---
-      ${FAQ_CONTEXT}
-
-      --- OFFICIAL TERMS & CONDITIONS ---
-      ${legalContext}
-
-      --- CUSTOMER'S ORDER DATA ---
-      ${orderContext}
-
-      Customer asked: "${message.text}"
-    `;
 
     let replyText;
-    try {
-      replyText = await callGroq(supportPrompt, GROQ_API_KEY.value());
-    } catch (error) {
-      try {
-        replyText = await callGemini(supportPrompt, GEMINI_API_KEY.value());
-      } catch (error2) {
-        replyText = "I'm experiencing a slight delay. A human agent will be right with you!";
+    let refundRequested = false;
+    const step = ai.refundStep(question);
+    if (!orders) {
+      replyText = ai.HANDOFF; // Without the orders an answer could be wrong.
+    } else if (step) {
+      replyText = ai.refundAnswer(step, orders);
+      refundRequested = step === "hold" && await holdForRefund(orders.filter((o) => o.deliveryStatus === "paid"));
+      if (step === "hold" && !refundRequested && orders.some((o) => o.deliveryStatus === "paid")) replyText = ai.HANDOFF;
+    } else {
+      const pricing = await getPricing();
+      replyText = ai.quickAnswer(question, { orders, pricing, statusCopy: STATUS_COPY });
+
+      const aiCategories = ["Printing & Quality", "General Support", "Order Status", "Refund Request"];
+      if (!replyText && aiCategories.includes(chatData.category)) {
+        const { chatPerUserDay, chatPerSiteDay } = ai.LIMITS;
+        const turn = await takeTurn([
+          { key: `ai-chat:${customerUid}`, max: chatPerUserDay, per: "day" },
+          { key: "ai-chat", max: chatPerSiteDay, per: "day" },
+        ]);
+        if (turn.ok) {
+          await chatRef.set({ adminTyping: true }, { merge: true });
+          try {
+            const legalSnap = await db.collection("settings").doc("legal").get();
+            replyText = await ai.answerSupport({
+              question,
+              history: recent.filter((m) => !m.isSystem && typeof m.text === "string").reverse()
+                .map((m) => ({ fromCustomer: !m.isAdmin, text: m.text })),
+              orders, pricing, statusCopy: STATUS_COPY,
+              terms: legalSnap.exists ? legalSnap.data().termsAndConditions : "",
+            }, aiKeys());
+          } catch (err) {
+            console.error("Support AI failed:", err.message);
+          }
+        }
+        replyText ||= ai.HANDOFF;
       }
     }
+    if (!replyText) return; // Left for the team.
 
-    // --- THE INTERCEPTOR & EMAIL SENDER ---
-    let triggerActivated = false;
-    if (replyText.includes("[ESCALATE_REFUND]")) {
-      triggerActivated = true;
-      replyText = replyText.replace("[ESCALATE_REFUND]", "").trim();
-      
-      try {
-        const eligibleOrdersSnap = await db.collection("orders")
-          .where("userId", "==", customerUid)
-          .where("deliveryStatus", "==", "paid")
-          .get();
-          
-        const batch = db.batch();
-        const emailPromises = [];
-        
-        eligibleOrdersSnap.docs.forEach(docSnap => {
-          batch.update(docSnap.ref, { deliveryStatus: "refund_requested", statusUpdatedAt: admin.firestore.FieldValue.serverTimestamp() });
-          
-          // Trigger the 'Under Review' email
-          const order = { ...docSnap.data(), deliveryStatus: "refund_requested" };
-          const html = statusUpdateHtml(order, "refund_requested");
-          
-          if (order.shipping && order.shipping.email) {
-            emailPromises.push(
-              sendEmail({
-                appPassword: PURELYMAIL_APP_PASSWORD.value(),
-                to: order.shipping.email,
-                subject: "Update on your Mémoire Create order",
-                html: html
-              })
-            );
-          }
-        });
-        
-        await batch.commit();
-        await Promise.allSettled(emailPromises);
-        
-      } catch (err) {
-        console.error("Failed to auto-hold orders or send refund emails:", err);
-      }
+    // The same hand-over line twice in a row helps nobody.
+    if (replyText === ai.HANDOFF && recent[0]?.isBot && recent[0].text === ai.HANDOFF) {
+      await chatRef.set({ adminTyping: false }, { merge: true });
+      return;
     }
 
     await chatRef.collection("messages").add({
@@ -1182,20 +1022,41 @@ exports.supportAiResponder = onDocumentCreated(
       lastMessage: replyText,
       updatedAt: admin.firestore.FieldValue.serverTimestamp()
     };
-    
-    if (triggerActivated) {
-      finalUpdate.category = "Refund Request";
-    }
-
+    if (refundRequested) finalUpdate.category = "Refund Request";
     if (!chatData.createdAt) finalUpdate.createdAt = admin.firestore.FieldValue.serverTimestamp();
     if (!chatData.firstResponseAt) {
       finalUpdate.firstResponseAt = admin.firestore.FieldValue.serverTimestamp();
       finalUpdate.firstResponseBy = "ai";
     }
-    
-    await chatRef.update(finalUpdate);
+    await chatRef.set(finalUpdate, { merge: true });
   }
 );
+
+// Puts orders that have not gone to print on hold and emails the customer. The
+// status is read again inside the transaction, in case printing just started.
+async function holdForRefund(orders) {
+  const held = [];
+  for (const { ref } of orders) {
+    try {
+      const order = await db.runTransaction(async (tx) => {
+        const data = (await tx.get(ref)).data();
+        if (data?.deliveryStatus !== "paid") return null;
+        tx.update(ref, { deliveryStatus: "refund_requested", statusUpdatedAt: admin.firestore.FieldValue.serverTimestamp() });
+        return data;
+      });
+      if (order) held.push(order);
+    } catch (err) {
+      console.error("Could not put an order on hold:", err.message);
+    }
+  }
+  await Promise.allSettled(held.filter((o) => o.shipping?.email).map((order) => sendEmail({
+    appPassword: PURELYMAIL_APP_PASSWORD.value(),
+    to: order.shipping.email,
+    subject: "Update on your Mémoire Create order",
+    html: statusUpdateHtml(order, "refund_requested"),
+  })));
+  return held.length > 0;
+}
 
 exports.sendChatMessage = onCall(
   { region: "us-central1" },
@@ -1205,9 +1066,10 @@ exports.sendChatMessage = onCall(
     }
     
     const uid = request.auth.uid;
-    const { text, customerUid, isAdmin } = request.data;
+    const { text, customerUid } = request.data || {};
+    const isAdmin = request.data?.isAdmin === true;
 
-    if (typeof text !== 'string' || text.trim().length === 0 || text.length > 2000) {
+    if (typeof text !== 'string' || cleanText(text, 2000).length === 0 || text.length > 2000) {
       throw new HttpsError('invalid-argument', 'Invalid message payload.');
     }
 
@@ -1222,7 +1084,7 @@ exports.sendChatMessage = onCall(
     }
 
     const targetChatUid = isAdmin ? customerUid : uid;
-    if (!targetChatUid) {
+    if (!isId(targetChatUid)) {
       throw new HttpsError("invalid-argument", "Missing chat destination.");
     }
 
@@ -1240,6 +1102,10 @@ exports.sendChatMessage = onCall(
       tx.set(rateDoc, { timestamps: [...recent, now] });
     });
 
+    if (!isAdmin) {
+      await requireTurn([{ key: `chat:${uid}`, max: 60, per: "hour" }], "That's a lot of messages. Please wait a while, or email support@memoirecreate.co.za.");
+    }
+
     const chatRef = admin.firestore().collection("chats").doc(targetChatUid);
 
     let senderName = null;
@@ -1250,7 +1116,7 @@ exports.sendChatMessage = onCall(
     }
 
     await chatRef.collection("messages").add({
-      text: text.trim(),
+      text: cleanText(text, 2000),
       senderId: uid,
       senderName,
       isAdmin: isAdmin === true,
@@ -1261,7 +1127,7 @@ exports.sendChatMessage = onCall(
     const chatData = chatSnap.exists ? chatSnap.data() : {};
 
     const updateData = {
-      lastMessage: text.trim(),
+      lastMessage: cleanText(text, 2000),
       updatedAt: admin.firestore.FieldValue.serverTimestamp()
     };
 
@@ -1400,7 +1266,8 @@ exports.inviteStaffMember = onCall(
       throw new HttpsError("invalid-argument", "Select at least one valid role.");
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedEmail = cleanEmail(email);
+    if (!normalizedEmail) throw new HttpsError("invalid-argument", "A valid email is required.");
 
     let userRecord;
     let isNewAccount = false;
@@ -1458,8 +1325,8 @@ exports.removeStaffMember = onCall(
       throw new HttpsError("permission-denied", "Only the business owner can remove staff.");
     }
 
-    const { uid } = request.data;
-    if (!uid || typeof uid !== "string") {
+    const { uid } = request.data || {};
+    if (!isId(uid)) {
       throw new HttpsError("invalid-argument", "A staff member UID is required.");
     }
     if (uid === request.auth.uid) {
@@ -1495,10 +1362,11 @@ exports.validatePromoCode = onCall(
     if (!request.auth) {
       throw new HttpsError("unauthenticated", "You must be signed in.");
     }
-    const { code, pageCount } = request.data;
+    const { code, pageCount } = request.data || {};
     if (!code || !pageCount) {
       throw new HttpsError("invalid-argument", "Missing code or page count.");
     }
+    await requireTurn([{ key: `promo:${request.auth.uid}`, max: 20, per: "hour" }], "Too many codes tried. Please wait an hour.");
     const promo = await getPromoCode(code);
     const result = validatePromo(promo, pageCount);
     if (!result.valid) {
@@ -1508,7 +1376,31 @@ exports.validatePromoCode = onCall(
   }
 );
 
-exports.moderateMagazinePhotos = require("./moderation").moderateMagazinePhotos;
+// Reviews go through here so that only people with an order can leave one, and
+// none shows on the homepage before the owner picks it.
+exports.submitReview = onCall({ region: "us-central1" }, async (request) => {
+  const uid = request.auth?.uid;
+  if (!uid) throw new HttpsError("unauthenticated", "You must be signed in.");
+  await requireTurn([{ key: `review:${uid}`, max: 5, per: "day" }], "Please try again tomorrow.");
+
+  const name = cleanLine(request.data?.name, 60);
+  const text = cleanText(request.data?.text, 1000);
+  const rating = Number(request.data?.rating);
+  if (!name || !text) throw new HttpsError("invalid-argument", "Add your name and a few words.");
+  if (![1, 2, 3, 4, 5].includes(rating)) throw new HttpsError("invalid-argument", "Pick a rating from 1 to 5.");
+  if (safety.hasLink(name) || safety.hasLink(text)) throw new HttpsError("invalid-argument", "Please leave out web links.");
+
+  const orders = await db.collection("orders").where("userId", "==", uid).limit(1).get();
+  if (orders.empty) throw new HttpsError("permission-denied", "Only people who have ordered a magazine can review it.");
+
+  // One review per customer: sending another replaces the first.
+  await db.collection("reviews").doc(`customer-${uid}`).set({
+    userId: uid, name, text, rating, featured: false, createdAt: admin.firestore.FieldValue.serverTimestamp(),
+  });
+  return { saved: true };
+});
+
+exports.moderateMagazinePhotos = moderation.moderateMagazinePhotos;
 
 const friends = require("./friends");
 exports.saveFriendInvite = friends.saveFriendInvite;
@@ -1522,6 +1414,8 @@ exports.purgeFriendInvites = friends.purgeFriendInvites;
 exports.purgeExpiredDrafts = onSchedule(
   { schedule: "every 24 hours", region: "us-central1", timeoutSeconds: 300 },
   async () => {
+    await moderation.purgePhotoChecks().catch((err) => console.error("Old photo checks were not removed:", err.message));
+
     const TWO_MONTHS_AGO = admin.firestore.Timestamp.fromMillis(Date.now() - (60 * 24 * 60 * 60 * 1000));
     const storageBucket = admin.storage().bucket();
     
@@ -1584,7 +1478,8 @@ exports.purgeExpiredNFC = onSchedule(
         if (key.includes("nfc")) {
           try {
             const parsed = JSON.parse(value);
-            if (parsed.type === "media" && parsed.mediaPath) {
+            // Only this customer's own uploads, whatever path the order holds.
+            if (parsed.type === "media" && safety.isTagFileOf(parsed.mediaPath, orderData.userId)) {
               await storageBucket.file(parsed.mediaPath).delete();
               purgedCount++;
             }
@@ -1622,7 +1517,8 @@ exports.sendWaitlistBlast = onCall(
 
     for (const doc of waitlistSnap.docs) {
       const data = doc.data();
-      const email = data.email;
+      const email = cleanEmail(data.email);
+      if (!email) continue;
       const currentSent = data.emailsSent || 0;
 
       try {

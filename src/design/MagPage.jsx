@@ -1,6 +1,7 @@
 import { Component, Suspense, lazy, useEffect, useRef, useState } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../firebase/config";
+import { isPresetId, loadPreset } from "../data/presets";
 import { getCanvasSize } from "../components/A4Stage";
 
 // The templates are a big download, so they only load when a page is shown.
@@ -17,8 +18,8 @@ const defaults = new Map();
 export function loadDefaults(templateId) {
   const id = String(templateId);
   if (!defaults.has(id)) {
-    defaults.set(id, getDoc(doc(db, "template_defaults", id))
-      .then((snap) => (snap.exists() ? snap.data() : {}))
+    defaults.set(id, (isPresetId(id) ? loadPreset(id) : getDoc(doc(db, "template_defaults", id)).then((snap) => snap.data()))
+      .then((d) => d || {})
       .catch(() => ({})));
   }
   return defaults.get(id);

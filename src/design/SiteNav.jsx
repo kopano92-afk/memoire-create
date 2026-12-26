@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { X } from "lucide-react";
 import { auth } from "../firebase/config";
+import { T, useSite } from "../data/site";
 import { isPractice } from "../utils/practice";
 
 export const STEPS = ["Design", "Photos and words", "Order"];
@@ -36,6 +37,15 @@ export function Dialog({ onClose, className = "", children, ...rest }) {
   );
 }
 
+// A line above the menu on every page, switched on in the admin site.
+function Notice() {
+  const { notice } = useSite();
+  if (!notice?.on || !notice.text) return null;
+  const { text, link } = notice;
+  if (!/^(https?:\/\/|\/(?!\/))/.test(link || "")) return <p className="mc-notice">{text}</p>;
+  return link[0] === "/" ? <Link className="mc-notice" to={link}>{text}</Link> : <a className="mc-notice" href={link}>{text}</a>;
+}
+
 export default function SiteNav({ step }) {
   const user = useUser();
   const navigate = useNavigate();
@@ -49,7 +59,8 @@ export default function SiteNav({ step }) {
   const item = ([label, to]) => (to[0] === "#" ? <a key={to} href={to}>{label}</a> : <Link key={to} to={to}>{label}</Link>);
   const leave = () => signOut(auth).then(() => navigate("/"));
 
-  return (
+  return (<>
+    {step === undefined && <Notice />}
     <header className="mc-nav">
       <Link className="mc-logo" to="/"><Logo /></Link>
       {step !== undefined ? (
@@ -80,7 +91,7 @@ export default function SiteNav({ step }) {
         </Dialog>
       )}
     </header>
-  );
+  </>);
 }
 
 export function SiteFooter() {
@@ -94,7 +105,7 @@ export function SiteFooter() {
     <footer className="mc-foot">
       <div>
         <Link className="mc-logo" to="/"><Logo /></Link>
-        <p>Print on demand personalised magazines for South Africans who cherish their stories.</p>
+        <p><T k="foot.text" /></p>
       </div>
       <ul>{links.map(([label, to]) => <li key={to}><Link to={to}>{label}</Link></li>)}</ul>
       <p><a href="mailto:support@memoirecreate.co.za">support@memoirecreate.co.za</a><br />Made in South Africa. © {new Date().getFullYear()} Mémoire Create.</p>

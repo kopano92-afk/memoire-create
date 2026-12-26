@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { collection, query, where, getDocs, addDoc, serverTimestamp } from "firebase/firestore";
+import { collection, query, where, getDocs } from "firebase/firestore";
 import { db, auth } from "../firebase/config";
 import { onAuthStateChanged } from "firebase/auth";
+import { getFunctions, httpsCallable } from "firebase/functions";
 import { Star } from "lucide-react";
 import { AuthPage, Field, Problem } from "./Auth";
 import { BookLoaderOverlay } from "../components/BookLoader";
@@ -54,18 +55,13 @@ export default function WriteReview() {
     setSubmitting(true);
     setError("");
     try {
-      await addDoc(collection(db, "reviews"), {
-        userId: user.uid,
-        name,
-        text,
-        rating: Number(rating),
-        featured: false, // Hidden from landing page by default
-        createdAt: serverTimestamp()
-      });
+      // The function checks the order again. A review shows on the homepage only
+      // after the owner picks it.
+      await httpsCallable(getFunctions(), "submitReview")({ name, text, rating: Number(rating) });
       setSubmitted(true);
     } catch (err) {
       console.error(err);
-      setError("It did not send. Please try again.");
+      setError(err.code === "functions/internal" ? "It did not send. Please try again." : err.message);
     } finally {
       setSubmitting(false);
     }
@@ -99,8 +95,8 @@ export default function WriteReview() {
           </label>
         ))}
       </fieldset>
-      <Field label="Your name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
-      <label className="mc-field"><b>What happened when they opened it?</b><textarea className="mc-input" rows={5} value={text} onChange={(e) => setText(e.target.value)} /></label>
+      <Field label="Your name" autoComplete="name" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
+      <label className="mc-field"><b>What happened when they opened it?</b><textarea className="mc-input" rows={5} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} /></label>
       <Problem>{error}</Problem>
       <button className="mc-btn wide" disabled={submitting}>{submitting ? "Sending..." : "Send my review"}</button>
     </AuthPage>

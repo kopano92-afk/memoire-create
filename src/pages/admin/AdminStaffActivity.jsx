@@ -2,13 +2,14 @@ import { useState, useEffect, useMemo } from "react";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "../../firebase/config";
 import AdminNavBar from "../../components/AdminNavBar";
-import { Clock, MessageCircle, Package } from "lucide-react";
+import AdminHead from "../../components/AdminHead";
+import { MessageCircle, Package } from "lucide-react";
 
 const colors = {
-  bg: "#faf8f5", text: "#1a1714", gold: "#c9a96e", muted: "#a39a8f",
-  border: "#ece6dc", surface: "#ffffff",
+  bg: "#faf8f5", text: "#1a1714", gold: "#c9a96e", muted: "#756c63",
+  border: "#d6cfc7", surface: "#ffffff",
 };
-const shadow = "0 1px 2px rgba(20,18,15,0.02), 0 12px 32px rgba(20,18,15,0.035)";
+const shadow = "none";
 
 function getPeriodKeys(date = new Date()) {
   const y = date.getFullYear();
@@ -39,6 +40,7 @@ export default function AdminStaffActivity() {
   const [stats, setStats] = useState({});
   const [loading, setLoading] = useState(true);
   const [period, setPeriod] = useState("week");
+  const [problem, setProblem] = useState(false);
 
   useEffect(() => {
     const load = async () => {
@@ -57,6 +59,7 @@ export default function AdminStaffActivity() {
         setStats(statsMap);
       } catch (err) {
         console.error("Failed to load staff activity:", err);
+        setProblem(true);
       } finally {
         setLoading(false);
       }
@@ -80,7 +83,7 @@ export default function AdminStaffActivity() {
       let totalMs = 0;
       uidSessions.forEach((sess) => {
         const start = sess.loginAt?.toMillis?.() || 0;
-        const end = sess.logoutAt?.toMillis?.() || Date.now();
+        const end = sess.logoutAt?.toMillis?.() || sess.lastHeartbeat?.toMillis?.() || start; // a closed tab stops at its last sign of life
         if (!start) return;
         const clippedStart = periodStart ? Math.max(start, periodStart) : start;
         if (end > clippedStart) totalMs += end - clippedStart;
@@ -101,7 +104,7 @@ export default function AdminStaffActivity() {
         ordersUpdated = stat.monthly?.[CURRENT_MONTH]?.ordersupdated || 0;
       }
 
-      const isOnline = uidSessions.some((sess) => !sess.logoutAt);
+      const isOnline = uidSessions.some((sess) => !sess.logoutAt && Date.now() - (sess.lastHeartbeat?.toMillis?.() || 0) < 5 * 60000);
 
       return {
         uid,
@@ -116,19 +119,14 @@ export default function AdminStaffActivity() {
     }).sort((a, b) => b.totalMs - a.totalMs);
   }, [staff, sessions, stats, periodStart, period]);
 
-  if (loading) return <div style={{ minHeight: "100vh", background: colors.bg }} />;
+  if (loading) return <div style={{ minHeight: "100vh", background: colors.bg }}><AdminNavBar /></div>;
 
   return (
     <div style={{ minHeight: "100vh", background: colors.bg, fontFamily: "'DM Sans', sans-serif" }}>
       <AdminNavBar />
-      <div style={{ maxWidth: 900, margin: "0 auto", padding: "48px 24px 100px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-          <Clock size={20} color={colors.gold} />
-          <h1 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 32, color: colors.text, margin: 0 }}>Staff Activity</h1>
-        </div>
-        <p style={{ fontSize: 14, color: colors.muted, margin: "12px 0 28px", lineHeight: 1.65, maxWidth: 500 }}>
-          Chats and orders are counted server-side the moment they're resolved or updated — this page only reads small per-staff summaries, not your full order or chat history.
-        </p>
+      <div style={{ maxWidth: 1000, padding: "44px max(18px, 4.4vw) 100px" }}>
+        <AdminHead title="Team" gold="hours" help="When your team was signed in, and how many chats and orders each person finished." />
+        {problem && <p role="alert" style={{ margin: "0 0 20px", color: "#b3301e", fontSize: 15 }}>This did not load. Check your internet and refresh the page.</p>}
 
         <div style={{ display: "flex", gap: 8, marginBottom: 24 }}>
           {Object.entries(PERIODS).map(([key, p]) => (
@@ -140,7 +138,7 @@ export default function AdminStaffActivity() {
                 border: period === key ? `1px solid ${colors.gold}` : `1px solid ${colors.border}`,
                 background: period === key ? "#fbf6eb" : "transparent",
                 color: period === key ? colors.text : colors.muted,
-                fontSize: 12.5, fontWeight: 600,
+                fontSize: 13.5, fontWeight: 500,
               }}
             >
               {p.label}
@@ -149,37 +147,37 @@ export default function AdminStaffActivity() {
         </div>
 
         {rows.length === 0 ? (
-          <div style={{ textAlign: "center", padding: "36px 20px", color: colors.muted, fontSize: 13.5, border: `1px dashed ${colors.border}`, borderRadius: 14 }}>
+          <div style={{ textAlign: "center", padding: "36px 20px", color: colors.muted, fontSize: 14.5, border: `1px dashed ${colors.border}`, borderRadius: 2 }}>
             No staff accounts with roles yet.
           </div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {rows.map((r) => (
-              <div key={r.uid} style={{ background: colors.surface, border: `1px solid ${colors.border}`, borderRadius: 14, boxShadow: shadow, padding: "18px 22px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 14 }}>
+              <div key={r.uid} style={{ background: colors.surface, border: `1px solid ${colors.border}`, borderRadius: 2, boxShadow: shadow, padding: "18px 22px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 14 }}>
                 <div>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-                    <span style={{ fontWeight: 700, fontSize: 15, color: colors.text }}>{r.name}</span>
+                    <span style={{ fontWeight: 500, fontSize: 15, color: colors.text }}>{r.name}</span>
                     {r.isOnline && (
-                      <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 10.5, color: "#4a8f5f", fontWeight: 700 }}>
+                      <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 10.5, color: "#4a8f5f", fontWeight: 500 }}>
                         <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#4a8f5f" }} /> ONLINE
                       </span>
                     )}
                   </div>
-                  <div style={{ fontSize: 12, color: colors.muted }}>{r.email} · {r.roles.join(", ")}</div>
+                  <div style={{ fontSize: 13, color: colors.muted }}>{r.email} · {r.roles.join(", ")}</div>
                 </div>
                 <div style={{ display: "flex", gap: 24 }}>
                   <div style={{ textAlign: "center" }}>
-                    <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 20, fontWeight: 600, color: colors.text }}>{formatHours(r.totalMs)}</div>
+                    <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 20, fontWeight: 400, color: colors.text }}>{formatHours(r.totalMs)}</div>
                     <div style={{ fontSize: 10.5, color: colors.muted, textTransform: "uppercase", letterSpacing: "0.05em" }}>Online</div>
                   </div>
                   <div style={{ textAlign: "center" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 4, fontFamily: "'Playfair Display', serif", fontSize: 20, fontWeight: 600, color: colors.text }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 4, fontFamily: "'Playfair Display', serif", fontSize: 20, fontWeight: 400, color: colors.text }}>
                       <MessageCircle size={14} color={colors.gold} /> {r.chatsResolved}
                     </div>
                     <div style={{ fontSize: 10.5, color: colors.muted, textTransform: "uppercase", letterSpacing: "0.05em" }}>Chats resolved</div>
                   </div>
                   <div style={{ textAlign: "center" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 4, fontFamily: "'Playfair Display', serif", fontSize: 20, fontWeight: 600, color: colors.text }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 4, fontFamily: "'Playfair Display', serif", fontSize: 20, fontWeight: 400, color: colors.text }}>
                       <Package size={14} color={colors.gold} /> {r.ordersUpdated}
                     </div>
                     <div style={{ fontSize: 10.5, color: colors.muted, textTransform: "uppercase", letterSpacing: "0.05em" }}>Orders updated</div>

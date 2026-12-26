@@ -1,5 +1,6 @@
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "../firebase/config";
+import { asTemplate, fetchPresets } from "./presets";
 
 export const PAGE_OPTIONS = [
   { pages: 12, price: 259 },
@@ -515,29 +516,13 @@ export async function fetchAllTemplates() {
     coverOverrides[String(t.id)] ? { ...t, coverImg: coverOverrides[String(t.id)] } : t
   );
 
-  // 2. Fetch fully custom/admin-created templates
-  let dynamicTemplates = [];
+  // 2. Designs made in the admin design studio
+  let studio = [];
   try {
-    const snap = await getDocs(collection(db, "templates"));
-    dynamicTemplates = snap.docs.map((d) => {
-      const data = d.data();
-      return {
-        id: d.id,
-        name: data.name || "Untitled",
-        category: data.category || "Custom",
-        coverImg: data.coverImageUrl || "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=800&auto=format&fit=crop",
-        vol: "CUSTOM EDITION",
-        edition: "THE STUDIO EDITION",
-        quote: '"Created exclusively for you."',
-        sectionStr: "Custom Layout · Fully Personalised",
-        sections: ["Custom Layout Spread"],
-        desc: "A beautifully crafted custom template layout.",
-        basePrice: data.basePrice || 259,
-      };
-    });
+    studio = (await fetchPresets()).filter((d) => d.live).map(asTemplate);
   } catch (e) {
-    console.error("Error fetching admin templates:", e);
+    console.error("Error fetching studio designs:", e);
   }
 
-  return [...overlaid, ...dynamicTemplates];
+  return [...studio, ...overlaid];
 }

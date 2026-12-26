@@ -104,8 +104,10 @@ const isPageBackground = (el) =>
 
 function recolourPages(Template, look, make) {
   const colors = {};
-  const repaint = (rgb) => {
+  const repaint = (rgb, page) => {
     const lum = luminance(rgb);
+    // Studio looks may ask for a stronger colour on every other light page.
+    if (look.rich && lum > 0.7 && page % 2 && page !== NFC_PAGE) return tone(look.paper, look.rich);
     // White paper needs to give up a little brightness for a tint to show.
     return tone(look.paper, lum > 0.82 ? Math.min(lum, 0.86) : Math.max(lum, 0.006));
   };
@@ -113,7 +115,7 @@ function recolourPages(Template, look, make) {
     const backgrounds = els.filter(isPageBackground);
     if (!backgrounds.length) {
       const paper = page < (Template.PAGES || []).length ? paperOf(Template, page) : null;
-      if (paper) colors[`page-${page}`] = repaint(parseColor(getComputedStyle(make("", { background: paper })).backgroundColor));
+      if (paper) colors[`page-${page}`] = repaint(parseColor(getComputedStyle(make("", { background: paper })).backgroundColor), page);
       return;
     }
     backgrounds.forEach((el) => {
@@ -121,10 +123,23 @@ function recolourPages(Template, look, make) {
       if (!el.style.background) node.style.removeProperty("background");
       const cs = getComputedStyle(node);
       const rgb = cs.backgroundImage === "none" ? parseColor(cs.backgroundColor) : null;
-      if (rgb) colors[el.key] = repaint(rgb);
+      if (rgb) colors[el.key] = repaint(rgb, page);
     });
   });
+  // Stickers and panels in a bright colour of their own change along with a studio look.
+  if (look.deep) (Template.PAGES || []).flat().filter((el) => el.type === "static" && !isPageBackground(el) && !el.style?.background?.includes?.("url(")).forEach((el) => {
+    const cs = getComputedStyle(make(el.className, { background: el.style?.background || "", backgroundColor: el.style?.backgroundColor || "" }));
+    const rgb = cs.backgroundImage === "none" ? parseColor(cs.backgroundColor) : null;
+    if (rgb && saturation(rgb) > 0.35 && luminance(rgb) > 0.03) colors[el.key] = tone(look.accent, luminance(rgb));
+  });
   return colors;
+}
+
+// The biggest words on a page, usually its title.
+export function biggestText(Template, page) {
+  return withProbe((make) => (Template.PAGES[page] || []).filter((el) => el.type === "text" && /[a-z]{3}/i.test(el.defaultText || ""))
+    .map((el) => ({ el, size: parseFloat(getComputedStyle(make(el.className, designedStyle(el), "x")).fontSize) }))
+    .sort((a, b) => b.size - a.size)[0]?.el);
 }
 
 // ── Looks for a mix ──
@@ -221,15 +236,18 @@ const contrast = (a, b) => {
 
 // Text must take no more room than the words the template was designed with,
 // and must end before the bottom of the page.
-function fitFont(make, el, text, style, hasOwnText) {
+// `room` is the widest a line may be, for covers with a decorated edge.
+function fitFont(make, el, text, style, hasOwnText, room = Infinity) {
   const width = `${el.style.width}px`;
   const before = make(el.className, { width, ...designedStyle(el) }, el.defaultText || "");
   const node = make(el.className, { width, ...designedStyle(el), ...style }, text);
   const size = parseFloat(getComputedStyle(before).fontSize);
   const roomBelow = PAGE_HEIGHT - 20 - el.style.top;
   const allowed = Math.min(Math.max(before.scrollHeight * (hasOwnText ? 1.12 : 1.04), size * 1.2), Math.max(roomBelow, 20));
+  const line = document.createRange();
+  const tooWide = () => { line.selectNodeContents(node); return line.getBoundingClientRect().width > room; };
   let next = size;
-  while ((node.scrollHeight > allowed || node.scrollWidth > node.clientWidth + 1) && next > size * 0.55 && next > 9) {
+  while ((node.scrollHeight > allowed || node.scrollWidth > node.clientWidth + 1 || (room < Infinity && tooWide())) && next > size * 0.55 && next > 9) {
     next -= Math.max(0.5, size * 0.03);
     node.style.fontSize = `${next}px`;
   }
@@ -238,7 +256,7 @@ function fitFont(make, el, text, style, hasOwnText) {
 
 // Builds colours and text styles. `look` null keeps the template's own look and
 // only repairs text that would not fit or could not be read.
-export async function styleMagazine({ Template, look, layout, textValues, words, lockedText }) {
+export async function styleMagazine({ Template, look, layout, textValues, words, lockedText, coverRoom }) {
   try {
     if (look) await Promise.all(look.fonts.map((f) => document.fonts.load(`16px ${f}`)));
     await document.fonts.ready;
@@ -269,7 +287,7 @@ export async function styleMagazine({ Template, look, layout, textValues, words,
       const behind = shown && /[a-z]/i.test(text) ? backdropOf(make, els, el, page, colors, Template, layout) : null;
       if (behind && contrast(shown, behind) < 2) style.color = luminance(behind) > 0.2 ? "#17140f" : "#f6f2ea";
 
-      const size = fitFont(make, el, text, { fontFamily: style.fontFamily || "" }, words[el.key] !== undefined);
+      const size = fitFont(make, el, text, { fontFamily: style.fontFamily || "" }, words[el.key] !== undefined, page === 0 || page === Template.PAGES.length - 1 ? coverRoom : undefined);
       if (size) style.fontSize = size;
       if (Object.keys(style).length) styles[el.key] = style;
     }));

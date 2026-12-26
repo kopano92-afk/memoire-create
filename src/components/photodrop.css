@@ -1,0 +1,9 @@
+.pd-box { position: relative; overflow: hidden; display: grid; justify-items: center; align-content: center; gap: 4px; width: 100%; min-height: 132px; padding: 22px 18px; border: 1.5px dashed #c9a96e; border-radius: 4px; background: #fff; color: #1a1714; font: 400 16px/1.4 "DM Sans Variable", "DM Sans", sans-serif; text-align: center; cursor: pointer; transition: background .18s; }
+.pd-box:hover, .pd-box.over { background: #fbf4e6; }
+.pd-box.over { border-style: solid; }
+.pd-box:disabled { cursor: progress; }
+.pd-box svg { color: #96733a; margin-bottom: 6px; }
+.pd-box b { font-weight: 500; }
+.pd-box small { font-size: 14px; color: #756c63; }
+.pd-box i { position: absolute; left: 0; bottom: 0; height: 4px; background: #c9a96e; transition: width .3s; }
+.pd ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }

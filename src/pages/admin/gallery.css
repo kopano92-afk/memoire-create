@@ -1,0 +1,7 @@
+.ag { display: grid; gap: 26px; padding: 28px var(--pad) 90px; }
+.ag header p, .ag-none { color: var(--muted); }
+.ag ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 32px 22px; }
+.ag li { display: grid; gap: 8px; align-content: start; }
+.ag li > img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: var(--surface); }
+.ag li > div { display: flex; align-items: center; justify-content: flex-end; gap: 14px; min-height: 46px; }
+.ag li > div span { margin-right: auto; color: var(--muted); }

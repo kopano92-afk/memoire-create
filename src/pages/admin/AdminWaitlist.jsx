@@ -3,12 +3,13 @@ import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db, functions } from '../../firebase/config';
 import { httpsCallable } from 'firebase/functions';
 import AdminNavBar from '../../components/AdminNavBar';
+import AdminHead from "../../components/AdminHead";
 
 const colors = {
   bg: '#faf8f5',
   text: '#1a1714',
   gold: '#c9a96e',
-  muted: '#8a8178',
+  muted: '#756c63',
   border: '#d6cfc7',
   surface: '#ffffff',
   green: '#5f8d6b',
@@ -18,6 +19,7 @@ export default function AdminWaitlist() {
   const [waitlist, setWaitlist] = useState([]);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [problem, setProblem] = useState("");
   
   // Blast State
   const [showBlastModal, setShowBlastModal] = useState(false);
@@ -39,6 +41,10 @@ export default function AdminWaitlist() {
       }));
       setWaitlist(entries);
       setLoading(false);
+    }, (err) => {
+      console.error("Failed to load the waiting list:", err);
+      setProblem("The list did not load. Check your internet and refresh the page.");
+      setLoading(false);
     });
 
     return () => unsubscribe();
@@ -46,14 +52,15 @@ export default function AdminWaitlist() {
 
   const handleCopyEmails = () => {
     const emails = waitlist.map(entry => entry.email).join(', ');
-    navigator.clipboard.writeText(emails);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    navigator.clipboard.writeText(emails).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }, () => setProblem("Your browser did not allow copying."));
   };
 
   const handleSendBlast = async () => {
     if (!subject || !message) {
-      alert("Please fill in a subject and message.");
+      setBlastResult("Fill in the subject and the message first.");
       return;
     }
     
@@ -62,14 +69,14 @@ export default function AdminWaitlist() {
     
     try {
       const result = await sendWaitlistBlast({ subject, messageHtml: message });
-      setBlastResult(`Successfully sent to ${result.data.sentCount} people! Accounts at 3/3 emails were auto-deleted.`);
+      setBlastResult(`Sent to ${result.data.sentCount} ${result.data.sentCount === 1 ? "person" : "people"}.`);
       setTimeout(() => {
         setShowBlastModal(false);
         setBlastResult("");
       }, 4000);
     } catch (err) {
       console.error(err);
-      setBlastResult("Error sending blast. Check console.");
+      setBlastResult("The email was not sent to everyone. Wait a minute, then check your Sent folder before you try again.");
     } finally {
       setSending(false);
     }
@@ -83,54 +90,45 @@ export default function AdminWaitlist() {
     <div style={{ background: colors.bg, minHeight: "100vh", fontFamily: "'DM Sans', sans-serif" }}>
       <AdminNavBar />
       
-      <div style={{ maxWidth: 1040, margin: '0 auto', padding: '40px 32px 80px' }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 24 }}>
-          <div>
-            <h1 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 32, color: colors.text, margin: 0 }}>
-              Launch Waitlist
-            </h1>
-            <p style={{ fontSize: 14, color: colors.muted, margin: '8px 0 0' }}>
-              {waitlist.length} people waiting for Mémoire Create to launch.
-            </p>
-          </div>
-          <div style={{ display: "flex", gap: 12 }}>
+      <div style={{ maxWidth: 1000, padding: "44px max(18px, 4.4vw) 100px" }}>
+        <AdminHead title="Waiting" gold="list" help={`${waitlist.length} ${waitlist.length === 1 ? "person" : "people"} left an email address.`}>
             <button 
               onClick={handleCopyEmails} 
               disabled={waitlist.length === 0}
-              style={{ padding: "10px 20px", background: "transparent", color: colors.text, border: `1px solid ${colors.border}`, borderRadius: 4, cursor: waitlist.length === 0 ? "not-allowed" : "pointer", fontWeight: 600, fontSize: 13 }}
+              style={{ padding: "10px 20px", background: "transparent", color: colors.text, border: `1px solid ${colors.border}`, borderRadius: 2, cursor: waitlist.length === 0 ? "not-allowed" : "pointer", fontWeight: 500, fontSize: 14 }}
             >
-              {copied ? "✓ Copied" : "Copy Emails"}
+              {copied ? "Copied" : "Copy the emails"}
             </button>
             <button 
               onClick={() => setShowBlastModal(true)} 
               disabled={waitlist.length === 0}
-              style={{ padding: "10px 20px", background: colors.text, color: "white", border: "none", borderRadius: 4, cursor: waitlist.length === 0 ? "not-allowed" : "pointer", fontWeight: 600, fontSize: 13 }}
+              style={{ padding: "10px 20px", background: colors.text, color: "white", border: "none", borderRadius: 2, cursor: waitlist.length === 0 ? "not-allowed" : "pointer", fontWeight: 500, fontSize: 14 }}
             >
-              Send Blast Email
+              Write to everyone
             </button>
-          </div>
-        </div>
+        </AdminHead>
+        {problem && <p role="alert" style={{ margin: "0 0 20px", color: "#b3301e", fontSize: 15 }}>{problem}</p>}
 
-        <div style={{ background: colors.surface, border: `1px solid ${colors.border}`, borderRadius: 12, overflow: "hidden" }}>
+        <div style={{ background: colors.surface, border: `1px solid ${colors.border}`, borderRadius: 2, overflow: "hidden" }}>
           {loading ? (
-            <div style={{ padding: 40, textAlign: "center", color: colors.muted, fontSize: 14 }}>Loading waitlist...</div>
+            <div style={{ padding: 40, textAlign: "center", color: colors.muted, fontSize: 15 }}>Opening the list…</div>
           ) : waitlist.length === 0 ? (
-            <div style={{ padding: 40, textAlign: "center", color: colors.muted, fontSize: 14 }}>No one is on the waitlist yet.</div>
+            <div style={{ padding: 40, textAlign: "center", color: colors.muted, fontSize: 15 }}>Nobody is on the list yet.</div>
           ) : (
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr style={{ background: colors.bg, borderBottom: `1px solid ${colors.border}`, textAlign: "left" }}>
-                  <th style={{ padding: "16px 24px", fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: colors.muted, fontWeight: 600 }}>Email Address</th>
-                  <th style={{ padding: "16px 24px", fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: colors.muted, fontWeight: 600 }}>Emails Sent</th>
-                  <th style={{ padding: "16px 24px", fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: colors.muted, fontWeight: 600 }}>Sign Up Date</th>
+                  <th style={{ padding: "16px 24px", fontSize: 12, letterSpacing: "0.1em", textTransform: "uppercase", color: colors.muted, fontWeight: 500 }}>Email Address</th>
+                  <th style={{ padding: "16px 24px", fontSize: 12, letterSpacing: "0.1em", textTransform: "uppercase", color: colors.muted, fontWeight: 500 }}>Emails Sent</th>
+                  <th style={{ padding: "16px 24px", fontSize: 12, letterSpacing: "0.1em", textTransform: "uppercase", color: colors.muted, fontWeight: 500 }}>Sign Up Date</th>
                 </tr>
               </thead>
               <tbody>
                 {waitlist.map((entry, index) => (
                   <tr key={entry.id} style={{ borderBottom: index === waitlist.length - 1 ? "none" : `1px solid ${colors.border}` }}>
-                    <td style={{ padding: "16px 24px", fontSize: 14, color: colors.text, fontWeight: 500 }}>{entry.email}</td>
-                    <td style={{ padding: "16px 24px", fontSize: 14, color: colors.gold, fontWeight: 600 }}>{entry.emailsSent || 0} / 3</td>
-                    <td style={{ padding: "16px 24px", fontSize: 13, color: colors.muted }}>{formatDate(entry.createdAt)}</td>
+                    <td style={{ padding: "16px 24px", fontSize: 15, color: colors.text, fontWeight: 500 }}>{entry.email}</td>
+                    <td style={{ padding: "16px 24px", fontSize: 15, color: "#96733a", fontWeight: 500 }}>{entry.emailsSent || 0} / 3</td>
+                    <td style={{ padding: "16px 24px", fontSize: 14, color: colors.muted }}>{formatDate(entry.createdAt)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -142,29 +140,29 @@ export default function AdminWaitlist() {
       {/* ── BLAST MODAL ── */}
       {showBlastModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(26,23,20,0.85)', backdropFilter: "blur(4px)", display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000, padding: 20 }}>
-          <div style={{ background: '#ffffff', padding: "32px", width: '100%', maxWidth: 560, borderRadius: 8, position: 'relative', boxShadow: "0 24px 64px rgba(0,0,0,0.4)" }}>
-            <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, marginBottom: 8, color: '#1a1714' }}>Compose Launch Blast</h2>
-            <p style={{ fontSize: 13, color: colors.muted, marginBottom: 24, lineHeight: 1.5 }}>
-              This will email everyone on the waitlist. If a user hits 3 sent emails, they will be auto-deleted from the list to prevent spam.
+          <div style={{ background: '#ffffff', padding: "32px", width: '100%', maxWidth: 560, borderRadius: 2, position: 'relative', boxShadow: "0 24px 64px rgba(0,0,0,0.4)" }}>
+            <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, marginBottom: 8, color: '#1a1714' }}>Write to everyone</h2>
+            <p style={{ fontSize: 14, color: colors.muted, marginBottom: 24, lineHeight: 1.5 }}>
+              Everyone on the list gets this email. After 3 emails, a person comes off the list by itself, so nobody feels spammed.
             </p>
 
-            <label style={{ fontSize: 12, fontWeight: 600, color: colors.text, marginBottom: 6, display: "block" }}>Subject Line</label>
+            <label style={{ fontSize: 13, fontWeight: 500, color: colors.text, marginBottom: 6, display: "block" }}>Subject</label>
             <input 
               value={subject} 
               onChange={e => setSubject(e.target.value)} 
-              style={{ width: "100%", padding: "12px", border: `1px solid ${colors.border}`, borderRadius: 4, marginBottom: 20, fontSize: 14, fontFamily: "'DM Sans', sans-serif" }} 
+              style={{ width: "100%", padding: "12px", border: `1px solid ${colors.border}`, borderRadius: 2, marginBottom: 20, fontSize: 15, fontFamily: "'DM Sans', sans-serif" }} 
             />
 
-            <label style={{ fontSize: 12, fontWeight: 600, color: colors.text, marginBottom: 6, display: "block" }}>Email Body</label>
+            <label style={{ fontSize: 13, fontWeight: 500, color: colors.text, marginBottom: 6, display: "block" }}>Message</label>
             <textarea 
               value={message} 
               onChange={e => setMessage(e.target.value)} 
               rows={6}
-              style={{ width: "100%", padding: "12px", border: `1px solid ${colors.border}`, borderRadius: 4, marginBottom: 20, fontSize: 14, fontFamily: "'DM Sans', sans-serif", resize: "vertical" }} 
+              style={{ width: "100%", padding: "12px", border: `1px solid ${colors.border}`, borderRadius: 2, marginBottom: 20, fontSize: 15, fontFamily: "'DM Sans', sans-serif", resize: "vertical" }} 
             />
 
             {blastResult && (
-              <div style={{ padding: 12, background: colors.bg, border: `1px solid ${colors.gold}`, color: colors.gold, fontSize: 13, fontWeight: 600, marginBottom: 20, borderRadius: 4 }}>
+              <div style={{ padding: 12, background: colors.bg, border: `1px solid ${colors.gold}`, color: "#96733a", fontSize: 14, fontWeight: 500, marginBottom: 20, borderRadius: 2 }}>
                 {blastResult}
               </div>
             )}
@@ -173,16 +171,16 @@ export default function AdminWaitlist() {
               <button 
                 onClick={() => setShowBlastModal(false)} 
                 disabled={sending}
-                style={{ padding: "10px 24px", background: "transparent", color: colors.muted, border: "none", cursor: "pointer", fontWeight: 600, fontSize: 13 }}
+                style={{ padding: "10px 24px", background: "transparent", color: colors.muted, border: "none", cursor: "pointer", fontWeight: 500, fontSize: 14 }}
               >
                 Cancel
               </button>
               <button 
                 onClick={handleSendBlast} 
                 disabled={sending}
-                style={{ padding: "10px 32px", background: colors.text, color: "white", border: "none", borderRadius: 4, cursor: sending ? "not-allowed" : "pointer", fontWeight: 600, fontSize: 13 }}
+                style={{ padding: "10px 32px", background: colors.text, color: "white", border: "none", borderRadius: 2, cursor: sending ? "not-allowed" : "pointer", fontWeight: 500, fontSize: 14 }}
               >
-                {sending ? "Sending Blast..." : `Send to ${waitlist.length} users`}
+                {sending ? "Sending…" : `Send to ${waitlist.length} ${waitlist.length === 1 ? "person" : "people"}`}
               </button>
             </div>
           </div>

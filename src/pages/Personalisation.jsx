@@ -26,6 +26,7 @@ import useFriends from "../hooks/useFriends";
 import ScanDialog from "../components/ScanDialog";
 import { useTemplateSetups } from "../hooks/useTemplateSetups";
 import { mixDefaults, mixName, mixOverrides, resolveTemplate } from "../magazine/mix";
+import { loadPreset } from "../data/presets";
 import { MAX_NFC_FILE_MB, uploadNfcMedia } from "../magazine/nfcUpload";
 import { describeScan, isScanOn, parseNfcValue, readScan, scanDesign, scanFields, scanValues, showsScanPage, stringifyNfcValue, wantsTag } from "../magazine/scan";
 
@@ -140,16 +141,20 @@ export default function PersonalisationPage() {
   const [flaggedPhotos, setFlaggedPhotos] = useState([]);
 
   // ── LOAD SPECIFIC DRAFT IF NAVIGATED FROM DRAFTS PAGE ──
+  const presetId = location.state?.presetId || null; // a design from the studio
   const [draftId] = useState(() => {
     if (location.state?.draftId) {
       sessionStorage.setItem(`memoire_draft_${templateId}`, location.state.draftId);
+      sessionStorage.removeItem(`memoire_draft_${templateId}_from`);
       return location.state.draftId;
     }
     const key = `memoire_draft_${templateId}`;
     const existing = sessionStorage.getItem(key);
-    if (existing) return existing;
+    // Studio designs share their number with an ordinary one, but not its draft.
+    if (existing && (sessionStorage.getItem(`${key}_from`) || null) === presetId) return existing;
     const id = crypto.randomUUID();
     sessionStorage.setItem(key, id);
+    if (presetId) sessionStorage.setItem(`${key}_from`, presetId); else sessionStorage.removeItem(`${key}_from`);
     return id;
   });
 
@@ -161,6 +166,7 @@ export default function PersonalisationPage() {
   // ── 🆕 NEW SEPARATE STATES TO TRACK DEFAULTS FOR PROGRESS CALCULATION ──
   const [ownPhotos, setDefaultPhotos] = useState({});
   const [ownTextValues, setDefaultTextValues] = useState({});
+  const [preset, setPreset] = useState(null);
 
   const [photos, setPhotos] = useState({});
   const [textValues, setTextValues] = useState({});
@@ -180,10 +186,14 @@ export default function PersonalisationPage() {
   const setups = useTemplateSetups(design.mix?.likes);
   const elementsOverrides = useMemo(() => mixOverrides(design.mix, ownOverrides, setups), [design.mix, ownOverrides, setups]);
   const { photos: defaultPhotos, textValues: defaultTextValues } = useMemo(
-    () => mixDefaults(design.mix, { photos: ownPhotos, textValues: ownTextValues }, setups),
-    [design.mix, ownPhotos, ownTextValues, setups]
+    () => {
+      const own = mixDefaults(design.mix, { photos: ownPhotos, textValues: ownTextValues }, setups);
+      return preset ? { photos: { ...own.photos, ...preset.photos }, textValues: { ...own.textValues, ...preset.textValues } } : own;
+    },
+    [design.mix, ownPhotos, ownTextValues, setups, preset]
   );
-  const designName = design.mix ? mixName(design.mix, TEMPLATES) : TEMPLATE.name;
+  const category = design.category || TEMPLATE.category;
+  const designName = design.name ? design.name : design.mix ? mixName(design.mix, TEMPLATES) : TEMPLATE.name;
   const [makerOpen, setMakerOpen] = useState(!!location.state?.brief && canUseMaker);
   const [reveal, setReveal] = useState(null); // null | "preview" | "checkout"
   const [linkEditor, setLinkEditor] = useState(null);
@@ -194,10 +204,10 @@ export default function PersonalisationPage() {
 
   // The page takes on the colour of the occasion, and the chat bubble moves out of the way.
   useEffect(() => {
-    if (getIssue().category !== TEMPLATE.category) setIssue({ category: TEMPLATE.category });
+    if (getIssue().category !== category) setIssue({ category });
     document.documentElement.classList.add("no-chat");
     return () => document.documentElement.classList.remove("no-chat");
-  }, [TEMPLATE.category]);
+  }, [category]);
 
   const [nfc, setNfc] = useState(true);
   const [scanOpen, setScanOpen] = useState(false);
@@ -261,6 +271,8 @@ export default function PersonalisationPage() {
     if (categories.includes("nudity") && categories.includes("violence")) return "nudity and graphic content";
     if (categories.includes("nudity")) return "nudity";
     if (categories.includes("violence")) return "graphic violence";
+    if (categories.includes("hate")) return "a hate symbol";
+    if (categories.includes("foreign")) return "a photo from another website. Upload it here instead";
     return "content that can't be printed";
   };
 
@@ -271,9 +283,9 @@ export default function PersonalisationPage() {
 
     let defaults = { photos: {}, textValues: {}, textStyles: {} };
     try {
-      const defaultSnap = await getDoc(doc(db, "template_defaults", String(templateId)));
-      if (defaultSnap.exists()) {
-        const d = defaultSnap.data();
+      const defaultSnap = preset ? null : await getDoc(doc(db, "template_defaults", String(templateId)));
+      if (preset || defaultSnap.exists()) {
+        const d = preset || defaultSnap.data();
         defaults = { photos: d.photos || {}, textValues: d.textValues || {}, textStyles: d.textStyles || {} };
       }
     } catch (err) {
@@ -282,7 +294,7 @@ export default function PersonalisationPage() {
 
     setPhotos(defaults.photos);
     setTextValues(defaults.textValues);
-    setTextStyles(defaults.textStyles);
+    setTextStyles(preset ? { ...defaults.textStyles, [DESIGN_KEY]: { ...defaults.textStyles[DESIGN_KEY], presetId: design.presetId } } : defaults.textStyles);
     setPhotoTray([]);
     setNewPage(0);
     setModerationError(null);
@@ -394,7 +406,7 @@ export default function PersonalisationPage() {
   const goToCheckout = () =>
     navigate("/checkout", { state: {
       templateId: TEMPLATE.id, pageCount: displayPageCount, price: total, nfc: wantsTag(design, nfc), barcodeFront, barcodeBack, barcodeColor,
-      designName: design.mix ? designName : null,
+      designName: design.mix || design.name ? designName : null,
       extras: canUseMaker ? describeScan(TemplateRenderer, design, nfc, textValues).extras : [],
     } });
 
@@ -633,6 +645,9 @@ export default function PersonalisationPage() {
           }
         
           const snap = await getDoc(doc(db, "drafts", draftId));
+          const from = snap.exists() ? snap.data().textStyles?.[DESIGN_KEY]?.presetId : presetId;
+          const studio = from ? await loadPreset(from).catch(() => null) : null;
+          setPreset(studio);
           if (snap.exists()) {
             const d = snap.data();
             if (d.photos) setPhotos(d.photos);
@@ -648,6 +663,10 @@ export default function PersonalisationPage() {
               setBarcodeBack(d.showBarcode);
             }
             if (typeof d.barcodeColor === "string") setBarcodeColor(d.barcodeColor);
+          } else if (studio) {
+            setPhotos(studio.photos || {});
+            setTextValues(studio.textValues || {});
+            setTextStyles({ ...studio.textStyles, [DESIGN_KEY]: { ...studio.textStyles[DESIGN_KEY], presetId } });
           } else {
             // New Draft
             setPhotos(defPhotos);
@@ -667,7 +686,7 @@ export default function PersonalisationPage() {
     };
 
     loadDraftAndOverrides();
-  }, [draftId, templateId, isNewContract]);
+  }, [draftId, templateId, presetId, isNewContract]);
 
   useEffect(() => {
     if (!isNewContract || !draftLoaded) return;
@@ -1055,7 +1074,7 @@ export default function PersonalisationPage() {
           <MagazineMaker
             friendPhotos={friendPhotos}
             open={makerOpen} onClose={() => setMakerOpen(false)}
-            templateId={templateId} Template={TemplateRenderer} category={TEMPLATE.category} templateName={designName}
+            templateId={templateId} Template={TemplateRenderer} category={category} templateName={designName}
             nfc={showsScanPage(design, nfc)} overrides={elementsOverrides} ownOverrides={ownOverrides} draftId={draftId}
             photos={photos} defaultPhotos={defaultPhotos} textValues={textValues} defaultTextValues={defaultTextValues} textStyles={textStyles}
             initialBrief={location.state?.brief} stageWidth={stageWidth} stageHeight={stageHeight}

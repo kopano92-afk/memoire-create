@@ -120,8 +120,8 @@ const PAGES = [
   // PAGE 7 — Massive Quote
   [
     { type:"static", key:"fe7-bg", className:"fe-bg-stone", style:{ top:0, left:0, width:1000, height:1414 }, content:"" },
-    { type:"text", key:"fe7-quote", defaultText:"“Elegance is refusal.”", className:"fe-quote", style:{ top:560, left:100, width:800, zIndex:4, textAlign:"center", fontSize: 64 } },
-    { type:"text", key:"fe7-author", defaultText:"— DIANA VREELAND", className:"fe-sub", style:{ top:760, left:0, width:1000, zIndex:4, textAlign:"center" } },
+    { type:"text", key:"fe7-quote", defaultText:"“Wear less. Mean it more.”", className:"fe-quote", style:{ top:560, left:100, width:800, zIndex:4, textAlign:"center", fontSize: 64 } },
+    { type:"text", key:"fe7-author", defaultText:"THE HOUSE RULE", className:"fe-sub", style:{ top:760, left:0, width:1000, zIndex:4, textAlign:"center" } },
   ],
   // PAGE 8 — Street Style
   [

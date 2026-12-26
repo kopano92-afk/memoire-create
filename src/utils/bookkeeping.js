@@ -16,7 +16,7 @@ export function isDateWithinPeriod(date, period) {
 }
 
 export function calculateBookkeepingSummary({ orders = [], expenses = [], period }) {
-  const filteredOrders = orders.filter((o) => isDateWithinPeriod(o.createdAt, period));
+  const filteredOrders = orders.filter((o) => o.deliveryStatus !== "cancelled" && isDateWithinPeriod(o.createdAt, period)); // cancelled orders are paid back
   const filteredExpenses = expenses.filter((e) => isDateWithinPeriod(e.date, period));
 
   const totalIncome = filteredOrders.reduce((sum, o) => sum + (o.total || 0), 0);
@@ -42,16 +42,19 @@ export function calculateBookkeepingSummary({ orders = [], expenses = [], period
   };
 }
 
+// Quoted, so commas and new lines stay in their box. A leading =, + or @ would run as a sum in Excel.
+const cell = (v) => `"${String(v).replace(/^[=+@]/, "'$&").replace(/"/g, '""')}"`;
+
 export function expensesToCSV(expenses) {
   const header = ["Date", "Category", "Description", "Amount (R)", "Recurring"];
   const rows = expenses.map((e) => [
     e.date ? e.date.toLocaleDateString("en-ZA") : "",
-    (e.category || "").replace(/,/g, ";"),
-    (e.description || "").replace(/,/g, ";"),
+    e.category || "",
+    e.description || "",
     (e.amount || 0).toFixed(2),
     e.recurring ? "Yes" : "No",
   ]);
-  const csv = [header, ...rows].map((row) => row.join(",")).join("\n");
+  const csv = [header, ...rows].map((row) => row.map(cell).join(",")).join("\n");
   return csv;
 }
 

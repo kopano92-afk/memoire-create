@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "test": "node --test tests/*.test.mjs",
     "preview": "vite preview",
-    "deploy": "firebase deploy --only hosting"
+    "deploy": "firebase deploy --only hosting",
+    "test:rules": "npx -y firebase-tools@14.20.0 emulators:exec --config firebase.rules-test.json --project demo-memoire \"node --test tests/rules/rules.test.mjs\""
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
@@ -28,6 +29,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@firebase/rules-unit-testing": "^5.0.2",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",

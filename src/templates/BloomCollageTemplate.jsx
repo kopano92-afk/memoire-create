@@ -125,7 +125,7 @@ const PAGES = [
     { type:"slot", key:"bc8-photo", label:"full bleed travel photo", style:{ top:0, left:0, width:1000, height:1414, zIndex: 1 } },
     { type:"static", key:"bc8-title-box", className:"bc-white-title-box", style:{ top:140, left:100, width:700, height:280, zIndex: 2 }, content:"" },
     { type:"text", key:"bc8-title", defaultText:"WANDER MAGAZINE", className:"bc-title-serif-dark", style:{ top:200, left:140, width:620, zIndex: 4 } },
-    { type:"text", key:"bc8-credit", defaultText:"Photo by Sacha Dubois", className:"bc-small-light", style:{ top:1250, left:100, width:300, zIndex: 4 } },
+    { type:"text", key:"bc8-credit", defaultText:"A photo worth keeping", className:"bc-small-light", style:{ top:1250, left:100, width:300, zIndex: 4 } },
     { type:"text", key:"bc8-date", defaultText:"Issue No. 01", className:"bc-small-light-right", style:{ top:1250, left:600, width:300, zIndex: 4 } },
   ],
   // PAGE 9

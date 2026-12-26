@@ -89,6 +89,8 @@ const TEMPLATE_MOODS = {
   dramatic: [17, 33, 36, 40, 45, 49, 57, 59, 63, 37, 60],
 };
 
+export const moodTemplates = (mood) => TEMPLATE_MOODS[mood] || [];
+
 // A template that fits the occasion, matching the mood when one does.
 export function chooseTemplate(templates, category, mood) {
   const suited = templates.filter((t) => t.category === category && typeof t.id === "number");

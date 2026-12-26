@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { MOODS } from "../magazine/brief";
+import { T } from "../data/site";
 import SiteNav, { SiteFooter } from "../design/SiteNav";
 import Newsstand from "../design/Newsstand";
 import CoverPreview from "../design/CoverPreview";
@@ -35,11 +36,11 @@ export default function TemplateSelection() {
           <CoverPreview className="dp-cover" />
           <div className="dp-form">
             <div>
-              <h1 className="mc-h">Tell us who it’s <em>for</em></h1>
-              <p className="mc-lead" style={{ marginTop: 14 }}>Add your photos, answer a few quick questions, and page through a finished magazine in about a minute.</p>
+              <h1 className="mc-h"><T k="dp.title" /></h1>
+              <p className="mc-lead" style={{ marginTop: 14 }}><T k="dp.text" /></p>
             </div>
             <label className="mc-field" style={{ maxWidth: 440 }}>
-              <span className="mc-label">Name on the cover</span>
+              <span className="mc-label">Name or title on the cover</span>
               <input className="mc-input" value={issue.name} maxLength={40} placeholder={COVERS[occOf(issue.category)].name} autoComplete="off" onChange={(e) => setIssue({ name: e.target.value })} />
             </label>
             <div role="group" aria-labelledby="dp-occ">
@@ -61,7 +62,7 @@ export default function TemplateSelection() {
               </div>
             </div>
             <div className="mc-chips">
-              <button type="button" className="mc-btn" disabled={!templates.length} onClick={() => surprise({ category: issue.category, mood })}>Design it for me</button>
+              <button type="button" className="mc-btn" disabled={!templates.length} onClick={() => surprise({ category: issue.category, mood })}><T k="dp.button" /></button>
               <button type="button" className="mc-btn line" disabled={adding} onClick={add}>{adding ? "Opening…" : issue.files.length ? `${issue.files.length} photos added` : "Add photos now"}</button>
             </div>
           </div>
@@ -69,8 +70,8 @@ export default function TemplateSelection() {
 
         <section className="mc-paper" id="templates">
           <div className="dp-head">
-            <h2 className="mc-h mc-h2">Or choose your <em>template</em></h2>
-            <p className="mc-lead">Open a design to look through every page{issue.files.length ? " with your photos in it" : ""}. Like two or more and we mix them into a new one.</p>
+            <h2 className="mc-h mc-h2"><T k="dp.choose" /></h2>
+            <p className="mc-lead"><T k="dp.choosetext" /></p>
           </div>
           <div className="dp-tabs" role="group" aria-label="Show designs for">
             <button type="button" className="mc-chip" aria-pressed={!only} onClick={() => setOnly(null)}>All {templates.length || ""}</button>
