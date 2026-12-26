@@ -3,7 +3,7 @@ import AdminHead from "../../components/AdminHead";
 import AdminNavBar from "../../components/AdminNavBar";
 import { loadSite, saveSite, tapDesign } from "../../data/site";
 import { fetchAllTemplates } from "../../data/templates";
-import Cover from "../../design/Cover";
+import DesignCover from "../../design/DesignCover";
 import TapDesk from "../../design/TapDesk";
 import { pickFile } from "../../utils/pickFile";
 import { MAX_VIDEO_MB, uploadVideo, VIDEO_TYPES } from "../../utils/uploadVideo";
@@ -116,7 +116,7 @@ export default function AdminHomepage() {
             <div className="ah-grid">
               {list.map((t) => (
                 <button key={t.id} type="button" aria-pressed={t.id === tap?.templateId} disabled={saved === undefined} onClick={() => pick(t.id)}>
-                  <span className="mc-mag flat"><Cover template={t} /></span>
+                  <span className="mc-mag flat"><DesignCover template={t} /></span>
                   <b>{t.name}</b>
                   {t.id === saved?.templateId && <small>On the homepage</small>}
                 </button>

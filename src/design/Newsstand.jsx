@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Heart } from "lucide-react";
 import { isTemplateFullyUnavailable } from "../data/availability";
-import Cover from "./Cover";
+import DesignCover from "./DesignCover";
 import { LOOKS, lookOf } from "./looks";
 import DesignSheet from "./DesignSheet";
 import MixTray, { MAX_LIKES, toggleLike } from "./MixTray";
@@ -31,7 +31,7 @@ function Shelf({ category, designs, shop, onPick }) {
           return (
             <div className="ns-item" key={t.id}>
               <button type="button" onClick={() => onPick(t)}>
-                <span className="mc-mag"><Cover template={t} /></span>
+                <span className="mc-mag"><DesignCover template={t} /></span>
                 <b>{t.name}</b>
                 {gone ? <small>Sold out for now</small> : t.baseId && <small>New</small>}
               </button>

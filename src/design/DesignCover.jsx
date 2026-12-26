@@ -9,7 +9,7 @@ function Drawn({ template, label }) {
 
 // The cover of any design. The ones made in the design studio have no picture
 // of their cover, so the real page is drawn instead.
-export default function Cover({ template, label, eager, ...rest }) {
+export default function DesignCover({ template, label, eager, ...rest }) {
   if (template.baseId) return <Drawn template={template} label={label} />;
   return <img src={coverOf(template)} alt={label || ""} loading={eager ? undefined : "lazy"} decoding="async" {...rest} />;
 }
