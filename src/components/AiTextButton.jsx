@@ -5,7 +5,8 @@ import { app } from "../firebase/config"; // adjust if your path differs
 const functions = getFunctions(app);
 const generateAiText = httpsCallable(functions, "generateAiText");
 
-const DAILY_CAP = 30;
+const DAILY_CAP = 20;
+const MAX_CHARS = 500; // same as functions/ai.js
 
 const TONE_PRESETS = [
   { label: "Heartfelt", value: "heartfelt and warm" },
@@ -52,12 +53,12 @@ export default function AiTextButton({ onApply, placeholder = "e.g. a message fo
   setLoading(true);
   setError("");
   try {
-    const fullPrompt = `Tone: ${tone}. Write this: ${promptText}`;
-    const res = await generateAiText({ prompt: fullPrompt });
+    const res = await generateAiText({ prompt: promptText.trim(), tone });
     setResult(res.data.text);
     setRemaining(res.data.remaining);
     storeRemaining(res.data.remaining);
   } catch (err) {
+    setResult("");
     setError(err.message || "Something went wrong. Please try again.");
   } finally {
     setLoading(false);
@@ -116,7 +117,7 @@ export default function AiTextButton({ onApply, placeholder = "e.g. a message fo
           {TONE_PRESETS.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
         </select>
 
-        <textarea value={promptText} onChange={e => setPromptText(e.target.value)} placeholder={placeholder} rows={3} disabled={atCap}
+        <textarea value={promptText} onChange={e => setPromptText(e.target.value)} placeholder={placeholder} rows={3} maxLength={MAX_CHARS} disabled={atCap}
           style={{ padding: 10, borderRadius: 4, border: "1px solid #e6e2db", fontSize: 13, fontFamily: "'DM Sans',sans-serif", resize: "none" }} />
 
         {error && <div style={{ color: "#c0392b", fontSize: 12 }}>{error}</div>}

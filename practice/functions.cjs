@@ -1,6 +1,7 @@
 // Runs the real code in functions/ against the practice store. Only outside
 // services (Paystack, email, lockers, photo checks, AI) are pretend.
 const Module = require("module");
+const crypto = require("crypto");
 const { store, files } = require("./store.cjs");
 
 const payments = new Map(); // reference -> amount in cents
@@ -66,9 +67,15 @@ const writer = () => ({
   delete(ref) { store.remove(ref.path); return this; },
   commit: async () => {},
 });
+// One transaction at a time, so they can't get between each other's steps.
+let lastTransaction = Promise.resolve();
 const database = {
   collection: collectionRef, doc: docRef, batch: writer,
-  runTransaction: (run) => run(writer()),
+  runTransaction: (run) => {
+    const result = lastTransaction.then(() => run(writer()));
+    lastTransaction = result.catch(() => {});
+    return result;
+  },
 };
 const firestore = Object.assign(() => database, {
   Timestamp,
@@ -96,6 +103,11 @@ const admin = {
           if (!file) throw new Error("No such file");
           return [file.bytes];
         },
+        getMetadata: async () => {
+          const file = files.read(p);
+          if (!file) throw new Error("No such file");
+          return [{ generation: crypto.createHash("sha1").update(file.bytes).digest("hex") }];
+        },
         delete: async () => files.remove(p),
       }),
     }),
@@ -117,7 +129,7 @@ const axios = {
   get: async (url) => {
     if (url.includes("paystack")) {
       const amount = payments.get(url.split("/").at(-1));
-      return { data: { data: amount ? { status: "success", amount } : null } };
+      return { data: { data: amount ? { status: "success", amount, currency: "ZAR" } : null } };
     }
     if (url.includes("geocode")) return { data: { results: [{ geometry: { location: { lat: -26.1, lng: 28.05 } } }] } };
     if (url.includes("pickup-points")) return { data: { pickup_points: lockers } };
@@ -132,9 +144,10 @@ const stand = {
   "firebase-functions/v2/https": {
     HttpsError,
     onCall: (o, run) => ({ call: run || o }),
-    onRequest: nothing,
+    onRequest: (o, run) => ({ page: run || o }),
   },
-  "firebase-functions/v2/firestore": { onDocumentCreated: nothing, onDocumentUpdated: nothing },
+  "firebase-functions/v2": { setGlobalOptions() {} },
+  "firebase-functions/v2/firestore": { onDocumentCreated: (o, run) => ({ created: run }), onDocumentUpdated: nothing },
   "firebase-functions/v2/scheduler": { onSchedule: nothing },
   "firebase-functions/params": { defineSecret: () => ({ value: () => "practice" }) },
   axios,
